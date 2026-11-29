@@ -136,7 +136,6 @@ Stok (produk `STOCKING`):
 | `fetchReviewByTransaction` | `/review/transaction/{txId}` (hanya pihak transaksi atau admin, EP06-11) | halaman detail order (buyer/seller/admin) |
 | `fetchCreateReview` | POST `/review/create` | `pages/transaction/[id].vue` (+ import di detail seller/admin) |
 | `fetchUpdateReview` | PATCH `/review/update` | idem |
-| `fetchReviewByUser` / `fetchReviewByMerchant` | `/review/user/{productId}` · `/review/merchant/{merchantId}` | — |
 
 ## Merchant
 
