@@ -91,6 +91,7 @@
                     v-model="userRequest.new_password"
                     placeholder="Password"
                     type="password"
+                    autocomplete="new-password"
                     class="block  text-base text-gray-900"
                   >
                   </UInput>              
@@ -104,6 +105,7 @@
                     v-model="confirm_password"
                     placeholder="Password"
                     type="password"
+                    autocomplete="new-password"
                     class="block  text-base text-gray-900"
                   >
                   </UInput>              
@@ -117,6 +119,7 @@
                     v-model="userRequest.old_password"
                     placeholder="Password saat ini"
                     type="password"
+                    autocomplete="current-password"
                     class="block  text-base text-gray-900"
                   >
                   </UInput>              
@@ -154,7 +157,7 @@
               Akun akan dinonaktifkan sekarang dan dihapus permanen dalam 30 hari. Masukkan password untuk melanjutkan.
             </p>
             <UFormField label="Password" required>
-              <UInput v-model="deletePassword" type="password" placeholder="Password saat ini" class="w-full" data-testid="delete-account-password" @keyup.enter="confirmDelete" />
+              <UInput v-model="deletePassword" type="password" autocomplete="current-password" placeholder="Password saat ini" class="w-full" data-testid="delete-account-password" @keyup.enter="confirmDelete" />
             </UFormField>
             <p v-if="deleteError" class="text-sm text-red-500" data-testid="delete-account-error">{{ deleteError }}</p>
           </div>

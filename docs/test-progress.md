@@ -24,7 +24,7 @@ Saat menambah tes: ubah status di sini, perbarui ringkasan, dan catat bug baru d
 | # | Modul | Spec | Status | Prioritas sisa | Catatan |
 |---|---|---|---|---|---|
 | 1 | Auth: login & guard rute | `auth.spec.ts`, `session.spec.ts`, `register-logout.spec.ts` | ✅ | — | F-01 (kredensial bocor ke URL) sudah diperbaiki. F-02 selesai (tanpa peringatan hydration di `/login`). `/guarantee` & `/penalty` wajib login (F-19 selesai). |
-| 2 | Profil buyer | `profile.spec.ts` | ✅ | — | Label password lama (F-56), username diabaikan BE (F-57), HP/alamat tak bisa dikosongkan (F-58), format avatar (F-59), gagal muat (F-60). |
+| 2 | Profil buyer | `profile.spec.ts` | ✅ | — | Label password lama (F-56), username diabaikan BE (F-57), HP/alamat tak bisa dikosongkan (F-58), format avatar (F-59), gagal muat (F-60), autocomplete password (F-76). |
 | 3 | Katalog publik (beranda, kategori, produk, merchant, pencarian) | `catalog.spec.ts` | ✅ | — | Data katalog dimuat di klien (`server: false`), cukup `mockApi`. Ulasan produk tidak pernah dimuat (F-44, selesai). |
 | 4 | Keranjang & checkout | `checkout.spec.ts` | ✅ | — | F-03 & F-04 selesai (saldo dibandingkan dengan total termasuk biaya aplikasi). Ubah qty, hapus item, multi-toko, voucher dicek ulang (F-72). |
 | 5 | Pembayaran buyer | `payment.spec.ts` | ✅ | — | F-05 (nominal transfer = total tagihan) & F-08 (keterangan deposit PAID/EXPIRED) selesai. Daftar `/payment`: nominal subtotal (F-61), label status (F-62), ganti per halaman (F-63). |

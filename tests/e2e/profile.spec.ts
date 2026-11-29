@@ -98,6 +98,21 @@ test.describe('Profil buyer', () => {
     await expect(passwords).toHaveCount(1) // dikosongkan setelah berhasil
   })
 
+  test('kolom password memakai autocomplete agar browser tidak mengisi password tersimpan ke Password Baru (F-76)', async ({ page, mockApi }) => {
+    mockApi.asRole('BUYER').on('GET', '/user/profile', ok(PROFILE))
+
+    await gotoHydrated(page, '/profile')
+    const m = main(page)
+    const passwords = m.locator('input[type="password"]')
+    await expect(passwords.nth(0)).toHaveAttribute('autocomplete', 'new-password')
+    await passwords.nth(0).fill('passwordBaru1')
+    await expect(passwords.nth(1)).toHaveAttribute('autocomplete', 'new-password')
+    await expect(passwords.nth(2)).toHaveAttribute('autocomplete', 'current-password')
+
+    await page.getByTestId('delete-account-section').getByRole('button', { name: 'Hapus Akun' }).click()
+    await expect(page.getByTestId('delete-account-password')).toHaveAttribute('autocomplete', 'current-password')
+  })
+
   test('konfirmasi password beda: ditolak di klien, tidak dikirim', async ({ page, mockApi }) => {
     let calls = 0
     mockApi.asRole('BUYER')
