@@ -165,7 +165,7 @@ async function handleSubmit() {
     await broadcastNotification({
       title: form.title.trim(),
       message: form.message.trim(),
-      notification_type: form.notificationType || undefined,
+      notification_type: form.notificationType,
       target_roles: [...form.targetRoles],
     })
     toast.add({

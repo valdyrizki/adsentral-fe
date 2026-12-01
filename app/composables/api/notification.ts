@@ -88,7 +88,7 @@ export const useNotificationApi = () => {
     user_ids: number[]
     title: string
     message: string
-    notification_type?: string
+    notification_type: string // wajib di BE sejak T-63
     action_url?: string | null
     reference_id?: string | null
     reference_type?: string | null
@@ -105,7 +105,7 @@ export const useNotificationApi = () => {
   const broadcastNotification = async (payload: {
     title: string
     message: string
-    notification_type?: string
+    notification_type: string // wajib di BE sejak T-63
     target_roles: string[]
     action_url?: string | null
     reference_id?: string | null
