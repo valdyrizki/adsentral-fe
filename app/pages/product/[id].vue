@@ -486,7 +486,6 @@ import type { MerchantResponse } from '~/types/MerchantResponse'
 import type { ProductResponse } from '~/types/product/ProductResponse'
 import type { ReviewResponse } from '~/types/review/ReviewResponse'
 import type { PageResponse } from '~/types/PageResponse'
-import DOMPurify from 'isomorphic-dompurify'
 import dayjs from 'dayjs'
 import 'dayjs/locale/id'
 
@@ -771,20 +770,8 @@ const breadcrumb = computed(() => [
   { label: product.value?.name ?? 'Detail Produk', icon: 'i-lucide-package' },
 ])
 
-// ✅ Sanitize description sebelum render
-const sanitizedDescription = computed(() => {
-  if (!product.value?.description) return ''
-  
-  // Whitelist tag yang aman untuk produk description
-  return DOMPurify.sanitize(product.value.description, {
-    ALLOWED_TAGS: [
-      'p', 'br', 'strong', 'em', 'u', 's', 
-      'h2', 'h3', 'ul', 'ol', 'li', 
-      'blockquote', 'a', 'hr'
-    ],
-    ALLOWED_ATTR: ['href', 'target', 'rel'],
-  })
-})
+// ✅ Sanitize description sebelum render (daftar tag bersama: utils/productDescription.ts)
+const sanitizedDescription = computed(() => sanitizeProductDescription(product.value?.description))
 
 
 

@@ -192,7 +192,7 @@
               <label class="block text-sm font-medium text-gray-900 mb-1">Deskripsi</label>
               <div
                 class="w-full min-h-32 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 prose max-w-none"
-                v-html="product.description"
+                v-html="sanitizedDescription"
               />
             </div>
 
@@ -310,6 +310,9 @@ const {
   },
   { server: false }
 )
+
+// HTML deskripsi dari seller: jangan dirender mentah di panel admin (F-81)
+const sanitizedDescription = computed(() => sanitizeProductDescription(product.value?.description))
 
 // File lampiran produk AUTO presigned (1 jam): dimuat ulang otomatis sebelum dibuka bila basi
 const openSignedFile = provideSignedFileSource(refreshProduct, () => product.value?.auto_config)

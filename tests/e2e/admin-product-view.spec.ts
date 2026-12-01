@@ -34,6 +34,23 @@ test.describe('Admin: detail produk (/admin/product/view/[id])', () => {
     await expect(main(page).getByText('Rp 45.000')).toBeVisible()
   })
 
+  test('deskripsi dari seller disanitasi: HTML berbahaya tidak berjalan di panel admin (F-81)', async ({ page, mockApi }) => {
+    mockApi.asRole('ADMIN')
+      .on('GET', '/system/settings/public', ok(FEES))
+      .on('GET', '/product/admin/10', ok(makeProduct(10, {
+        description: '<p><strong>Akun aman</strong></p><img src="x" onerror="window.__f81 = 1">'
+          + '<a href="javascript:window.__f81 = 3">klik</a>',
+      })))
+
+    await gotoHydrated(page, '/admin/product/view/10')
+    const desc = main(page).locator('div.prose')
+    await expect(desc.locator('strong')).toHaveText('Akun aman') // format yang diizinkan tetap tampil
+    await page.waitForTimeout(500) // beri waktu onerror gambar berjalan bila deskripsi tidak disanitasi
+    expect(await page.evaluate(() => (window as unknown as { __f81?: number }).__f81)).toBeUndefined()
+    await expect(desc.locator('img, [onerror]')).toHaveCount(0)
+    await expect(desc.locator('a')).not.toHaveAttribute('href', /javascript:/)
+  })
+
   test('produk tidak ditemukan / gagal dimuat', async ({ page, mockApi }) => {
     mockApi.asRole('ADMIN')
       .on('GET', '/system/settings/public', ok(FEES))

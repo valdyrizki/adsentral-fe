@@ -305,7 +305,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | `/admin/product`: suspend dengan alasan wajib, pesan error BE tampil dan dialog tetap terbuka | ✅ `admin-product-reason.spec.ts` |
 | Aktifkan/suspend ditolak 409 (status basi, EP06-03): pesan BE tampil, dialog ditutup, daftar dimuat ulang | ✅ `admin-product-status.spec.ts` |
 | `/admin/product/review`: hanya REVIEW, setujui lewat konfirmasi, daftar dimuat ulang | ✅ `admin-product-list.spec.ts` |
-| `/admin/product/view/[id]` | ✅ `admin-product-view.spec.ts` (F-75) |
+| `/admin/product/view/[id]` | ✅ `admin-product-view.spec.ts` (F-75, deskripsi disanitasi F-81) |
 | `/admin/product/create`, `edit` | ✅ dihapus (F-43), rute 404 di `admin-product-view.spec.ts` |
 | `/admin/stock`: daftar stok semua seller, filter, badge ringkasan | ✅ `admin-stock.spec.ts` (F-70) |
 
