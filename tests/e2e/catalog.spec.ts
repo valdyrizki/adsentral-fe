@@ -98,6 +98,16 @@ test.describe('Detail produk', () => {
     await expect.poll(() => cartItems(context)).toEqual([expect.objectContaining({ product_id: 1, quantity: 1 })])
   })
 
+  test('F-82: dibuka langsung (tautan/muat ulang), kartu toko tetap memuat data toko', async ({ page, mockApi }) => {
+    mockProductPage(mockApi, makeProduct(1))
+
+    await gotoHydrated(page, '/product/1')
+    const m = main(page)
+    await expect(m.getByText('(12 ulasan)')).toBeVisible()
+    await expect(m.getByText('Bergabung :').locator('..')).toContainText('1 Jan 2026')
+    await expect(m.getByText('Toko baru')).toHaveCount(0)
+  })
+
   test('"Beli Sekarang" memasukkan ke keranjang lalu membuka /cart', async ({ page, context, mockApi }) => {
     const product = makeProduct(1)
     mockProductPage(mockApi, product)

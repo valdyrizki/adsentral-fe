@@ -58,7 +58,7 @@
         </div>
 
           <!-- Konten bawah yang akan didorong ke bawah -->
-          <div class="mt-auto flex gap-1 sm:gap-4 pt-4 sm:pt-0"> <!-- Gunakan 'mt-auto' untuk mendorong ke bawah -->
+          <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 sm:pt-0"> <!-- Gunakan 'mt-auto' untuk mendorong ke bawah; wrap agar tanggal tidak terpecah di HP (F-84) -->
             <div class="flex flex-row gap-1 items-center">
               <UIcon name="fa6-solid:rupiah-sign" class="size-3 text-gray-400" />
               <div class="text-xs">
@@ -82,8 +82,9 @@
           </div>
       </div>
 
-      <div class="ml-auto flex-none">   
-        <div class="flex sm:flex-col gap-2 items-end">
+      <!-- di HP tombol boleh turun baris; wadahnya overflow-hidden, jadi tanpa wrap tombol terakhir terpotong (F-84) -->
+      <div class="sm:ml-auto flex-none">
+        <div class="flex flex-wrap sm:flex-nowrap sm:flex-col gap-2 items-center sm:items-end">
           <UBadge icon="mdi:receipt-text" size="lg" class="font-medium text-white">#{{ transaction?.id }}</UBadge>
           <UButton icon="uiw:message" size="lg" color="primary" variant="outline" @click="isChatOpen = true">Chat Pembeli</UButton>
           <UButton v-if="transaction?.status === 'REJECT'" icon="material-symbols:help-outline-rounded" color="error" variant="solid" size="xs" @click="isArbitrageRequestModal = true">Tangguhkan</UButton>
@@ -413,7 +414,8 @@
     <div class="mt-4  w-full bg-red-200 p-2 rounded-lg overflow-hidden" v-if="transaction?.status === 'ARBITRAGE'">
       <div class="flex flex-col gap-2 text-center">
         <div>
-          <h1 class="text-lg">Pembeli Mengajukan Penangguhan!</h1>
+          <!-- arbitrase bisa dibuka pembeli atau penjual; pihaknya disebut di tx_description (F-83) -->
+          <h1 class="text-lg">Penangguhan Diajukan ke Admin!</h1>
           <AppSlaNote prefix="Keputusan arbitrase oleh CS:" class="justify-center text-gray-700" />
         </div>
         <div>

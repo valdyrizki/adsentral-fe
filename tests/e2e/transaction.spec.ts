@@ -223,7 +223,7 @@ test.describe('Detail transaksi buyer', () => {
 
     await expect(page.getByText('Penangguhan berhasil diajukan').first()).toBeVisible()
     expect(body).toEqual({ reason: 'Penjual tidak merespon' })
-    await expect(main(page).getByText('Pembeli Mengajukan Penangguhan!')).toBeVisible()
+    await expect(main(page).getByText('Penangguhan Diajukan ke Admin!')).toBeVisible()
     await expect(main(page).getByText('Penjual tidak merespon')).toBeVisible()
     await expect(main(page).getByRole('button', { name: 'Tangguhkan', exact: true })).toHaveCount(0)
   })

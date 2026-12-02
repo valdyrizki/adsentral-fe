@@ -55,6 +55,7 @@ Saat menambah tes: ubah status di sini, perbarui ringkasan, dan catat bug baru d
 | 31 | Admin: aktifkan kembali akun nonaktif (EP06-06) | `admin-user-activate.spec.ts` | ✅ | — | Label "Nonaktif (oleh pemilik)" dari `account_status = DEACTIVATED`; tombol Aktifkan + alasan ≥ 10 karakter (body `{ reason }` ter-trim) lalu daftar dimuat ulang; tombol disembunyikan untuk akun ADMIN/SUPER_ADMIN bila bukan super admin; 409 `ACCOUNT_NOT_DEACTIVATED` → peringatan, modal ditutup, daftar dimuat ulang. |
 | 32 | Super admin: audit log aksi admin (EP06-05) | `admin-audit-log.spec.ts` | ✅ | — | Pelaku, aksi, dan detail payload tampil; filter aksi (huruf besar), email pelaku, ID user target dikirim sebagai query; menu hanya untuk super admin. |
 | 33 | Admin: data seller (EP06-08) | `admin-seller-data.spec.ts` | ✅ | — | `/admin/guarantee` dengan filter status/toko (`?merchant_id=`)/transaksi; Detail di `/admin/users`: mutasi saldo, ringkasan seller + tautan produk/stok/garansi/withdrawal berfilter, rekening nomor penuh; `/admin/product?merchant_id=` dan `/admin/withdrawal?user_id=` mengirim filter dan menampilkan label filter. |
+| 34 | Tata letak layar HP 412 px (F-84 laporan UAT BE) | `mobile-layout.spec.ts` | ✅ | — | Daftar transaksi tanpa geser horizontal (status & Chat Penjual terlihat); baris tombol detail pesanan pembeli, seller, dan admin tidak terpotong (ID transaksi panjang); banner peringatan penalty tidak menyempit (grup tombol turun ke baris kedua). |
 | 27 | Halaman statis | `static-pages.spec.ts`, `help-pages.spec.ts`, `legal.spec.ts` | ✅ | — | SLA & jam CS (F-66), muat sebagian (F-67), konten contoh & kontak hardcoded (F-71). |
 
 Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang punya tes sudah diperbaiki) (2026-11-25: suite penuh 428 lulus).
@@ -103,7 +104,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 |---|---|---|
 | Beranda `/`: daftar produk (`getProducts`), preview kategori, stok habis, error BE | ✅ | |
 | `/category/[id]` (`fetchProductsByCategoryId`), kosong | ✅ | `/category` (semua kategori) belum |
-| `/product/[id]`: detail, ulasan & filter rating, jumlah & rata-rata ulasan dari produk, balasan penjual (`seller_reply`), tambah ke keranjang (cookie), Beli Sekarang, batas stok, info merchant | ✅ | F-44 (selesai), T-65 BE (selesai) |
+| `/product/[id]`: detail, ulasan & filter rating, jumlah & rata-rata ulasan dari produk, balasan penjual (`seller_reply`), tambah ke keranjang (cookie), Beli Sekarang, batas stok, info merchant (juga saat halaman dibuka langsung) | ✅ | F-44 (selesai), T-65 BE (selesai), F-82 laporan UAT BE (selesai) |
 | `/merchant/[id]`: profil toko & produk (`fetchMerchantById`, `fetchProductsByMerchantId`) | ✅ | |
 | `/search`: kata kunci, kosong | ✅ | Urutan (sort) belum |
 | Produk habis/nonaktif tidak bisa ditambah ke keranjang; AUTO stok 0 tetap bisa | ✅ | |

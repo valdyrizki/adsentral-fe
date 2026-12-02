@@ -115,11 +115,13 @@ test.describe('Daftar pesanan admin', () => {
 
 test.describe('Arbitrase & refund admin', () => {
   test('ARBITRAGE: alasan penangguhan & tombol aksi admin', async ({ page, mockApi }) => {
-    mockAdminDetail(mockApi, () => arbitrageTx('TX-1'))
+    // F-83: arbitrase bisa dibuka seller; judul tidak boleh menyebut pembeli, pihaknya ada di deskripsi BE
+    mockAdminDetail(mockApi, () => arbitrageTx('TX-1', { tx_description: 'Penjual Memohon review admin karena : Akun tidak bisa login sama sekali' }))
 
     await gotoHydrated(page, '/admin/order/TX-1')
-    await expect(main(page).getByText('Pembeli Mengajukan Penangguhan!')).toBeVisible()
-    await expect(main(page).getByText('Akun tidak bisa login sama sekali')).toBeVisible()
+    await expect(main(page).getByText('Penangguhan Diajukan ke Admin!')).toBeVisible()
+    await expect(main(page).getByText('Pembeli Mengajukan Penangguhan!')).toHaveCount(0)
+    await expect(main(page).getByText('Penjual Memohon review admin karena : Akun tidak bisa login sama sekali')).toBeVisible()
     await expect(main(page).getByText('Admin segera melakukan review !')).toBeVisible()
     for (const name of ['Refund Transaksi', 'Batalkan Arbitrase', 'Selesaikan Transaksi']) {
       await expect(main(page).getByRole('button', { name })).toBeVisible()
@@ -161,7 +163,7 @@ test.describe('Arbitrase & refund admin', () => {
     expect(calls).toBe(1)
     await expect(page.getByRole('dialog')).toHaveCount(0)
     await expect(main(page).getByText('Pesanan Telah Dikirim')).toBeVisible()
-    await expect(main(page).getByText('Pembeli Mengajukan Penangguhan!')).toHaveCount(0)
+    await expect(main(page).getByText('Penangguhan Diajukan ke Admin!')).toHaveCount(0)
     await expect(main(page).getByRole('button', { name: 'Batalkan Arbitrase' })).toHaveCount(0)
     await expect.poll(alertFetches).toBeGreaterThan(alertsBefore)
   })

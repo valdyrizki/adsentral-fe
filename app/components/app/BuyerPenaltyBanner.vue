@@ -3,8 +3,8 @@
   <div v-if="stat && stat.suspend_status !== 'NONE'" class="w-full border-b" :class="outerClass">
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
 
-      <!-- Icon + Text -->
-      <div class="flex items-center gap-2 flex-1 min-w-0">
+      <!-- Icon + Text: basis 16rem agar di layar HP grup kanan turun ke baris kedua, bukan menyempitkan teks (F-84) -->
+      <div class="flex items-center gap-2 grow basis-64 min-w-0">
         <div class="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center" :class="iconBgClass">
           <UIcon :name="bannerIcon" class="text-sm" :class="iconClass" />
         </div>
@@ -15,7 +15,7 @@
       </div>
 
       <!-- Right: badge + button -->
-      <div class="flex items-center gap-2 flex-shrink-0">
+      <div class="flex flex-wrap items-center gap-2 flex-shrink-0 max-w-full">
         <span
           class="text-xs font-semibold px-2 py-0.5 rounded-full"
           :class="badgeClass"

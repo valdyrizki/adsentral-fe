@@ -29,7 +29,7 @@ Istilah bisnis, status, dan aturan Adsentral sebagaimana terlihat dari FE. Statu
 | **Kliring dana** | Jeda 24 jam setelah `DONE` sebelum transaksi menjadi `COMPLETE` dan dana cair. |
 | **Withdrawal** | Penarikan saldo jualan ke rekening bank seller; diproses manual oleh admin. Kena `WD_FEE`. |
 | **Diskusi pesanan** (order discussion) | Thread pesan per transaksi; juga media pengiriman pesanan/akun. |
-| **Penangguhan / Arbitrase** | Sengketa yang dinaikkan ke admin (status `ARBITRAGE`). Label UI: "Tangguhkan", "Banding", "Dalam Review Admin". |
+| **Penangguhan / Arbitrase** | Sengketa yang dinaikkan ke admin (status `ARBITRAGE`), bisa oleh pembeli atau penjual; pihaknya ada di `tx_description` ("Pembeli/Penjual Memohon review admin karena : …"). Label UI: "Tangguhkan", "Banding", "Dalam Review Admin", judul kotak detail "Penangguhan Diajukan ke Admin!". |
 | **Garansi** (guarantee) | Klaim buyer setelah pesanan selesai, selama `guarantee_days` produk. |
 | **Penalty** | Poin pelanggaran ke buyer/seller; akumulasi poin aktif menentukan suspend. |
 | **Verifikasi** | Verifikasi identitas seller (KTP dll.). Seller terverifikasi → `verified_seller: true`. |

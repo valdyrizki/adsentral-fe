@@ -558,7 +558,8 @@ watch(
   },
   {
     watch: [() => product.value?.merchant_id],  // ✅ re-fetch saat merchant_id berubah
-    immediate: !!product.value?.merchant_id,    // ✅ skip initial run kalau product belum ada
+    // tanpa `immediate: false`: saat halaman dibuka langsung produk belum ada, dan key yang berubah setelah
+    // produk dimuat tidak memicu fetch bila immediate false, sehingga kartu toko kosong (F-82)
     server: false,
   }
 )
