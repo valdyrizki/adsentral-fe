@@ -301,6 +301,26 @@ test.describe('Detail transaksi buyer', () => {
     expect(body).toEqual({ transaction_id: 'TX-1', rating: 3, comment: 'Lumayan' })
   })
 
+  test('batas ubah penilaian lewat (editable_until): form ubah disembunyikan, keterangan batas tampil', async ({ page, mockApi }) => {
+    const tx = makeTx('TX-1', 'PAY-1', { status: 'COMPLETE', done_at: hoursAgo(800) })
+    mockBuyerDetail(mockApi, () => tx, () => [makeReview({ created_at: hoursAgo(750), editable_until: hoursAgo(30) })])
+
+    await gotoHydrated(page, '/transaction/TX-1')
+    await expect(main(page).getByText('Penilaian Pembeli')).toBeVisible()
+    await expect(main(page).getByTestId('review-edit-closed')).toContainText('Penilaian tidak bisa diubah lagi')
+    await expect(main(page).getByRole('button', { name: 'Edit Penilaian' })).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: 'Kirim Penilaian' })).toHaveCount(0)
+  })
+
+  test('masih dalam batas ubah penilaian: form ubah tampil tanpa keterangan batas', async ({ page, mockApi }) => {
+    const tx = makeTx('TX-1', 'PAY-1', { status: 'COMPLETE', done_at: hoursAgo(30) })
+    mockBuyerDetail(mockApi, () => tx, () => [makeReview({ editable_until: new Date(Date.now() + 24 * 3600_000).toISOString() })])
+
+    await gotoHydrated(page, '/transaction/TX-1')
+    await expect(main(page).getByRole('button', { name: 'Edit Penilaian' })).toBeVisible()
+    await expect(main(page).getByTestId('review-edit-closed')).toHaveCount(0)
+  })
+
   test('UNPAID tanpa expired_at: countdown created_at + 24 jam & tombol bayar tampil', async ({ page, mockApi }) => {
     mockBuyerDetail(mockApi, () => makeTx('TX-1', 'PAY-1', { status: 'UNPAID', created_at: hoursAgo(1), expired_at: null }))
 

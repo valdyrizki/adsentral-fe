@@ -153,6 +153,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Ajukan & tarik pembatalan | ✅ | |
 | Kirim penilaian (`fetchCreateReview`) | ✅ | |
 | Edit penilaian (`fetchUpdateReview`): form terisi, simpan tanpa ubah tidak menimpa | ✅ | F-17 (selesai) |
+| Batas ubah penilaian (`editable_until`, 30 hari): form ubah disembunyikan, keterangan batas tampil; masih dalam batas tetap tampil | ✅ | BE 2026-12-03 |
 | Countdown UNPAID tanpa / dengan `expired_at` | ✅ | F-11 (selesai) |
 | Diskusi order sisi buyer: tampil per peran, kirim pesan + file, pesan kosong, tolakan BE, pesan baru di halaman terakhir, gagal muat | ✅ | F-64, F-65 (juga di seller & admin) |
 
@@ -218,6 +219,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Countdown UNPAID tanpa `expired_at` | ✅ | F-11 (selesai) |
 | Seller ajukan arbitrase (`fetchArbitrageRequest`) | ✅ | |
 | Kirim orderan via file / stok otomatis | ✅ | |
+| Batas ubah penilaian seller (`editable_until`, 30 hari): form ubah disembunyikan setelah batas | ✅ | BE 2026-12-03 |
 
 ## 11. Penarikan dana & rekening bank seller — `withdrawal.spec.ts`
 

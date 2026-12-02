@@ -635,8 +635,8 @@
               </div>
             </div>
 
-            <!-- Form review edit, hanya muncul jika belum ada review sama sekali -->
-            <div v-if="reviews[0]?.user_type === 'BUYER' || reviews[1]?.user_type === 'BUYER'">
+            <!-- Form ubah penilaian: hanya selama batas ubah (`editable_until` dari BE, 30 hari sejak ditulis) -->
+            <div v-if="myReview && isReviewEditable(myReview)">
               <div class="flex flex-col gap-1 justify-center items-center">
                 Ubah Rating Kamu:
                 <USelect v-model="reviewRequest.rating" :items="selectRating" class="w-1/2"/>
@@ -650,6 +650,9 @@
                 <UButton class="mt-2" icon="mdi:star" color="primary" variant="soft" size="lg" @click="handleReviewUpdate" :loading="isSubmitting">Edit Penilaian</UButton>
               </div>
             </div>
+            <p v-else-if="myReview" data-testid="review-edit-closed" class="text-center text-sm text-gray-500">
+              Penilaian tidak bisa diubah lagi: batas ubah berakhir {{ dayjs(myReview.editable_until).format('D MMM YYYY HH:mm') }}.
+            </p>
           </div>
         </div>
 
@@ -1012,6 +1015,8 @@ const selectRating = ref<SelectItem[]>(
       server: false, // Hanya fetch di client
     }
   )
+
+  const myReview = computed(() => reviews.value?.find((r) => r.user_type === 'BUYER') ?? null)
 
   // Form "Edit Penilaian" diisi penilaian buyer yang sudah ada, agar edit tanpa perubahan tidak menimpanya (F-17)
   watch(

@@ -135,7 +135,7 @@ Stok (produk `STOCKING`):
 | `fetchReviewByProduct` | `/review/product/{productId}` (publik sejak EP06-11; hanya ulasan pembeli, balasan penjual di `seller_reply` sejak T-65) | `pages/product/[id].vue` |
 | `fetchReviewByTransaction` | `/review/transaction/{txId}` (hanya pihak transaksi atau admin, EP06-11) | halaman detail order (buyer/seller/admin) |
 | `fetchCreateReview` | POST `/review/create` | `pages/transaction/[id].vue` (+ import di detail seller/admin) |
-| `fetchUpdateReview` | PATCH `/review/update` | idem |
+| `fetchUpdateReview` | PATCH `/review/update` (hanya ≤ 30 hari sejak ditulis, sesudahnya 403 `REVIEW_WINDOW_CLOSED`; form disembunyikan setelah `editable_until`, `utils/reviewEditWindow.ts`) | idem |
 
 ## Merchant
 

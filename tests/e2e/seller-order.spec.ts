@@ -501,3 +501,30 @@ test.describe('Kirim orderan via file & kiriman otomatis', () => {
     await expect(main(page).getByRole('button', { name: 'Kirim Orderan' })).toHaveCount(0)
   })
 })
+
+test.describe('Penilaian seller atas pembeli', () => {
+  const sellerReview = (overrides: Record<string, unknown> = {}) => ({
+    id: 2, transaction_id: 'TX-R', product_id: 1, reviewed_user_id: 1, reviewed_username: 'buyer_test',
+    reviewer_id: 2, reviewer_username: 'seller', user_type: 'SELLER', rating: 4, comment: 'Pembeli cepat',
+    created_at: hoursAgo(750), updated_at: hoursAgo(750), ...overrides,
+  })
+
+  test('batas ubah lewat (editable_until): form ubah disembunyikan, keterangan batas tampil', async ({ page, mockApi }) => {
+    mockSellerDetail(mockApi, () => makeTx('TX-R', 'PAY-R', { status: 'COMPLETE', done_at: hoursAgo(800) }))
+    mockApi.on('GET', '/review/transaction/TX-R', ok([sellerReview({ editable_until: hoursAgo(30) })]))
+
+    await gotoHydrated(page, '/seller/order/TX-R')
+    await expect(main(page).getByText('Penilaian Penjual')).toBeVisible()
+    await expect(main(page).getByTestId('review-edit-closed')).toContainText('Penilaian tidak bisa diubah lagi')
+    await expect(main(page).getByRole('button', { name: 'Edit Penilaian' })).toHaveCount(0)
+  })
+
+  test('masih dalam batas ubah: form ubah tampil', async ({ page, mockApi }) => {
+    mockSellerDetail(mockApi, () => makeTx('TX-R', 'PAY-R', { status: 'COMPLETE', done_at: hoursAgo(30) }))
+    mockApi.on('GET', '/review/transaction/TX-R', ok([sellerReview({ editable_until: new Date(Date.now() + 3600_000).toISOString() })]))
+
+    await gotoHydrated(page, '/seller/order/TX-R')
+    await expect(main(page).getByRole('button', { name: 'Edit Penilaian' })).toBeVisible()
+    await expect(main(page).getByTestId('review-edit-closed')).toHaveCount(0)
+  })
+})
