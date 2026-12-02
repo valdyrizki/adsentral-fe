@@ -139,17 +139,39 @@ test.describe('Detail produk', () => {
   }
 
   test('ulasan pembeli tampil; filter rating dikirim ke BE', async ({ page, mockApi }) => {
-    const queries = mockProductPage(mockApi, makeProduct(1), [review(1), review(2, { rating: 4, comment: 'Oke 2' })])
+    const queries = mockProductPage(mockApi, makeProduct(1, { review_count: 2 }), [review(1), review(2, { rating: 4, comment: 'Oke 2' })])
 
     await gotoHydrated(page, '/product/1')
-    // F-44: ulasan dimuat saat halaman dibuka, tanpa harus mengubah filter dulu
     await expect(main(page).getByText('( 2 ulasan )')).toBeVisible()
     await main(page).getByRole('tab', { name: 'Review Pembeli' }).click()
+    // F-44: ulasan dimuat saat halaman dibuka, tanpa harus mengubah filter dulu
     await expect(main(page).getByText('Mantap 1')).toBeVisible()
     await expect(main(page).getByText('pembeli2')).toBeVisible()
 
     await main(page).getByRole('button', { name: /^4/ }).first().click()
     await expect.poll(() => queries.at(-1)?.get('rating')).toBe('4')
+  })
+
+  test('T-65: jumlah & rata-rata ulasan dari produk, balasan penjual dari seller_reply', async ({ page, mockApi }) => {
+    // BE hanya mengirim ulasan pembeli; balasan penjual menempel di ulasannya
+    const reply = review(90, { user_type: 'SELLER', reviewer_username: 'seller', comment: 'Terima kasih kak' })
+    mockApi
+      .on('GET', '/product/1', ok(makeProduct(1, { average_rating: 4.2, review_count: 4 })))
+      .on('GET', '/merchant/get/10', ok(MERCHANT))
+      .on('GET', '/review/product/1', (_r, url) => ok(url.searchParams.get('rating') === '4'
+        ? pageOf([review(3, { rating: 4, comment: 'Oke 3' })])
+        : pageOf([review(1, { seller_reply: reply }), review(2)], { total_elements: 4 })))
+
+    await gotoHydrated(page, '/product/1')
+    // rata-rata semua ulasan pembeli (dari produk), bukan dari ulasan di halaman yang sedang tampil (5,0)
+    await expect(main(page).getByText('4.2').first()).toBeVisible()
+    await expect(main(page).getByText('( 4 ulasan )')).toBeVisible()
+    await main(page).getByRole('tab', { name: 'Review Pembeli' }).click()
+    await expect(main(page).getByText('Terima kasih kak')).toBeVisible()
+
+    await main(page).getByRole('button', { name: /^4/ }).first().click()
+    await expect(main(page).getByText('Oke 3')).toBeVisible()
+    await expect(main(page).getByText('( 4 ulasan )'), 'jumlah tidak ikut filter').toBeVisible()
   })
 })
 

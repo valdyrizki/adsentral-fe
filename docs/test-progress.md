@@ -103,7 +103,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 |---|---|---|
 | Beranda `/`: daftar produk (`getProducts`), preview kategori, stok habis, error BE | ✅ | |
 | `/category/[id]` (`fetchProductsByCategoryId`), kosong | ✅ | `/category` (semua kategori) belum |
-| `/product/[id]`: detail, ulasan & filter rating, tambah ke keranjang (cookie), Beli Sekarang, batas stok, info merchant | ✅ | F-44 (selesai) |
+| `/product/[id]`: detail, ulasan & filter rating, jumlah & rata-rata ulasan dari produk, balasan penjual (`seller_reply`), tambah ke keranjang (cookie), Beli Sekarang, batas stok, info merchant | ✅ | F-44 (selesai), T-65 BE (selesai) |
 | `/merchant/[id]`: profil toko & produk (`fetchMerchantById`, `fetchProductsByMerchantId`) | ✅ | |
 | `/search`: kata kunci, kosong | ✅ | Urutan (sort) belum |
 | Produk habis/nonaktif tidak bisa ditambah ke keranjang; AUTO stok 0 tetap bisa | ✅ | |

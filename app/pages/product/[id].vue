@@ -52,7 +52,7 @@
                         class="size-4"
                       />
                     </div>
-                    <p class="text-sm text-gray-500">( {{ reviews?.total_elements ?? 0 }} ulasan )</p>
+                    <p class="text-sm text-gray-500">( {{ product?.review_count ?? 0 }} ulasan )</p>
                   </div>
                 </div>
                 <USeparator class="py-4" />
@@ -347,7 +347,7 @@
                             class="size-5"
                           />
                         </div>
-                        <p class="text-sm text-gray-500 mt-0.5">{{ reviews.total_elements }} ulasan</p>
+                        <p class="text-sm text-gray-500 mt-0.5">{{ product?.review_count ?? 0 }} ulasan</p>
                       </div>
                     </div>
 
@@ -678,24 +678,15 @@ const deliveryTypeInfo = computed(() => {
   return map[product.value?.delivery_type ?? 'MANUAL'] ?? map['MANUAL']
 })
 
-const avgRating = computed(() => {
-  const content = reviews.value?.content
-  if (!content?.length) return 0
-  const buyerReviews = content.filter(r => r.user_type === 'BUYER')
-  if (!buyerReviews.length) return 0
-  return buyerReviews.reduce((sum, r) => sum + r.rating, 0) / buyerReviews.length
-})
+// rata-rata & jumlah dari produk (semua ulasan pembeli), bukan dari halaman ulasan yang sedang tampil (T-65)
+const avgRating = computed(() => Number(product.value?.average_rating ?? 0))
 
+// BE mengirim ulasan pembeli saja; balasan penjual (ulasan seller di transaksi yang sama) ada di seller_reply (T-65)
 const reviewGroups = computed(() => {
   const content = reviews.value?.content ?? []
-  const buyers = content.filter(r => r.user_type === 'BUYER')
-  const sellerMap = new Map(
-    content.filter(r => r.user_type === 'SELLER').map(r => [r.transaction_id, r])
-  )
-  return buyers.map(buyer => ({
-    buyer,
-    seller: sellerMap.get(buyer.transaction_id) ?? null,
-  }))
+  return content
+    .filter(r => r.user_type === 'BUYER')
+    .map(buyer => ({ buyer, seller: buyer.seller_reply ?? null }))
 })
 
 const formatDate = (iso: string) => dayjs(iso).format('D MMM YYYY')
