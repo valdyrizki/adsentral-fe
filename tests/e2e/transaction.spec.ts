@@ -67,7 +67,7 @@ test.describe('Daftar transaksi buyer', () => {
     await gotoHydrated(page, '/transaction')
     const row = (id: string) => main(page).locator('div.border-b').filter({ hasText: `#${id}` })
 
-    await expect(row('TX-1').getByText('25.000 x 2 = Rp. 50.000')).toBeVisible()
+    await expect(row('TX-1').getByText('25.000 x 2 = Rp 50.000')).toBeVisible()
     await expect(row('TX-1').getByRole('link', { name: 'Lakukan Pembayaran' })).toHaveAttribute('href', '/payment/PAY-1')
     await expect(row('TX-2').getByRole('link', { name: 'Lakukan Pembayaran' })).toHaveCount(0)
     await expect(row('TX-2').getByRole('link', { name: '#TX-2' })).toHaveAttribute('href', '/transaction/TX-2')

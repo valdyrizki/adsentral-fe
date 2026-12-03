@@ -211,10 +211,10 @@
                   {{ voucher.is_public ? 'Publik' : 'Privat' }}
                 </UBadge>
                 <span v-if="voucher.min_transaction_amount" class="text-gray-400">
-                  Min. Rp{{ voucher.min_transaction_amount.toLocaleString('id-ID') }}
+                  Min. Rp {{ voucher.min_transaction_amount.toLocaleString('id-ID') }}
                 </span>
                 <span v-if="voucher.discount_type === 'PERCENT' && voucher.max_discount_amount" class="text-gray-400">
-                  Maks. diskon Rp{{ voucher.max_discount_amount.toLocaleString('id-ID') }}
+                  Maks. diskon Rp {{ voucher.max_discount_amount.toLocaleString('id-ID') }}
                 </span>
               </div>
               <div class="text-xs text-gray-400 flex items-center gap-3 flex-wrap">
@@ -358,7 +358,7 @@ const statsCards = computed(() => {
 // ===== HELPERS =====
 function formatDiscount(voucher: VoucherResponse): string {
   if (voucher.discount_type === 'NOMINAL') {
-    return `Diskon Rp${voucher.discount_value.toLocaleString('id-ID')}`
+    return `Diskon Rp ${voucher.discount_value.toLocaleString('id-ID')}`
   }
   return `Diskon ${voucher.discount_value}%`
 }

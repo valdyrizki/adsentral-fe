@@ -176,7 +176,7 @@
                               <NuxtImg :src="getImageUrl(chat.product.banner_url)" width="50" height="50" />
                               <div>
                                 <p class="text-sm">{{ chat.product.name }}</p>
-                                <p class="text-sm text-error">Rp. {{ chat.product.sell_price.toLocaleString('id-ID') }}</p>
+                                <p class="text-sm text-error">Rp {{ chat.product.sell_price.toLocaleString('id-ID') }}</p>
                               </div>
                             </NuxtLink>
                           </div>
@@ -186,7 +186,7 @@
                               <div class="flex flex-col">
                                 <p class="text-sm"><UBadge>#{{ chat.transaction.id }}</UBadge></p>
                                 <p class="text-sm">{{ chat.transaction.product.name }}</p>
-                                <p class="text-sm text-error">{{chat.transaction.qty}} x {{chat.transaction.price.toLocaleString('id-ID')}} = Rp. {{ chat.transaction.total_price.toLocaleString('id-ID') }}</p>
+                                <p class="text-sm text-error">{{chat.transaction.qty}} x {{chat.transaction.price.toLocaleString('id-ID')}} = Rp {{ chat.transaction.total_price.toLocaleString('id-ID') }}</p>
                               </div>
                             </NuxtLink>
                           </div>

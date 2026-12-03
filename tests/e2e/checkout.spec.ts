@@ -282,13 +282,13 @@ test.describe('Voucher publik di keranjang', () => {
     const m = page.getByRole('main')
     const hemat = m.getByRole('button', { name: /HEMAT5/ })
     await expect(hemat).toContainText('Hemat Lima Ribu')
-    await expect(hemat).toContainText('Diskon Rp5.000')
-    await expect(hemat).toContainText('Min. Rp20.000')
-    await expect(m.getByRole('button', { name: /PERSEN10/ })).toContainText('Diskon 10% (maks. Rp15.000)')
+    await expect(hemat).toContainText('Diskon Rp 5.000')
+    await expect(hemat).toContainText('Min. Rp 20.000')
+    await expect(m.getByRole('button', { name: /PERSEN10/ })).toContainText('Diskon 10% (maks. Rp 15.000)')
 
     // format Rupiah Indonesia, tidak bergantung bahasa browser (F-68)
     await expect(m.getByText('Rp 50.000', { exact: true }).first()).toBeVisible()
-    await expect(m.getByText(/Saldo: Rp1\.000\.000/)).toBeVisible()
+    await expect(m.getByText(/Saldo: Rp 1\.000\.000/)).toBeVisible()
     await expect(m.getByText(/Rp ?50,000|Rp1,000,000/)).toHaveCount(0)
 
     await hemat.click()
@@ -331,7 +331,7 @@ test.describe('Keranjang: ubah jumlah, hapus, banyak toko', () => {
     await expect(rowA.getByText('Total : Rp 20.000')).toBeVisible()
     await expect(m.getByText('Rp 45.000', { exact: true }).first()).toBeVisible()
 
-    await m.locator('li').filter({ hasText: 'Produk Tes 3' }).getByRole('button', { name: 'Remove' }).click()
+    await m.locator('li').filter({ hasText: 'Produk Tes 3' }).getByRole('button', { name: 'Hapus' }).click()
     await expect(m.getByText('Produk Tes 3')).toHaveCount(0)
     await expect(m.getByText('Rp 40.000', { exact: true }).first()).toBeVisible()
 
@@ -351,7 +351,7 @@ test.describe('Keranjang: ubah jumlah, hapus, banyak toko', () => {
     mockApi.on('GET', '/voucher/check', (_r, url) => {
       const amount = Number(url.searchParams.get('amount'))
       checked.push(amount)
-      return amount < 100000 ? fail(400, 'Minimal transaksi Rp100.000') : ok({ discount_amount: amount / 10, code: 'PERSEN10' })
+      return amount < 100000 ? fail(400, 'Minimal transaksi Rp 100.000') : ok({ discount_amount: amount / 10, code: 'PERSEN10' })
     })
     let txBody: any = null
     mockApi.on('POST', '/tx/create', (route) => {
@@ -371,11 +371,48 @@ test.describe('Keranjang: ubah jumlah, hapus, banyak toko', () => {
 
     await m.getByRole('button', { name: 'Decrement' }).click()
     await m.getByRole('button', { name: 'Decrement' }).click()
-    await expect(m.getByText('Minimal transaksi Rp100.000').first()).toBeVisible()
+    await expect(m.getByText('Minimal transaksi Rp 100.000').first()).toBeVisible()
     await expect(m.getByText(/- Rp \d/)).toHaveCount(0)
 
     await confirmCheckout(page)
     await expect(page).toHaveURL(/\/transaction$/)
     expect(txBody.voucher_code).toBeNull()
+  })
+})
+
+test.describe('Keranjang: tampilan sebelum checkout (observasi UAT S4)', () => {
+  test('keranjang kosong: pesan kosong, tanpa rincian biaya dan tombol checkout', async ({ page, context, mockApi }) => {
+    await seedCart(context, [])
+    mockCartPage(mockApi, [])
+
+    await gotoHydrated(page, '/cart')
+    const m = page.getByRole('main')
+    await expect(m.getByText('Keranjang belanja masih kosong')).toBeVisible()
+    await expect(m.getByRole('link', { name: 'Mulai Belanja' })).toHaveAttribute('href', '/')
+    await expect(m.getByText('Biaya Aplikasi')).toHaveCount(0)
+    await expect(checkoutButton(page)).toHaveCount(0)
+  })
+
+  test('kolom catatan berlabel untuk penjual', async ({ page, context, mockApi }) => {
+    const product = makeProduct(1)
+    await seedCart(context, [{ product, quantity: 1, note: 'kirim pagi' }])
+    mockCartPage(mockApi, [product])
+
+    await gotoHydrated(page, '/cart')
+    await expect(page.getByRole('main').getByLabel('Catatan untuk penjual')).toHaveValue('kirim pagi')
+  })
+
+  test('dialog konfirmasi menyebut total dan metode bayar', async ({ page, context, mockApi }) => {
+    const product = makeProduct(1, { sell_price: 15000 })
+    await seedCart(context, [{ product, quantity: 2 }])
+    mockCartPage(mockApi, [product])
+
+    await gotoHydrated(page, '/cart')
+    await expect(checkoutButton(page)).toHaveText(/Checkout/)
+    await checkoutButton(page).click()
+    const dialog = page.getByRole('dialog', { name: 'Konfirmasi Pembelian?' })
+    // 2 × 15.000 + biaya aplikasi default 1.000
+    await expect(dialog).toContainText('Total Rp 31.000')
+    await expect(dialog).toContainText('Saldo')
   })
 })

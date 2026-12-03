@@ -30,7 +30,7 @@ async function submitProfile(page: Page, passwords?: { next: string; old: string
     await inputs.nth(1).fill(passwords.next)
     await inputs.nth(2).fill(passwords.old)
   }
-  await main(page).getByRole('button', { name: 'Save' }).click()
+  await main(page).getByRole('button', { name: 'Simpan' }).click()
 }
 
 test.describe('Access token kedaluwarsa', () => {

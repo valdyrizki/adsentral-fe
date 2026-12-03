@@ -33,7 +33,7 @@
                 <USkeleton class="w-50 h-5 bg-gray-300" />
               </div>
               <div v-else>
-                Saldo: Rp{{ balanceStore.depositBalance.toLocaleString('id-ID') }}
+                Saldo: Rp {{ balanceStore.depositBalance.toLocaleString('id-ID') }}
               </div>
             </div>
           </div>
@@ -95,7 +95,7 @@ function activeChannels(method?: PaymentMethodResponse): PaymentChannelResponse[
 
 function formatFee(channel: PaymentChannelResponse): string {
   const parts: string[] = []
-  if (channel.fee_flat) parts.push(`Rp${channel.fee_flat.toLocaleString('id-ID')}`)
+  if (channel.fee_flat) parts.push(`Rp ${channel.fee_flat.toLocaleString('id-ID')}`)
   if (channel.fee_percent) parts.push(`${channel.fee_percent}%`)
   return parts.length ? parts.join(' + ') : 'Gratis'
 }

@@ -173,7 +173,7 @@
             <p class="text-xs text-gray-500 mt-0.5">
               {{ channel.group }}
               <span v-if="channel.minimum_amount || channel.maximum_amount" class="text-gray-400">
-                · Rp{{ channel.minimum_amount.toLocaleString('id-ID') }} - Rp{{ channel.maximum_amount.toLocaleString('id-ID') }}
+                · Rp {{ channel.minimum_amount.toLocaleString('id-ID') }} - Rp {{ channel.maximum_amount.toLocaleString('id-ID') }}
               </span>
               <span class="text-gray-400">
                 · Fee: {{ formatFee(channel) }}
@@ -251,7 +251,7 @@ function paymentMethodName(id: string): string {
 
 function formatFee(channel: PaymentChannelResponse): string {
   const parts: string[] = []
-  if (channel.fee_flat) parts.push(`Rp${channel.fee_flat.toLocaleString('id-ID')}`)
+  if (channel.fee_flat) parts.push(`Rp ${channel.fee_flat.toLocaleString('id-ID')}`)
   if (channel.fee_percent) parts.push(`${channel.fee_percent}%`)
   return parts.length ? parts.join(' + ') : 'Gratis'
 }
@@ -319,7 +319,7 @@ const editForm = reactive({ name: '', fee_flat: 0, fee_percent: 0, status: 'ACTI
 
 const previewFee = computed(() => {
   const parts: string[] = []
-  if (editForm.fee_flat) parts.push(`Rp${Number(editForm.fee_flat).toLocaleString('id-ID')}`)
+  if (editForm.fee_flat) parts.push(`Rp ${Number(editForm.fee_flat).toLocaleString('id-ID')}`)
   if (editForm.fee_percent) parts.push(`${editForm.fee_percent}%`)
   return parts.length ? parts.join(' + ') : 'Gratis'
 })

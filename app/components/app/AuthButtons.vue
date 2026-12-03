@@ -35,20 +35,20 @@
     </div>
     <div v-else-if="authStore.accessToken" class="hidden md:block">
       <UDropdownMenu :items="itemsProfile">
-        <UButton label="Profile" icon="i-lucide-user" size="xl" color="neutral" variant="outline"/>
+        <UButton label="Profil" icon="i-lucide-user" size="xl" color="neutral" variant="outline"/>
       </UDropdownMenu>
     </div>
     <div v-else>
       <div class="flex gap-2">
         <UButton @click="isRegisterOpen = true">Daftar</UButton>
-        <UModal v-model:open="isRegisterOpen" title="Register">
+        <UModal v-model:open="isRegisterOpen" title="Daftar Akun">
           <template #body>
             <FormRegister @register-success="handleRegisterSuccess" />
           </template>
         </UModal>
 
         <UButton @click="isLoginOpen = true">Masuk</UButton>
-        <UModal v-model:open="isLoginOpen" title="Login">
+        <UModal v-model:open="isLoginOpen" title="Masuk">
           <template #body>
             <FormLogin @login-success="handleLoginSuccess" />
           </template>
@@ -102,21 +102,20 @@ const itemsProfile = computed<DropdownMenuItem[][]>(() => {
 
   return [
     [
-      { label: 'Account Info', icon: 'mdi:user', to: '/profile' },
+      { label: 'Info Akun', icon: 'mdi:user', to: '/profile' },
       // akun admin tidak top up / berbelanja (EP04-09)
       ...(authStore.isAnyAdmin ? [] : [{
         label: 'Saldo Belanja : ' + `Rp ${balanceStore.depositBalance.toLocaleString('id-ID')}`,
         icon: 'i-lucide-credit-card',
         to: '/balance'
       }]),
-      { label: 'Order History', icon: 'i-lucide-package', to: '/transaction' },
+      { label: 'Riwayat Pesanan', icon: 'i-lucide-package', to: '/transaction' },
       { label: 'Klaim Garansi', icon: 'material-symbols:shield', to: '/guarantee' },
       { label: 'Riwayat Pembayaran', icon: 'i-heroicons-credit-card', to: '/payment' },
       { label: 'Riwayat Penalty', icon: 'i-heroicons-shield-exclamation', to: '/penalty' },
     ],
     [merchantItem],
     [
-      { label: 'Settings', icon: 'i-lucide-cog' },
       {
         label: 'Logout',
         icon: 'material-symbols:logout',

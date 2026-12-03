@@ -9,7 +9,7 @@
               <NuxtImg :src="getImageUrl(product.banner_url)" width="50" height="50" />
               <div class="flex flex-col">
                 <p class="text-sm">{{ product.name }}</p>
-                <p class="text-sm text-error">Rp. {{ product.sell_price.toLocaleString('id-ID') }}</p>
+                <p class="text-sm text-error">Rp {{ product.sell_price.toLocaleString('id-ID') }}</p>
               </div>
             </div>
           </div>
@@ -25,7 +25,7 @@
                 <div class="flex flex-col">
                   <p class="text-sm"><UBadge>#{{ transaction.id }}</UBadge></p>
                   <p class="text-sm">{{ transaction.product.name }}</p>
-                  <p class="text-sm text-error">{{transaction.qty}} x {{transaction.price.toLocaleString('id-ID')}} = Rp. {{ transaction.total_price.toLocaleString('id-ID') }}</p>
+                  <p class="text-sm text-error">{{transaction.qty}} x {{transaction.price.toLocaleString('id-ID')}} = Rp {{ transaction.total_price.toLocaleString('id-ID') }}</p>
               </div>
             </div>
           </div>

@@ -37,7 +37,7 @@ test.describe('Profil buyer', () => {
 
     await m.locator('#full_name').fill('Budi S.')
     await m.locator('#phone_number').fill('089999')
-    await m.getByRole('button', { name: 'Save' }).click()
+    await m.getByRole('button', { name: 'Simpan' }).click()
 
     await expect(page.getByText('Berhasil Simpan User').first()).toBeVisible()
     expect(fields).toMatchObject({ fullName: 'Budi S.', phoneNumber: '089999', address: 'Jl. Melati 1', birthDate: '1995-05-17' })
@@ -55,7 +55,7 @@ test.describe('Profil buyer', () => {
     const m = main(page)
     await expect(m.locator('#username')).toHaveValue('budi_buyer')
     await expect(m.locator('#username')).toBeDisabled()
-    await m.getByRole('button', { name: 'Save' }).click()
+    await m.getByRole('button', { name: 'Simpan' }).click()
     await expect(page.getByText('Berhasil Simpan User').first()).toBeVisible()
     expect(fields).not.toHaveProperty('username')
   })
@@ -71,7 +71,7 @@ test.describe('Profil buyer', () => {
     await expect(m.locator('#phone_number')).toHaveValue('081234567890')
     await m.locator('#phone_number').fill('')
     await m.locator('#address').fill('')
-    await m.getByRole('button', { name: 'Save' }).click()
+    await m.getByRole('button', { name: 'Simpan' }).click()
 
     await expect(page.getByText('Berhasil Simpan User').first()).toBeVisible()
     expect(fields).toMatchObject({ phoneNumber: '', address: '' })
@@ -88,10 +88,10 @@ test.describe('Profil buyer', () => {
     const passwords = m.locator('input[type="password"]')
     await passwords.nth(0).fill('passwordBaru1')
     await expect(m.getByText('Password Lama', { exact: true })).toBeVisible()
-    await expect(m.getByText('Confirm Password', { exact: true })).toHaveCount(1)
+    await expect(m.getByText('Konfirmasi Password', { exact: true })).toHaveCount(1)
     await passwords.nth(1).fill('passwordBaru1')
     await passwords.nth(2).fill('passwordLama1')
-    await m.getByRole('button', { name: 'Save' }).click()
+    await m.getByRole('button', { name: 'Simpan' }).click()
 
     await expect(page.getByText('Perangkat lain telah dikeluarkan').first()).toBeVisible()
     expect(fields).toMatchObject({ newPassword: 'passwordBaru1', oldPassword: 'passwordLama1' })
@@ -124,9 +124,9 @@ test.describe('Profil buyer', () => {
     await passwords.nth(0).fill('passwordBaru1')
     await passwords.nth(1).fill('passwordBaru2')
     await passwords.nth(2).fill('passwordLama1')
-    await main(page).getByRole('button', { name: 'Save' }).click()
+    await main(page).getByRole('button', { name: 'Simpan' }).click()
 
-    await expect(page.getByText('Password and Confirm Password do not match').first()).toBeVisible()
+    await expect(page.getByText('Password dan konfirmasi password tidak sama').first()).toBeVisible()
     await page.waitForTimeout(500)
     expect(calls).toBe(0)
   })
@@ -142,7 +142,7 @@ test.describe('Profil buyer', () => {
     await expect(m.getByText('JPG, PNG, atau WEBP (maks. 2MB)')).toBeVisible()
     await m.locator('input[type="file"]').first()
       .setInputFiles({ name: 'avatar.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') })
-    await m.getByRole('button', { name: 'Save' }).click()
+    await m.getByRole('button', { name: 'Simpan' }).click()
 
     await expect(page.getByText('Avatar harus JPG, PNG, atau WEBP').first()).toBeVisible()
     await page.waitForTimeout(500)
@@ -159,7 +159,7 @@ test.describe('Profil buyer', () => {
     await passwords.nth(0).fill('passwordBaru1')
     await passwords.nth(1).fill('passwordBaru1')
     await passwords.nth(2).fill('salah')
-    await main(page).getByRole('button', { name: 'Save' }).click()
+    await main(page).getByRole('button', { name: 'Simpan' }).click()
 
     await expect(page.getByText('Gagal Simpan User').first()).toBeVisible()
     await expect(page.getByText('Invalid old password').first()).toBeVisible()
@@ -173,7 +173,27 @@ test.describe('Profil buyer', () => {
 
     await gotoHydrated(page, '/profile')
     await expect(main(page).getByText('Gagal memuat profil')).toBeVisible()
-    await expect(main(page).getByRole('button', { name: 'Save' })).toBeDisabled()
+    await expect(main(page).getByRole('button', { name: 'Simpan' })).toBeDisabled()
     expect(calls).toBe(0)
+  })
+})
+
+test.describe('Bahasa tampilan akun (observasi UAT S4)', () => {
+  test('label profil dan menu akun berbahasa Indonesia', async ({ page, mockApi }) => {
+    mockApi.asRole('BUYER').on('GET', '/user/profile', ok(PROFILE))
+
+    await gotoHydrated(page, '/profile')
+    const m = main(page)
+    for (const label of ['Kelola informasi profil Anda', 'Nama Lengkap', 'Nomor Telepon', 'Alamat', 'Tanggal Lahir']) {
+      await expect(m.getByText(label, { exact: true })).toBeVisible()
+    }
+    await expect(m.getByText(/Manage your profile|Full Name|Phone Number|Birth Date|Drop your image/)).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Profil', exact: true }).click()
+    const menu = page.getByRole('menu')
+    await expect(menu.getByText('Info Akun', { exact: true })).toBeVisible()
+    await expect(menu.getByText('Riwayat Pesanan', { exact: true })).toBeVisible()
+    // "Pengaturan" dulu tidak mengarah ke halaman mana pun, jadi dihapus
+    await expect(menu.getByText(/Account Info|Order History|^Settings$|^Pengaturan$/)).toHaveCount(0)
   })
 })

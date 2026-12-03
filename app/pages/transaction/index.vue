@@ -106,7 +106,7 @@
                         <div class="flex flex-row gap-1">
                           <UIcon name="fa6-solid:rupiah-sign" class="size-5 text-gray-400" />
                           <div class="font-medium">
-                            {{ transaction.price.toLocaleString('id-ID') }} x {{ transaction.qty }} = Rp. {{ transaction.total_price.toLocaleString('id-ID') }}
+                            {{ transaction.price.toLocaleString('id-ID') }} x {{ transaction.qty }} = Rp {{ transaction.total_price.toLocaleString('id-ID') }}
                           </div>
                         </div>
 

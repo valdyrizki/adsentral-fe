@@ -143,7 +143,7 @@ test.describe('Produk seller: buat produk', () => {
     await expect(m.getByText('Deskripsi produk wajib diisi')).toBeVisible()
     await expect(m.getByText('Kategori wajib dipilih')).toBeVisible()
     await expect(m.getByText('Banner produk wajib diisi')).toBeVisible()
-    await expect(m.getByText('Harga jual minimal Rp.1.000')).toBeVisible()
+    await expect(m.getByText('Harga jual minimal Rp 1.000')).toBeVisible()
     await expect(m.getByText('Estimasi pengiriman wajib diisi')).toBeVisible()
     expect(calls).toBe(0)
   })

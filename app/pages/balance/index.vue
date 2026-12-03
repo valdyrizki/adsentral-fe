@@ -395,11 +395,9 @@ async function handleRefresh() {
     isDepositOpen.value = false
   }
 
+// Sama dengan format Rp di halaman lain ("Rp 150.000"); Intl currency menambah ",00"
 const formatRupiah = (val:any) => {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR'
-  }).format(val)
+  return 'Rp ' + Number(val ?? 0).toLocaleString('id-ID')
 }
 
   const cancelHandle = async (deposit: DepositResponse) => {

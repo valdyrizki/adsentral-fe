@@ -3,9 +3,15 @@
     <div class="mx-auto max-w-2xl px-2 pt-4 pb-4  lg:max-w-7xl lg:px-4">
       <UBreadcrumb :items="breadcrumb" class="mb-3" />
       <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Keranjang Belanja</h1>
-      <form class="mt-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-12 xl:gap-x-16">
+      <!-- Keranjang kosong: tanpa rincian biaya (biaya aplikasi tanpa barang menyesatkan) -->
+      <div v-if="cartStore.items.length === 0" class="mt-10 flex flex-col items-center gap-3 py-16 text-center">
+        <UIcon name="i-heroicons-shopping-cart" class="size-12 text-gray-300" />
+        <p class="text-lg font-medium text-gray-900">Keranjang belanja masih kosong</p>
+        <UButton to="/" icon="i-lucide-search">Mulai Belanja</UButton>
+      </div>
+      <form v-else class="mt-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-x-12 xl:gap-x-16">
         <section aria-labelledby="cart-heading" class="lg:col-span-7">
-          <h2 id="cart-heading" class="sr-only">Items in your shopping cart</h2>
+          <h2 id="cart-heading" class="sr-only">Isi keranjang belanja</h2>
 
           <!-- Sinkronisasi data keranjang -->
           <UAlert
@@ -95,18 +101,21 @@
 
                     <div class="absolute top-0 right-0">
                       <button type="button" class="-m-2 inline-flex p-2 text-gray-400 hover:text-gray-500">
-                        <span class="sr-only">Remove</span>
+                        <span class="sr-only">Hapus</span>
                         <UIcon name="lucide:trash-2" class="size-5" aria-hidden="true" @click="deleteCartItem(cartItem)"/>
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <UTextarea
+                <UFormField
                   v-if="cartItem.product?.status === 'ACTIVE'"
-                  v-model="cartItem.note"
-                  class="pt-2 w-auto"
-                />
+                  label="Catatan untuk penjual"
+                  hint="Opsional"
+                  class="pt-2"
+                >
+                  <UTextarea v-model="cartItem.note" placeholder="Info tambahan yang dibutuhkan penjual" class="w-auto" />
+                </UFormField>
               </div>
             </li>
           </ul>
@@ -141,7 +150,7 @@
                       <span v-if="v.name" class="text-gray-500 ml-1">— {{ v.name }}</span>
                       <p class="text-gray-400 mt-0.5">
                         {{ formatVoucherDiscount(v) }}
-                        <span v-if="v.min_transaction_amount"> · Min. Rp{{ v.min_transaction_amount.toLocaleString('id-ID') }}</span>
+                        <span v-if="v.min_transaction_amount"> · Min. Rp {{ v.min_transaction_amount.toLocaleString('id-ID') }}</span>
                       </p>
                     </div>
                   </div>
@@ -180,7 +189,7 @@
             <p v-if="voucherError" class="text-xs text-red-500">{{ voucherError }}</p>
             <div v-if="voucherDiscount > 0" class="flex items-center gap-2 text-xs text-green-600 font-medium">
               <UIcon name="mdi:check-circle" class="size-4" />
-              Hemat Rp{{ voucherDiscount.toLocaleString('id-ID') }} dengan voucher
+              Hemat Rp {{ voucherDiscount.toLocaleString('id-ID') }} dengan voucher
               <span class="font-mono font-bold">{{ appliedVoucherCode }}</span>
             </div>
           </div>
@@ -213,7 +222,7 @@
               <dd class="text-sm font-medium text-green-600">- Rp {{ voucherDiscount.toLocaleString('id-ID') }}</dd>
             </div>
             <div class="flex items-center justify-between border-t border-gray-200 pt-4">
-              <dt class="text-base font-medium text-gray-900">Order total</dt>
+              <dt class="text-base font-medium text-gray-900">Total Pembayaran</dt>
               <dd class="text-base font-medium text-gray-900">Rp {{ orderTotal.toLocaleString('id-ID') }}</dd>
             </div>
           </dl>
@@ -255,7 +264,7 @@
               size="xl"
               class="w-full justify-center mt-4"
               :label="
-                loading ? 'Please Wait'
+                loading ? 'Mohon Tunggu'
                 : authStore.isAnyAdmin ? 'Akun Admin Tidak Bisa Checkout'
                 : hasUnavailableItems ? 'Ada Produk Tidak Tersedia'
                 : !cartStore.payment_method ? 'Pilih Metode Pembayaran'
@@ -311,9 +320,9 @@ const { data: publicVouchers } = await useAsyncData<VoucherResponse[]>(
 )
 
 function formatVoucherDiscount(v: VoucherResponse): string {
-  if (v.discount_type === 'NOMINAL') return `Diskon Rp${v.discount_value.toLocaleString('id-ID')}`
+  if (v.discount_type === 'NOMINAL') return `Diskon Rp ${v.discount_value.toLocaleString('id-ID')}`
   const pct = `Diskon ${v.discount_value}%`
-  return v.max_discount_amount ? `${pct} (maks. Rp${v.max_discount_amount.toLocaleString('id-ID')})` : pct
+  return v.max_discount_amount ? `${pct} (maks. Rp ${v.max_discount_amount.toLocaleString('id-ID')})` : pct
 }
 
 function clearVoucher() {
@@ -345,7 +354,7 @@ async function applyVoucher() {
     const result = await checkVoucher(code, cartStore.subTotal)
     voucherDiscount.value = result.discount_amount
     appliedVoucherCode.value = code
-    toast.add({ title: 'Voucher berhasil dipakai', description: `Hemat Rp${result.discount_amount.toLocaleString('id-ID')}`, color: 'success', icon: 'mdi:check-circle' })
+    toast.add({ title: 'Voucher berhasil dipakai', description: `Hemat Rp ${result.discount_amount.toLocaleString('id-ID')}`, color: 'success', icon: 'mdi:check-circle' })
   } catch (err: any) {
     voucherError.value = err.message || 'Voucher tidak valid'
   } finally {
@@ -407,7 +416,7 @@ const checkStock = async (cartItem:CartItem) =>{
   }catch(e:any){
     loading.value = false
     toast.add({
-      title: "Invalid data",
+      title: "Data tidak valid",
       description: e.message,
       color: "error",
       icon: "material-symbols:error-outline"
@@ -443,9 +452,13 @@ const checkout = async () =>{
     return
   }
 
+  // Total dan metode disebut di dialog supaya pembeli tahu persis apa yang disetujui
+  const method = (paymentMethodData.value ?? []).find(m => m.id === cartStore.payment_method)
+  const methodLabel = selectedChannel.value?.name ?? method?.name ?? cartStore.payment_method
+  const uniqueCodeNote = cartStore.payment_method === 'MANUAL_BANK' ? ' Nominal transfer ditambah kode unik di halaman pembayaran.' : ''
   const yes = await confirm({
       title: 'Konfirmasi Pembelian?',
-      message: 'Apakah anda yakin ingin melakukan pembelian ini?',
+      message: `Total Rp ${orderTotal.value.toLocaleString('id-ID')} dibayar dengan ${methodLabel}.${uniqueCodeNote} Lanjutkan pembelian?`,
       confirmText: 'Ya, Lanjutkan',
       cancelText: 'Tidak',
       confirmColor: 'primary',
@@ -530,7 +543,7 @@ const feeTooltip = computed(() => {
   const channel = selectedChannel.value
   if (!channel) return 'Biaya yang dikenakan oleh payment gateway untuk metode pembayaran yang dipilih.'
   const parts: string[] = []
-  if (channel.fee_flat) parts.push(`Rp${channel.fee_flat.toLocaleString('id-ID')}`)
+  if (channel.fee_flat) parts.push(`Rp ${channel.fee_flat.toLocaleString('id-ID')}`)
   if (channel.fee_percent) parts.push(`${channel.fee_percent}% dari (subtotal + biaya aplikasi - diskon)`)
   const breakdown = parts.length ? parts.join(' + ') : 'Gratis'
   return `Biaya admin dari ${channel.name}: ${breakdown}.`

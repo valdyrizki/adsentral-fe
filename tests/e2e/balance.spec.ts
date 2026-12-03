@@ -111,10 +111,10 @@ test.describe('Deposit (top up) buyer', () => {
     await expect(dialog.getByPlaceholder('Minimal Rp 10.000')).toHaveValue('200.000')
 
     await dialog.getByText('Payment Gateway').click()
-    await expect(dialog.getByText('Fee: Rp750 + 0.7%')).toBeVisible()
+    await expect(dialog.getByText('Fee: Rp 750 + 0.7%')).toBeVisible()
     // 750 + 0,7% × 200.000 = 2.150
-    await expect(dialog.getByText('Rp2.150')).toBeVisible()
-    await expect(dialog.getByText('Rp202.150')).toBeVisible()
+    await expect(dialog.getByText('Rp 2.150')).toBeVisible()
+    await expect(dialog.getByText('Rp 202.150')).toBeVisible()
     await dialog.getByRole('button', { name: 'Deposit' }).click()
 
     await expect(page).toHaveURL(/\/payment\/PAY-9$/)
@@ -142,7 +142,7 @@ test.describe('Deposit (top up) buyer', () => {
 
     await amount.fill('75000')
     await expect(dialog.getByText('Gratis')).toBeVisible()
-    await expect(dialog.getByText('Rp75.000').last()).toBeVisible()
+    await expect(dialog.getByText('Rp 75.000').last()).toBeVisible()
     await submit.click()
 
     await expect(page).toHaveURL(/\/payment\/PAY-8$/)

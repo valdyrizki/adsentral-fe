@@ -29,7 +29,7 @@
     <div v-if="amount > 0" class="rounded-lg bg-gray-50 border border-gray-200 p-4 space-y-2.5 text-sm">
       <div class="flex items-center justify-between">
         <span class="text-gray-600">Jumlah Deposit</span>
-        <span class="font-medium text-gray-900">Rp{{ amount.toLocaleString('id-ID') }}</span>
+        <span class="font-medium text-gray-900">Rp {{ amount.toLocaleString('id-ID') }}</span>
       </div>
       <div class="flex items-center justify-between">
         <span class="flex items-center gap-1 text-gray-600">
@@ -39,12 +39,12 @@
           </UTooltip>
         </span>
         <span class="font-medium text-gray-900">
-          {{ feeAmount > 0 ? `Rp${feeAmount.toLocaleString('id-ID')}` : 'Gratis' }}
+          {{ feeAmount > 0 ? `Rp ${feeAmount.toLocaleString('id-ID')}` : 'Gratis' }}
         </span>
       </div>
       <div class="flex items-center justify-between border-t border-gray-200 pt-2.5 font-semibold">
         <span class="text-gray-900">Total Dibayar</span>
-        <span class="text-primary text-base">Rp{{ totalAmount.toLocaleString('id-ID') }}</span>
+        <span class="text-primary text-base">Rp {{ totalAmount.toLocaleString('id-ID') }}</span>
       </div>
     </div>
 
@@ -127,7 +127,7 @@ const feeTooltip = computed(() => {
   const channel = selectedChannelData.value
   if (!channel) return 'Biaya yang dikenakan oleh payment gateway untuk metode yang dipilih.'
   const parts: string[] = []
-  if (channel.fee_flat) parts.push(`Rp${channel.fee_flat.toLocaleString('id-ID')}`)
+  if (channel.fee_flat) parts.push(`Rp ${channel.fee_flat.toLocaleString('id-ID')}`)
   if (channel.fee_percent) parts.push(`${channel.fee_percent}% dari jumlah deposit`)
   const breakdown = parts.length ? parts.join(' + ') : 'Gratis'
   return `Biaya admin dari ${channel.name}: ${breakdown}.`

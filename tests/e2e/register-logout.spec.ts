@@ -40,8 +40,8 @@ test.describe('Register', () => {
     await page.getByTestId('register-terms-checkbox').check()
     await main(page).getByRole('button', { name: 'Daftar' }).click()
 
-    await expect(page.getByText('Email is not valid').first()).toBeVisible()
-    await expect(page.getByText('Password and Confirm Password do not match', { exact: false }).first()).toBeVisible()
+    await expect(page.getByText('Format email tidak valid').first()).toBeVisible()
+    await expect(page.getByText('Kata sandi dan konfirmasi kata sandi tidak sama', { exact: false }).first()).toBeVisible()
     expect(calls).toBe(0)
   })
 

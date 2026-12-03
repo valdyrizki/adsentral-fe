@@ -92,7 +92,7 @@ test.describe('Profil: ganti password terkunci', () => {
     await passwords.nth(0).fill('passwordBaru1')
     await passwords.nth(1).fill('passwordBaru1')
     await passwords.nth(2).fill('passwordLamaSalah')
-    await page.getByRole('main').getByRole('button', { name: 'Save' }).click()
+    await page.getByRole('main').getByRole('button', { name: 'Simpan' }).click()
 
     await expect(page.getByText('Ganti Password Dikunci Sementara').first()).toBeVisible()
     await expect(page.getByText(LOCKED_MSG).first()).toBeVisible()
@@ -121,7 +121,7 @@ async function submitPasswordChange(page: import('@playwright/test').Page, next:
   await passwords.nth(0).fill(next)
   await passwords.nth(1).fill(next)
   await passwords.nth(2).fill('passwordLama1')
-  await page.getByRole('main').getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('main').getByRole('button', { name: 'Simpan' }).click()
 }
 
 test.describe('Password baru maks 72 byte', () => {

@@ -252,7 +252,7 @@ test.describe('Manage penalty (admin)', () => {
     await gotoHydrated(page, '/admin/penalty')
     const row = userRow(page)
     await expect(row.getByText('Suspend Sementara')).toBeVisible()
-    await expect(row.getByText('s/d 01 Dec 2026')).toBeVisible()
+    await expect(row.getByText('s/d 01 Des 2026')).toBeVisible()
     await expect(row.getByText('40', { exact: true })).toBeVisible()
   })
 
@@ -559,7 +559,7 @@ test.describe('Penalty milik user', () => {
 
     await gotoHydrated(page, '/penalty')
     await expect(page.getByText('Akun Disuspend Sementara')).toBeVisible()
-    await expect(page.getByText('Berlaku hingga 01 Dec 2026.')).toBeVisible()
+    await expect(page.getByText('Berlaku hingga 01 Des 2026.')).toBeVisible()
     await expect(page.getByText('30 poin aktif')).toBeVisible()
 
     const m = main(page)
@@ -617,7 +617,7 @@ test.describe('Penalty milik user', () => {
     await gotoHydrated(page, '/seller/dashboard')
     const m = main(page)
     await expect(m.getByText('Suspend Sementara', { exact: true })).toBeVisible()
-    await expect(m.getByText('Disuspend hingga 01 Dec 2026. Aktivitas toko dibatasi.')).toBeVisible()
+    await expect(m.getByText('Disuspend hingga 01 Des 2026. Aktivitas toko dibatasi.')).toBeVisible()
   })
 
   test('kartu "Poin Aktif" memakai stat BE, bukan jumlah baris halaman ini (F-32)', async ({ page, mockApi }) => {

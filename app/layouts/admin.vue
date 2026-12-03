@@ -124,10 +124,10 @@ const items = computed<NavigationMenuItem[][]>(() => [[
   //   to: '/admin/customers'
   // },
   {
-    label: 'Settings',
+    label: 'Pengaturan',
     icon: 'i-lucide-settings',
     children: [
-      { label: 'System Parameter', to: '/admin/settings/system' }
+      { label: 'Parameter Sistem', to: '/admin/settings/system' }
     ]
   }
 ], [

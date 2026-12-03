@@ -19,20 +19,19 @@ const items = computed<NavigationMenuItem[][]>(() => {
 
   return [
     [
-      { label: 'Account Info', icon: 'mdi:user', to: '/profile' },
+      { label: 'Info Akun', icon: 'mdi:user', to: '/profile' },
       {
         label: 'Saldo Belanja : ' + `Rp ${balanceStore.depositBalance.toLocaleString('id-ID')}`,
         icon: 'i-lucide-credit-card',
         to: '/balance',
       },
-      { label: 'Order History', icon: 'i-lucide-package', to: '/transaction' },
+      { label: 'Riwayat Pesanan', icon: 'i-lucide-package', to: '/transaction' },
       { label: 'Klaim Garansi', icon: 'material-symbols:shield', to: '/guarantee' },
       { label: 'Riwayat Pembayaran', icon: 'i-heroicons-credit-card', to: '/payment' },
       { label: 'Riwayat Penalty', icon: 'i-heroicons-shield-exclamation', to: '/penalty' },
     ],
     [merchantItem],
     [
-      { label: 'Settings', icon: 'i-lucide-cog' },
       {
         label: 'Logout',
         icon: 'material-symbols:logout',

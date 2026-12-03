@@ -97,6 +97,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Ubah profil (`updateProfile`): validasi, body multipart, kosongkan HP/alamat, ganti password, avatar, error BE | ✅ |
 | Ganti password 403 `ACCOUNT_LOCKED`: pesan tampil, tidak logout (`security.spec.ts`) | ✅ |
 | Ganti password sukses: tetap login, pesan perangkat lain dikeluarkan, isian dikosongkan (`session.spec.ts`) | ✅ |
+| Label profil dan menu akun berbahasa Indonesia ("Info Akun", "Riwayat Pesanan", "Pengaturan") | ✅ |
 
 ## 3. Katalog publik
 
@@ -124,6 +125,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Pengunjung tidak bisa checkout | ✅ | |
 | Daftar voucher publik (`fetchPublicVouchers`): format diskon, pilih/lepas, tolakan BE | ✅ | F-68 (format Rupiah) |
 | Ubah qty / hapus item / keranjang multi-merchant; voucher dicek ulang | ✅ | F-72 |
+| Keranjang kosong: pesan kosong tanpa rincian biaya; kolom "Catatan untuk penjual"; dialog checkout menyebut total dan metode bayar | ✅ | observasi S4 laporan UAT BE |
 
 ## 5. Pembayaran buyer — `payment.spec.ts`
 

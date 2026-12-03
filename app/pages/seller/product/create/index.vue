@@ -544,7 +544,7 @@ const validateProduct = (): boolean => {
   if (productRequest.sell_price === null || productRequest.sell_price === undefined) {
     errors.sell_price = 'Harga jual wajib diisi'
   } else if (Number(productRequest.sell_price) < 1000) {
-    errors.sell_price = 'Harga jual minimal Rp.1.000'
+    errors.sell_price = 'Harga jual minimal Rp 1.000'
   }
 
   // category_id

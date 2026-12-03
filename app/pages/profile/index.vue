@@ -5,7 +5,7 @@
       <div class="mx-auto w-full border rounded-2xl border-primary-200 bg-gray-100">
         <AppHeaderSection
           title="Profil Saya"
-          description="Manage your profile information"
+          description="Kelola informasi profil Anda"
           icon="material-symbols:person"
         />
       </div>  
@@ -33,7 +33,7 @@
                 <div>
                   <UFileUpload 
                   v-model="userRequest.avatar" 
-                  label="Drop your image here"
+                  label="Tarik gambar ke sini atau klik untuk memilih"
                   description="JPG, PNG, atau WEBP (maks. 2MB)"
                   class="w-96 min-h-48" />
                 </div>
@@ -57,30 +57,30 @@
             </div>
 
             <div class="">
-              <label for="full_name" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Full Name</label>
+              <label for="full_name" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Nama Lengkap</label>
               <div class="mt-2">
-                  <UInput name="full_name" id="full_name" v-model="userRequest.full_name" class="block  text-base text-gray-900" placeholder="Full Name"/>
+                  <UInput name="full_name" id="full_name" v-model="userRequest.full_name" class="block  text-base text-gray-900" placeholder="Nama lengkap"/>
               </div>
             </div>
 
             <div class="">
-              <label for="phone_number" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Phone Number</label>
+              <label for="phone_number" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Nomor Telepon</label>
               <div class="mt-2">
-                  <UInput name="phone_number" id="phone_number" v-model="userRequest.phone_number" class="block  text-base text-gray-900" placeholder="Phone Number"/>
+                  <UInput name="phone_number" id="phone_number" v-model="userRequest.phone_number" class="block  text-base text-gray-900" placeholder="Nomor telepon"/>
               </div>
             </div>
 
             <div class="">
-              <label for="address" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Address</label>
+              <label for="address" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Alamat</label>
               <div class="mt-2">
-                  <UTextarea name="address" id="address" v-model="userRequest.address" class="block  text-base text-gray-900" placeholder="Address"/>
+                  <UTextarea name="address" id="address" v-model="userRequest.address" class="block  text-base text-gray-900" placeholder="Alamat"/>
               </div>
             </div>
 
             <div class="">
-              <label for="birth_date" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Birth Date</label>
+              <label for="birth_date" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Tanggal Lahir</label>
               <div class="mt-2">
-                  <UInput name="birth_date" id="birth_date" v-model="userRequest.birth_date" type="date" class="block  text-base text-gray-900" placeholder="Birth Date"/>
+                  <UInput name="birth_date" id="birth_date" v-model="userRequest.birth_date" type="date" class="block  text-base text-gray-900" placeholder="Tanggal lahir"/>
               </div>
             </div>
 
@@ -99,7 +99,7 @@
             </div>
 
             <div v-if="userRequest.new_password" class="">
-              <label for="confirm_password" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Confirm Password</label>
+              <label for="confirm_password" class="block text-sm/6 font-medium text-gray-900 dark:text-white">Konfirmasi Password</label>
               <div class="mt-2">
                 <UInput
                     v-model="confirm_password"
@@ -129,7 +129,7 @@
           </div>
 
           <div class="mt-6 flex justify-end">
-            <UButton type="submit" size="lg" :disabled="!!error || !profile" @click.prevent="onSubmit">Save</UButton>
+            <UButton type="submit" size="lg" :disabled="!!error || !profile" @click.prevent="onSubmit">Simpan</UButton>
           </div>
         </form>
       </div>
@@ -257,7 +257,7 @@ import type { UserResponse } from '~/types/UserResponse';
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"] // sama dengan BE
 
     if (file.size > maxSize) {
-      errors.value.push("Avatar size must be less than 2MB")
+      errors.value.push("Ukuran foto profil maksimal 2MB")
     }
 
     if (!allowedTypes.includes(file.type)) {
@@ -272,22 +272,22 @@ import type { UserResponse } from '~/types/UserResponse';
       errors.value.push(passwordError)
     }
     if (userRequest.new_password !== confirm_password.value) {
-      errors.value.push("Password and Confirm Password do not match")
+      errors.value.push("Password dan konfirmasi password tidak sama")
     }
     if (!userRequest.old_password) {
-      errors.value.push("Old Password is required to change password")
+      errors.value.push("Password lama wajib diisi untuk mengganti password")
     }
   }
 
   // ✅ Validasi username & lainnya
   if (userRequest.username && userRequest.username.length > 20) {
-    errors.value.push("Username must be less than 20 characters")
+    errors.value.push("Username maksimal 20 karakter")
   }
   if (userRequest.full_name && userRequest.full_name.length > 50) {
-    errors.value.push("Full name must be less than 50 characters")
+    errors.value.push("Nama lengkap maksimal 50 karakter")
   }
   if (userRequest.phone_number && userRequest.phone_number.length > 20) {
-    errors.value.push("Phone number must be less than 20 characters")
+    errors.value.push("Nomor telepon maksimal 20 karakter")
   }
 
   if (errors.value.length > 0) {
@@ -330,7 +330,7 @@ import type { UserResponse } from '~/types/UserResponse';
     }
     
   } catch (err: any) {
-    errors.value.push(err.statusMessage || 'Failed to update profile')
+    errors.value.push(err.statusMessage || 'Gagal memperbarui profil')
     // 403 ACCOUNT_LOCKED: password lama salah berulang → kunci sementara dari BE. Cukup tampilkan
     // pesannya; sesi tetap aktif (bukan 401, jadi useApi tidak me-logout).
     const locked = apiErrorDetail(err)?.code === 'ACCOUNT_LOCKED'

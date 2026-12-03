@@ -109,17 +109,17 @@ const handleRegister = async () => {
   loading.value = true;
 
   if(registerRequest.full_name === '' || registerRequest.email === '' || registerRequest.password === ''){
-    errors.value.push("All fields are required")
+    errors.value.push("Semua kolom wajib diisi")
   }
   if (registerRequest.email && !/\S+@\S+\.\S+/.test(registerRequest.email)) {
-    errors.value.push("Email is not valid")
+    errors.value.push("Format email tidak valid")
   }
   const passwordError = registerRequest.password ? newPasswordError(registerRequest.password) : null
   if (passwordError) {
     errors.value.push(passwordError)
   }
   if (registerRequest.password !== confirmPassword.value) {
-    errors.value.push("Password and Confirm Password do not match")
+    errors.value.push("Kata sandi dan konfirmasi kata sandi tidak sama")
   }
 
     if (errors.value.length > 0) {
