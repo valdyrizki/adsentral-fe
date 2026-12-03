@@ -1097,7 +1097,6 @@ import RequestArbitrageModal from '~/components/form/RequestArbitrageModal.vue'
   }
 
   const openRejectModal = (txId: string) => {
-    console.log('OPEN MODAL', txId)
     selectedTxId.value = txId
     isRejectingTxModal.value = true
   }

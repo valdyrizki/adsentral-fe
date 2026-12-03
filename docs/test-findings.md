@@ -36,7 +36,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-12 | Pesanan seller | Aksi permanen tanpa dialog konfirmasi (terima pesanan, terima pembatalan) | Sedang | SELESAI | Dialog konfirmasi untuk Terima Pesanan (daftar & detail), Setujui/Tolak Pembatalan (seller), dan Tarik Pengajuan Pembatalan (buyer); label diganti dan ikon setujui dibedakan. Tes: "Batal" di dialog tidak memanggil BE. |
 | F-13 | Pesanan seller | Tolak 409 di halaman detail tidak menutup modal (daftar menutup) | Rendah | SELESAI | Tolak 403/409 di halaman detail menutup modal lalu memuat ulang, sama dengan halaman daftar. Tes regresi di `seller-order.spec.ts`. |
 | F-14 | Pesanan seller | Tombol "Kirim Orderan" tetap muncul di DELIVERED/DONE/ARBITRAGE | Rendah | SELESAI | Sudah diselesaikan EP04-03: tombol "Kirim Orderan" hanya untuk PAID/IN_PROGRESS/REJECT/ARBITRAGE, sama dengan whitelist BE (`requireDeliverable`). |
-| F-15 | Pesanan seller | Kode mati di daftar pesanan (`handleReject`, tombol produk ACTIVE/INACTIVE) | Rendah | TERBUKA | Bersih-bersih: hapus `handleReject`, tombol status produk & `console.log`. |
+| F-15 | Pesanan seller | Kode mati di daftar pesanan (`handleReject`, tombol produk ACTIVE/INACTIVE) | Rendah | SELESAI | Bersih-bersih: hapus `handleReject`, tombol status produk & `console.log`. |
 | F-16 | Transaksi buyer | Tombol "Batalkan", "Beli Lagi", "Tangguhkan" (daftar) memanggil placeholder `alert()` | Tinggi | SELESAI | "Beli Lagi" → halaman produk, "Tangguhkan" (daftar) → detail transaksi, "Batalkan" UNPAID dihapus (pembatalan dari halaman pembayaran, membatalkan seluruh isi pembayaran). Tes diubah jadi regresi. |
 | F-17 | Transaksi buyer | Form "Edit Penilaian" tidak terisi penilaian sebelumnya | Sedang | SELESAI | Form "Edit Penilaian" diisi dari review BUYER (`reviews.find(r => r.user_type === 'BUYER')`); edit tanpa perubahan mengirim nilai lama. Validasi komentar kosong tidak ditambah karena komentar opsional di BE. |
 | F-18 | Transaksi buyer | Filter status buyer tidak punya `REJECT`, `REJECTED`, `CANCEL_REQUEST` | Rendah | SELESAI | BE menerima semua `TransactionStatus`. Filter buyer ditambah "Kiriman Ditolak" (REJECT), "Pengajuan Batal" (CANCEL_REQUEST), "Ditolak Penjual" (REJECTED). |
@@ -300,7 +300,10 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 ## F-15 — Kode mati di daftar pesanan seller
 
 - **Lokasi:** `app/pages/seller/order/index.vue`
-- **Status:** TERBUKA
+- **Status:** SELESAI
+- **Perbaikan (2026-12-03):** `handleReject`, `isRejectingModal`, `rejectingId` (beserta `:loading` tombol "Tolak Pesanan" yang
+  tidak pernah aktif), tombol status produk, dan `console.log('OPEN MODAL')` di kedua halaman dihapus. Tolak pesanan tetap lewat
+  `handeRejectTxSubmit` (`seller-order.spec.ts` lulus sebelum dan sesudah).
 - **Gejala:** Fungsi `handleReject` dan state `isRejectingModal` tidak pernah dipakai (yang terpakai
   `handeRejectTxSubmit`). Tombol "Aktifkan Product" / "Tangguhkan Product" dicek terhadap `tx.status === 'INACTIVE'/'ACTIVE'`,
   padahal itu status produk, bukan status transaksi, jadi tombol tersebut tidak pernah tampil dan tidak punya handler.

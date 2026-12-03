@@ -222,14 +222,10 @@
                     size="xs"
                     color="error"
                     variant="solid"
-                    :loading="rejectingId === tx.id"
                     @click="openRejectModal(tx.id)"
                   >
                     Tolak Pesanan
                   </UButton>
-
-                  <UButton v-if="tx.status === 'INACTIVE'" icon="mdi:check-circle" size="xs" color="info" variant="solid" >Aktifkan Product</UButton>
-                  <UButton v-if="tx.status === 'ACTIVE'" icon="mdi:delete" size="xs" color="error" variant="solid" >Tangguhkan Product</UButton>
                 </div> 
                 
               </div>
@@ -283,8 +279,6 @@
 
   // State 
   const selectedTxId = ref<string | null>(null)
-  const rejectingId  = ref<string | null>(null) //untuk fungsi loading button
-  const isRejectingModal = ref<boolean>(false)
 
   //rejecting modal
   const rejectingTxId  = ref<string | null>(null)
@@ -400,48 +394,11 @@
   }
   
 
-  const handleReject = async (reason: string) => {
-    if (!selectedTxId.value) return
-
-    try {
-      rejectingId.value = selectedTxId.value
-
-      await fetchRejectTx(selectedTxId.value as string, reason)
-
-      useToast().add({
-        title: 'Berhasil',
-        description: 'Pesanan berhasil ditolak',
-        color: 'success'
-      })
-
-      isRejectingModal.value = false
-      selectedTxId.value = null
-
-      await refreshAll()
-
-    } catch (err: any) {
-      useToast().add({
-        title: 'Gagal',
-        description: err.message || 'Gagal menolak pesanan',
-        color: 'error'
-      })
-      if (isStaleActionError(err)) {
-        isRejectingModal.value = false
-        isRejectingTxModal.value = false
-        selectedTxId.value = null
-        await refreshAll()
-      }
-    } finally {
-      rejectingId.value = null
-    }
-  }
-
   const onPageChange = (newPage: number) => {
     page.value = newPage - 1
   }
 
   const openRejectModal = (txId: string) => {
-    console.log('OPEN MODAL', txId)
     selectedTxId.value = txId
     isRejectingTxModal.value = true
   }
@@ -472,7 +429,6 @@
         color: 'error'
       })
       if (isStaleActionError(err)) {
-        isRejectingModal.value = false
         isRejectingTxModal.value = false
         selectedTxId.value = null
         await refreshAll()
