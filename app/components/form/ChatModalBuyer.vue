@@ -194,7 +194,7 @@ import type { TransactionResponse } from '~/types/TransactionResponse';
       if(props.merchantId) formData.append("merchantId", props.merchantId.toString())
       if(props.transaction?.id) formData.append("transactionId", props.transaction?.id.toString() || '')
 
-      await fetchSendChat(formData)
+      const sent = await fetchSendChat(formData)
       toast.add({
         title: "Berhasil",
         description: "Pesan terkirim",
@@ -202,7 +202,8 @@ import type { TransactionResponse } from '~/types/TransactionResponse';
         icon: "material-symbols:check-circle-outline"
       })
       message.value = '' // reset textarea
-      navigateTo("/chat")
+      // buka percakapannya langsung, bukan daftar chat kosong
+      navigateTo(sent?.conversation_id ? { path: '/chat', query: { conversation: String(sent.conversation_id) } } : '/chat')
       emit('update:modelValue', false)
     } catch (err:any) {
       const authErrorCodes = ['TOKEN_MISSING', 'TOKEN_EXPIRED', 'TOKEN_INVALID_SIGNATURE', 'TOKEN_MALFORMED']

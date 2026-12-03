@@ -502,6 +502,40 @@ test.describe('Kirim orderan via file & kiriman otomatis', () => {
   })
 })
 
+test.describe('Chat pembeli dari detail pesanan seller', () => {
+  test('kirim pesan lalu /seller/chat membuka percakapan itu (observasi UAT S4)', async ({ page, mockApi }) => {
+    const tx = makeTx('TX-1', 'PAY-1', { status: 'IN_PROGRESS', confirmed_at: hoursAgo(1) })
+    mockSellerDetail(mockApi, () => tx)
+    const conversation = {
+      id: 88, buyer_id: 1, buyer_username: 'pembeli_tes', buyer_avatar_url: null,
+      merchant: { id: 10, name: 'Toko Saya', slug: 'toko-saya', logo_url: '', banner_url: '', description: '', status: 'ACTIVE' },
+      created_at: '2026-12-03T08:00:00', last_message: 'Pesanan sedang diproses', last_message_at: '2026-12-03T08:00:00',
+      last_sender_id: 2, last_sender_type: 'SELLER', buyer_unread_count: 1, seller_unread_count: 0,
+    }
+    const sentChat = {
+      id: 5, conversation_id: 88, senderId: 2, sender_type: 'SELLER', message: 'Pesanan sedang diproses', product: null,
+      transaction: null, file: null, status: 'SENT', created_at: '2026-12-03T08:00:00', updated_at: '2026-12-03T08:00:00',
+    }
+    let raw = ''
+    mockApi
+      .on('POST', '/chat/send', (route) => { raw = route.request().postDataBuffer()?.toString('latin1') ?? ''; return ok(sentChat) })
+      .on('GET', '/chat/seller/conversation', ok(page1([conversation])))
+      .on('GET', '/chat/conversation/88', ok(page1([sentChat])))
+
+    await gotoHydrated(page, '/seller/order/TX-1')
+    await page.getByRole('main').getByRole('button', { name: 'Chat Pembeli' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Kirim pesan ke pembeli' })
+    await dialog.getByRole('textbox').fill('Pesanan sedang diproses')
+    await dialog.getByRole('button', { name: /Kirim/ }).last().click()
+
+    await expect(page.getByText('Pesan terkirim').first()).toBeVisible()
+    expect(raw).toContain('TX-1')
+    await expect(page).toHaveURL(/\/seller\/chat\?conversation=88$/)
+    await expect(page.getByRole('main').getByText('pembeli_tes').first()).toBeVisible()
+    await expect(page.getByRole('main').getByPlaceholder('Ketik pesan...')).toBeVisible()
+  })
+})
+
 test.describe('Penilaian seller atas pembeli', () => {
   const sellerReview = (overrides: Record<string, unknown> = {}) => ({
     id: 2, transaction_id: 'TX-R', product_id: 1, reviewed_user_id: 1, reviewed_username: 'buyer_test',

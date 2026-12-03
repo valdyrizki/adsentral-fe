@@ -50,6 +50,7 @@ const makePenalty = (id: string, overrides: Record<string, unknown> = {}) => ({
   notes: null,
   is_expired: false,
   expired_at: daysFromNow(30),
+  cancelled_at: null,
   created_at: '2026-10-01T10:00:00',
   ...overrides,
 })
@@ -435,7 +436,11 @@ test.describe('Manage penalty (admin)', () => {
   })
 
   test('detail user: batalkan penalty aktif lewat konfirmasi & riwayat dimuat ulang', async ({ page, mockApi }) => {
-    let penalties = [makePenalty('P-1', { notes: 'Telat kirim 3x' }), makePenalty('P-0', { is_expired: true, rule_name: 'Spam Chat' })]
+    let penalties = [
+      makePenalty('P-1', { notes: 'Telat kirim 3x' }),
+      makePenalty('P-0', { is_expired: true, rule_name: 'Spam Chat' }),
+      makePenalty('P-C', { is_expired: true, rule_name: 'Tolak Pesanan', cancelled_at: '2026-11-30T10:00:00' }),
+    ]
     const { queries, detailFetches } = mockManagePenalty(mockApi, {
       getUsers: () => [makePenaltyUser({ active_points: penalties.filter((p) => !p.is_expired).length * 10 })],
       getDetail: () => penalties,
@@ -457,6 +462,11 @@ test.describe('Manage penalty (admin)', () => {
     const expired = slideover.locator('div.border').filter({ hasText: 'Spam Chat' })
     await expect(expired.getByText('Kedaluwarsa')).toBeVisible()
     await expect(expired.getByRole('button', { name: 'Batalkan' })).toHaveCount(0)
+    // Dibatalkan admin dibedakan dari kedaluwarsa (observasi UAT S4)
+    const cancelledRow = slideover.locator('div.border').filter({ hasText: 'Tolak Pesanan' })
+    await expect(cancelledRow.getByText('Dibatalkan admin', { exact: true })).toBeVisible()
+    await expect(cancelledRow.getByText('Kedaluwarsa')).toHaveCount(0)
+    await expect(cancelledRow.getByRole('button', { name: 'Batalkan' })).toHaveCount(0)
 
     const listBefore = queries.length
     const detailBefore = detailFetches()
@@ -555,6 +565,7 @@ test.describe('Penalty milik user', () => {
       .on('GET', '/user/penalty', ok(page1([
         makePenalty('P-1', { rule_name: 'Pembatalan Berulang', points: 30, transaction_id: 'TX-9', notes: 'Batal 5x seminggu' }),
         makePenalty('P-0', { rule_name: 'Spam Chat', points: 5, is_expired: true }),
+        makePenalty('P-C', { rule_name: 'Tolak Pesanan', points: 10, is_expired: true, cancelled_at: '2026-11-30T10:00:00' }),
       ])))
 
     await gotoHydrated(page, '/penalty')
@@ -567,8 +578,11 @@ test.describe('Penalty milik user', () => {
     await expect(m.getByText('Transaksi: TX-9')).toBeVisible()
     await expect(m.getByText('Batal 5x seminggu')).toBeVisible()
     await expect(m.getByRole('link', { name: 'Hubungi Admin via WA' })).toHaveAttribute('href', 'https://wa.me/6281234567890')
-    // Kartu statistik: total 2, aktif 1, kedaluwarsa 1, poin aktif 30
-    for (const [label, value] of [['Total Penalty', '2'], ['Masih Aktif', '1'], ['Kedaluwarsa', '1'], ['Poin Aktif', '30']]) {
+    // Status per baris: dibatalkan admin dibedakan dari kedaluwarsa (observasi UAT S4)
+    await expect(m.locator('div.px-4.py-4').filter({ hasText: 'Tolak Pesanan' }).getByText('Dibatalkan admin', { exact: true })).toBeVisible()
+    await expect(m.locator('div.px-4.py-4').filter({ hasText: 'Spam Chat' }).getByText('Kedaluwarsa', { exact: true })).toBeVisible()
+    // Kartu statistik: total 3, aktif 1, tidak aktif 2 (kedaluwarsa + dibatalkan), poin aktif 30
+    for (const [label, value] of [['Total Penalty', '3'], ['Masih Aktif', '1'], ['Tidak Aktif', '2'], ['Poin Aktif', '30']]) {
       await expect(m.locator('div').filter({ has: page.getByText(label, { exact: true }) }).getByText(value, { exact: true }).first()).toBeVisible()
     }
   })

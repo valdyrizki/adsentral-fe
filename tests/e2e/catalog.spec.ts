@@ -236,13 +236,25 @@ test.describe('Kategori, toko & pencarian', () => {
 test.describe('Chat penjual dari halaman produk & toko', () => {
   const field = (raw: string, name: string) => raw.match(new RegExp(`name="${name}"\r\n\r\n([^\r]*)`))?.[1] ?? null
 
-  test('produk: pesan < 5 karakter ditolak; kirim membawa productId & merchantId lalu ke /chat', async ({ page, mockApi }) => {
+  test('produk: pesan < 5 karakter ditolak; kirim membawa productId & merchantId lalu membuka percakapannya di /chat', async ({ page, mockApi }) => {
     mockApi.asRole('BUYER')
     mockProductPage(mockApi, makeProduct(1))
     let raw = ''
+    const conversation = {
+      id: 77, buyer_id: 1, buyer_username: 'buyer_test', buyer_avatar_url: null,
+      merchant: { id: 10, name: 'Toko Lain', slug: 'toko-lain', logo_url: '', banner_url: '', description: '', status: 'ACTIVE' },
+      created_at: '2026-12-03T08:00:00', last_message: 'Masih ada stok kak?', last_message_at: '2026-12-03T08:00:00',
+      last_sender_id: 1, last_sender_type: 'BUYER', buyer_unread_count: 0, seller_unread_count: 1,
+    }
+    const sentChat = {
+      id: 1, conversation_id: 77, senderId: 1, sender_type: 'BUYER', message: 'Masih ada stok kak?', product: null,
+      transaction: null, file: null, status: 'SENT', created_at: '2026-12-03T08:00:00', updated_at: '2026-12-03T08:00:00',
+    }
     mockApi
-      .on('POST', '/chat/send', (route) => { raw = route.request().postDataBuffer()?.toString('latin1') ?? ''; return ok({ id: 1 }) })
-      .on('GET', '/chat/buyer/conversation', ok(pageOf([])))
+      .on('POST', '/chat/send', (route) => { raw = route.request().postDataBuffer()?.toString('latin1') ?? ''; return ok(sentChat) })
+      .on('GET', '/chat/buyer/conversation', ok(pageOf([conversation])))
+      .on('GET', '/chat/conversation/77', ok(pageOf([sentChat])))
+      .on('GET', '/products/merchant/10', ok(pageOf([])))
 
     await gotoHydrated(page, '/product/1')
     await main(page).getByRole('button', { name: 'Chat Penjual' }).first().click()
@@ -254,7 +266,9 @@ test.describe('Chat penjual dari halaman produk & toko', () => {
     await send.click()
 
     await expect(page.getByText('Pesan terkirim').first()).toBeVisible()
-    await expect(page).toHaveURL(/\/chat$/)
+    // Observasi UAT S4: dulu /chat terbuka tanpa percakapan terpilih, pembeli harus mencarinya sendiri
+    await expect(page).toHaveURL(/\/chat\?conversation=77$/)
+    await expect(main(page).getByPlaceholder('Ketik pesan...')).toBeVisible()
     expect(field(raw, 'productId')).toBe('1')
     expect(field(raw, 'merchantId')).toBe('10')
     expect(field(raw, 'senderType')).toBe('BUYER')

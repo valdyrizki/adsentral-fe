@@ -204,6 +204,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Kenakan penalty: rule sesuai peran user (`/admin/penalty-user` dihapus) | ✅ | F-32 (selesai) |
 | Status `SUSPENDED`/`PERMANENT_SUSPENDED` dari BE: label daftar & slideover, kartu Disuspend/Permanen, filter, banner buyer, dashboard seller | ✅ | F-77 (selesai) |
 | Lepas suspend: tombol hanya saat tersuspend, alasan wajib, body tanpa/dengan `points` (0-7), daftar dimuat ulang, error BE di modal, klik ganda satu request | ✅ | T-54 (BE) |
+| Penalty dibatalkan admin (`cancelled_at`) berlabel "Dibatalkan admin", bukan "Kedaluwarsa"; kartu "Tidak Aktif" | ✅ | observasi S4 laporan UAT BE |
 
 ## 10. Pesanan seller — `seller-order.spec.ts`
 
@@ -353,7 +354,8 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Skenario | Status |
 |---|---|
 | Buyer `/chat`: daftar percakapan, buka, kirim pesan (body multipart), tombol nonaktif saat kosong, gagal kirim | ✅ |
-| Chat dari halaman produk / merchant (`ChatModalBuyer`) | ✅ `catalog.spec.ts` |
+| Chat dari halaman produk / merchant (`ChatModalBuyer`); sesudah kirim `/chat?conversation=<id>` membuka percakapannya | ✅ `catalog.spec.ts` |
+| Chat Pembeli dari detail pesanan seller (`ChatModalSeller`); sesudah kirim `/seller/chat?conversation=<id>` membuka percakapannya | ✅ `seller-order.spec.ts` |
 | Seller `/seller/chat`, admin `/admin/chat`: balas, gagal kirim | ✅ |
 
 ## 25. Notifikasi

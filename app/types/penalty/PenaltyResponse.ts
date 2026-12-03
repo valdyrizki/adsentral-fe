@@ -10,5 +10,6 @@ export interface PenaltyResponse {
   notes: string | null
   is_expired: boolean
   expired_at: string
+  cancelled_at?: string | null
   created_at: string
 }

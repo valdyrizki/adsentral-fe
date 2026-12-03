@@ -746,5 +746,12 @@ const openChatProductModalHandler = async() =>{
   //   }
   // })
 
-
+// Datang dari modal "Chat Penjual"/"Chat Pembeli" (?conversation=<id>): buka percakapan yang baru dikirimi pesan.
+// Dulu halaman terbuka tanpa percakapan terpilih dan pengguna harus mencarinya sendiri (observasi UAT S4).
+const conversationFromQuery = Number(useRoute().query.conversation) || null
+watch(conversations, (list) => {
+  if (!conversationFromQuery || selectedConversation.value) return
+  const target = list?.content?.find(c => c.id === conversationFromQuery)
+  if (target) loadChatByConversation(target)
+}, { immediate: true })
 </script>

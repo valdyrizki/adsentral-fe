@@ -102,7 +102,7 @@
               <div class="flex-shrink-0 text-right space-y-1">
                 <p class="text-sm font-bold text-red-500">{{ log.points }} poin</p>
                 <UBadge :color="log.is_expired ? 'neutral' : 'success'" variant="subtle" size="xs">
-                  {{ log.is_expired ? 'Kedaluwarsa' : 'Aktif' }}
+                  {{ penaltyStatusLabel(log) }}
                 </UBadge>
               </div>
             </div>

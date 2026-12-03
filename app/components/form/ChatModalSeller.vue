@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="open" title="Kirim pesan ke penjual">
+  <UModal v-model:open="open" title="Kirim pesan ke pembeli">
     <template #body>
       <div class="p-2 space-y-3">
         <div v-if="product">
@@ -41,7 +41,7 @@
 
           <UTextarea
             v-model="message"
-            placeholder="Tulis pesanmu untuk penjual disini..."
+            placeholder="Tulis pesanmu untuk pembeli di sini..."
             :rows="4"
           />
 
@@ -181,7 +181,7 @@ import type { TransactionResponse } from '~/types/TransactionResponse';
       if(props.merchantId) formData.append("merchantId", props.merchantId.toString() || '')
 
 
-      await fetchSendChat(formData)
+      const sent = await fetchSendChat(formData)
       toast.add({
         title: "Berhasil",
         description: "Pesan terkirim",
@@ -189,7 +189,8 @@ import type { TransactionResponse } from '~/types/TransactionResponse';
         icon: "material-symbols:check-circle-outline"
       })
       message.value = '' // reset textarea
-      navigateTo("/seller/chat")
+      // buka percakapannya langsung, bukan daftar chat kosong
+      navigateTo(sent?.conversation_id ? { path: '/seller/chat', query: { conversation: String(sent.conversation_id) } } : '/seller/chat')
       emit('update:modelValue', false)
     } catch (err:any) {
       console.log(err.statusMessage)

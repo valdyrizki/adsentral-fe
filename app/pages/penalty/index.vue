@@ -104,7 +104,7 @@
                   <p class="text-sm font-semibold text-gray-800">{{ log.rule_name }}</p>
                   <div class="flex flex-wrap gap-1 mt-1">
                     <UBadge :color="log.is_expired ? 'neutral' : 'error'" variant="subtle" size="xs">
-                      {{ log.is_expired ? 'Kedaluwarsa' : 'Aktif' }}
+                      {{ penaltyStatusLabel(log) }}
                     </UBadge>
                     <UBadge color="neutral" variant="soft" size="xs">
                       {{ log.points }} poin
@@ -190,7 +190,7 @@ const statsCards = computed(() => {
   return [
     { label: 'Total Penalty', value: total.toString(), valueColor: 'text-gray-800' },
     { label: 'Masih Aktif', value: active.toString(), valueColor: active > 0 ? 'text-red-500' : 'text-gray-800' },
-    { label: 'Kedaluwarsa', value: expired.toString(), valueColor: 'text-gray-400' },
+    { label: 'Tidak Aktif', value: expired.toString(), valueColor: 'text-gray-400' },
     { label: 'Poin Aktif', value: totalPoints.toString(), valueColor: totalPoints > 0 ? 'text-orange-500' : 'text-gray-800' },
   ]
 })
