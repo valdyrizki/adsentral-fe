@@ -78,6 +78,9 @@ test.describe('Access token kedaluwarsa', () => {
 
 test.describe('Banyak tab', () => {
   test('dua tab dibuka bersamaan: refresh diantrekan, tidak paralel (refresh token dirotasi)', async ({ page, context }) => {
+    // Dua tab dengan cache kosong memuat seluruh modul klien dari dev server sekaligus; saat worker lain juga jalan, hidrasi
+    // bisa melewati batas 60 detik
+    test.slow()
     const stats = { inFlight: 0, maxInFlight: 0, calls: 0 }
     const slowRefresh = async () => {
       stats.calls++
@@ -94,9 +97,10 @@ test.describe('Banyak tab', () => {
       await mock.install()
     }
 
-    await Promise.all(pages.map((p) => p.goto('/profile')))
+    // Plugin auth-init (refresh) ditunggu Nuxt sebelum hidrasi, jadi tunggu hidrasi kedua tab, bukan event load + 20 detik:
+    // dev server bisa lebih lama dari itu menyajikan modul klien untuk dua tab saat suite berjalan paralel (dulu flaky)
+    await Promise.all(pages.map((p) => gotoHydrated(p, '/profile')))
 
-    // Tombol Save sudah ada di HTML SSR; tunggu refresh kedua tab selesai baru cek
     await expect.poll(() => stats.calls).toBe(2)
     await expect.poll(() => stats.inFlight).toBe(0)
     expect(stats.maxInFlight).toBe(1)

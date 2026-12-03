@@ -78,7 +78,7 @@ Total saat ini: **431 tes** di 47 spec, tanpa tes `test.fail` (semua bug yang pu
 | Register (`registerUser`): tombol nonaktif tanpa S&K, body + `accepted_terms`, validasi email & konfirmasi password, error email terpakai | ✅ | `register-logout.spec.ts` |
 | Logout (`/user/logout`): sesi dibersihkan, redirect, rute seller tertutup lagi; BE gagal tetap logout | ✅ | `register-logout.spec.ts` |
 | Refresh token: 401 `TOKEN_EXPIRED` → refresh → retry sekali, hasil retry sampai ke pemanggil | ✅ | `session.spec.ts` |
-| 401 serentak → satu refresh; dua tab → refresh diantrekan (Web Locks) | ✅ | `session.spec.ts` |
+| 401 serentak → satu refresh; dua tab → refresh diantrekan (Web Locks) | ✅ | `session.spec.ts`; tes dua tab menunggu hidrasi kedua tab dan `test.slow()` (dulu flaky saat suite paralel, 2026-12-03) |
 | Refresh gagal (400/401/403) → `clearAuth()`, redirect `/login` + pesan "Sesi berakhir", tanpa loop | ✅ | `session.spec.ts` |
 | Forgot password: halaman `/forgot-password` (lihat baris "Lupa password" di bawah) | ✅ | `forgot-password.spec.ts` |
 | Login 429 `RATE_LIMITED`: pesan, tombol dikunci + hitung mundur, tanpa auto-retry | ✅ | `security.spec.ts` |
