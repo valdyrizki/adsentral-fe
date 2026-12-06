@@ -33,7 +33,7 @@
               <UInput id="reset-email" v-model="email" type="email" placeholder="nama@contoh.com" size="lg" class="w-full" />
             </div>
 
-            <!-- Pesan netral: BE menjawab sama untuk email terdaftar maupun tidak; kode disampaikan admin (belum lewat email) -->
+            <!-- Pesan netral: BE menjawab sama untuk email terdaftar maupun tidak. Kode dikirim ke email bila BE punya SMTP (EP03-01); bila tidak, disampaikan admin lewat WA -->
             <UAlert
               v-if="step === 'confirm' && requested"
               color="info"
@@ -51,7 +51,7 @@
 
             <div v-if="step === 'confirm'">
               <label for="reset-code" class="block mb-2 text-sm font-medium text-gray-900">Kode Reset</label>
-              <UInput id="reset-code" v-model="code" placeholder="Kode dari admin" size="lg" class="w-full" autocomplete="one-time-code" />
+              <UInput id="reset-code" v-model="code" placeholder="6 digit kode dari email atau admin" size="lg" class="w-full" autocomplete="one-time-code" />
               <p v-if="codeError" class="mt-1 text-sm text-red-500" data-testid="reset-code-error">{{ codeError }}</p>
             </div>
 

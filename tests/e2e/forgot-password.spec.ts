@@ -2,7 +2,7 @@ import { test, expect, ok, fail, failCode, gotoHydrated } from './support/fixtur
 import type { Page } from '@playwright/test'
 
 // Lupa password (EP02-17): BE menjawab seragam supaya tidak membocorkan email mana yang terdaftar.
-// Kode reset saat ini disampaikan admin (pengiriman email belum ada).
+// Kode reset dikirim ke email bila BE punya SMTP (EP03-01); bila tidak, disampaikan admin lewat WA.
 
 const main = (page: Page) => page.getByRole('main')
 const WA_SETTING = ok([{ id: 1, key: 'WA_NUMBER', value: '6281234567890', group: 'CONTACT', is_public: true }])
