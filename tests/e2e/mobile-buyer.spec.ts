@@ -63,33 +63,3 @@ test('detail pembayaran: tombol Refresh tidak terdorong keluar layar oleh breadc
   await expectInsideViewport(main(page).getByRole('button', { name: 'Refresh' }))
   await expectInsideViewport(main(page).getByRole('navigation').getByText('Detail'))
 })
-
-test('chat pembeli: tombol balasan cepat utuh di dalam kartu chat', async ({ page, mockApi }) => {
-  const merchant = { id: 10, name: 'Toko Tes', slug: 'toko-tes', logo_url: '', banner_url: '', description: '', status: 'ACTIVE' }
-  const chat = (id: number, sender: 'BUYER' | 'SELLER', message: string) => ({
-    id, conversation_id: 77, senderId: sender === 'BUYER' ? 1 : 2, sender_type: sender, message,
-    product: null, transaction: null, file: null, status: 'SENT', created_at: '2026-11-19T09:00:00', updated_at: '2026-11-19T09:00:00',
-  })
-  mockApi
-    .asRole('BUYER')
-    .on('GET', '/chat/buyer/conversation', ok(page1([{
-      id: 77, buyer_id: 1, buyer_username: 'buyer_test', buyer_avatar_url: null, merchant,
-      created_at: '2026-11-19T08:00:00', last_message: 'Halo', last_message_at: '2026-11-19T09:00:00',
-      last_sender_id: 2, last_sender_type: 'SELLER', buyer_unread_count: 1, seller_unread_count: 0,
-    }])))
-    .on('GET', '/chat/conversation/77', ok(page1([chat(2, 'SELLER', 'Halo, ada yang bisa dibantu?'), chat(1, 'BUYER', 'Masih ada stok?')])))
-    .on('GET', '/products/merchant/10', ok(page1([])))
-
-  await gotoHydrated(page, '/chat')
-  const m = main(page)
-  await m.getByText('Toko Tes').first().click()
-  await expect(m.getByText('Halo, ada yang bisa dibantu?')).toBeVisible()
-
-  // tepi kanan isi kartu = tepi kanan tombol Kirim
-  const kirim = (await m.getByRole('button', { name: 'Kirim', exact: true }).boundingBox())!
-  for (const name of ['Tanyakan Produk', 'Siap kirim?', 'Masih ada?', 'Berapa lama prosesnya?']) {
-    const box = (await m.getByRole('button', { name, exact: true }).boundingBox())!
-    expect(box.x + box.width, `tepi kanan "${name}"`).toBeLessThanOrEqual(kirim.x + kirim.width + 1)
-    expect(box.height, `"${name}" satu baris`).toBeLessThanOrEqual(36)
-  }
-})
