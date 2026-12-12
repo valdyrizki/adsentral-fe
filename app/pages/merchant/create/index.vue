@@ -14,14 +14,14 @@
         <form>
           <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
             
-             <div class="col-span-2 mx-auto">
+             <div class="sm:col-span-2 sm:mx-auto">
               <div class="mt-2 flex sm:flex-row flex-col gap-4">
                 <div>
                   <UFileUpload 
                   v-model="merchantRequest.logo" 
                   label="Upload Logo Toko (wajib)"
                   description="JPG, PNG, atau WEBP (maks. 2 MB)"
-                  class="w-96 min-h-48" />
+                  class="w-full sm:w-96 min-h-48" />
                 </div>
 
                 <div>
@@ -29,7 +29,7 @@
                   v-model="merchantRequest.banner" 
                   label="Upload Banner Toko (opsional)"
                   description="JPG, PNG, atau WEBP (maks. 2 MB)"
-                  class="w-96 min-h-48" />
+                  class="w-full sm:w-96 min-h-48" />
                 </div>
                 
               </div>

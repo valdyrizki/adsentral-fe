@@ -269,7 +269,7 @@
                         />
                       </div>
                     </div>
-                    <div class="flex gap-2 mt-2">
+                    <div class="flex flex-wrap gap-2 mt-2">
                       <UButton
                         variant="outline"
                         color="neutral"

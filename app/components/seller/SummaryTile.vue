@@ -9,7 +9,7 @@
       <UIcon :name="icon" :class="`text-xl ${color}`" />
     </div>
     <div class="min-w-0">
-      <p class="text-xs text-gray-500 truncate" :class="to ? 'group-hover:text-primary' : ''">{{ label }}</p>
+      <p class="text-xs text-gray-500 sm:truncate" :class="to ? 'group-hover:text-primary' : ''">{{ label }}</p>
       <p class="text-lg font-bold text-gray-800 tabular-nums break-all">{{ value }}</p>
     </div>
   </component>

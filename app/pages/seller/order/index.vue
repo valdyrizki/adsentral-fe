@@ -1,7 +1,7 @@
 <template>
   <UCard class="col-span-2">
     <div class="text-2xl">Filters</div>
-    <div class="flex gap-4 mt-2">
+    <div class="flex flex-wrap gap-4 mt-2">
       <div>
         <div class="text-sm text-gray-500">Per Page</div>
         <UInputMenu v-model="perPageValue" :items="perPageItems" />
@@ -158,13 +158,14 @@
         </div>
         <div v-else>
           <div v-for="tx in transactionPagination?.content" :key="tx.id" class="border-b border-gray-200 p-2 m-2">
-            <div class="flex flex-row gap-4 w-full">
+            <!-- di HP: gambar kecil + isi di baris pertama, status & tombol turun ke baris kedua (F-90, pola F-84) -->
+            <div class="flex flex-wrap sm:flex-nowrap gap-4 w-full">
               <div class="flex-none">
                 <div class=" sm:order-first">
-                  <img :src="getImageUrl(tx.product?.banner_url)" :alt="tx.product?.name" class=" size-40 rounded-lg object-cover " />
+                  <img :src="getImageUrl(tx.product?.banner_url)" :alt="tx.product?.name" class=" size-20 sm:size-40 rounded-lg object-cover " />
                 </div>
               </div>
-                <div class="flex-grow flex flex-col">
+                <div class="flex-1 min-w-0 flex flex-col">
                   <!-- Konten atas yang akan memenuhi ruang -->
                   <div class="flex flex-col gap-1">
                     <div class="flex flex-row gap-2">
@@ -210,8 +211,8 @@
                     </div>
                   </div>
               </div>
-              <div class="ml-auto flex-none">   
-                <div class="flex flex-col gap-2 items-end">
+              <div class="w-full sm:w-auto sm:ml-auto flex-none">
+                <div class="flex flex-row flex-wrap sm:flex-col gap-2 items-center sm:items-end">
                   
                   <TransactionStatusBadge :status="tx.status" />
                   <UButton v-if="tx.status === 'PAID'" icon="mdi:check-circle" size="xs" color="info" variant="solid" @click="handleConfirmOrder(tx.id)" :loading="acceptingId === tx.id" >Terima Pesanan</UButton>

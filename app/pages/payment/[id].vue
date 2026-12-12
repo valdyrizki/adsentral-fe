@@ -4,10 +4,10 @@
       <div class="p-4 md:p-6 space-y-6">
 
         <!-- Back + Breadcrumb -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
             <UButton icon="i-heroicons-arrow-left" variant="ghost" color="neutral" to="/payment" size="sm" />
-            <UBreadcrumb :items="breadcrumb" />
+            <UBreadcrumb :items="breadcrumb" :ui="{ list: 'flex-wrap' }" />
           </div>
           <UButton icon="mdi:refresh" color="neutral" variant="outline" size="sm" :loading="pending" @click="refresh()">
             Refresh

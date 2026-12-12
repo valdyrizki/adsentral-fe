@@ -50,7 +50,7 @@
           </p>
         </div>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             size="xs"
             variant="outline"

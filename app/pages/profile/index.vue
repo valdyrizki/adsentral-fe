@@ -23,7 +23,7 @@
         <form>
           <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
             
-             <div class="col-span-2 mx-auto">
+             <div class="sm:col-span-2 sm:mx-auto">
               <div class="mt-2 flex sm:flex-row flex-col gap-4">
 
                 <div v-if="profile?.avatar_url" class="mb-4 text-center">
@@ -35,7 +35,7 @@
                   v-model="userRequest.avatar" 
                   label="Tarik gambar ke sini atau klik untuk memilih"
                   description="JPG, PNG, atau WEBP (maks. 2MB)"
-                  class="w-96 min-h-48" />
+                  class="w-full sm:w-96 min-h-48" />
                 </div>
 
                 

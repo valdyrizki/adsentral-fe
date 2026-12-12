@@ -109,18 +109,18 @@
               />
             </div>
           </div>
-          <div class="mt-4 flex gap-4">
+          <div class="mt-4 flex flex-col sm:flex-row gap-4">
             <UFileUpload 
               label="Ubah Foto Tambahan 1"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-64 min-h-24"
+              class="w-full sm:w-64 min-h-24"
               v-model="productRequest.product_image1" 
               @change="productImageValidation"
             />
             <UFileUpload 
               label="Ubah Foto Tambahan 2"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-64 min-h-24"
+              class="w-full sm:w-64 min-h-24"
               v-model="productRequest.product_image2"
               @change="productImageValidation" 
             />
@@ -128,7 +128,7 @@
               label="Ubah Foto Tambahan 3"
               v-model="productRequest.product_image3"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-64 min-h-24"
+              class="w-full sm:w-64 min-h-24"
               @change="productImageValidation" 
               />
           </div>
@@ -206,7 +206,7 @@
               </div>
             </div>
 
-            <div class="col-span-2">
+            <div class="sm:col-span-2">
               <label for="description" class="block text-sm font-medium text-gray-900">
                 Description <span class="text-red-500">*</span>
               </label>
@@ -227,7 +227,7 @@
             </div>
 
             <!-- Tipe Pengiriman -->
-            <div class="col-span-2">
+            <div class="sm:col-span-2">
               <label class="block text-sm font-medium text-gray-900 mb-3">
                 Tipe Pengiriman Produk <span class="text-red-500">*</span>
               </label>
@@ -313,7 +313,7 @@
                 </div>
               </div>
 
-              <div class="col-span-2">
+              <div class="sm:col-span-2">
                 <label for="auto_config_description" class="block text-sm font-medium text-gray-900">
                   Deskripsi Pesan Otomatis <span class="text-red-500">*</span>
                 </label>
@@ -452,7 +452,7 @@
               </div>
             </div>
 
-            <div class="mx-auto col-span-2">
+            <div class="mx-auto sm:col-span-2">
               <UButton :loading="loading" icon="uiw:edit" color="primary" variant="solid" size="xl" @click="handleSubmit" >Edit Product</UButton>
             </div>
             

@@ -38,7 +38,7 @@
             <UFileUpload 
               label="Gambar Utama"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-96 min-h-48"
+              class="w-full sm:w-96 min-h-48"
               v-model="productRequest.banner"
               @change="bannerValidation()"
                />
@@ -47,18 +47,18 @@
           </div>
 
           <div class="font-medium p-4">Foto Tambahan (Opsional)</div>
-          <div class="flex gap-4">
+          <div class="flex flex-col sm:flex-row gap-4">
             <UFileUpload 
               label="Gambar Utama"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-64 min-h-24"
+              class="w-full sm:w-64 min-h-24"
               v-model="productRequest.product_image1" 
               @change="productImageValidation"
             />
             <UFileUpload 
               label="Gambar Utama"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-64 min-h-24"
+              class="w-full sm:w-64 min-h-24"
               v-model="productRequest.product_image2"
               @change="productImageValidation" 
             />
@@ -66,7 +66,7 @@
               label="Gambar Utama"
               v-model="productRequest.product_image3"
               description="JPG, PNG, atau WEBP (maks. 5MB)"
-              class="w-64 min-h-24"
+              class="w-full sm:w-64 min-h-24"
               @change="productImageValidation" 
               />
           </div>
@@ -144,7 +144,7 @@
               </div>
             </div>
 
-            <div class="col-span-2">
+            <div class="sm:col-span-2">
               <label for="description" class="block text-sm font-medium text-gray-900">
                 Description <span class="text-red-500">*</span>
               </label>
@@ -163,7 +163,7 @@
             </div>
 
             <!-- Tipe Pengiriman -->
-            <div class="col-span-2">
+            <div class="sm:col-span-2">
               <label class="block text-sm font-medium text-gray-900 mb-3">
                 Tipe Pengiriman Produk <span class="text-red-500">*</span>
               </label>
@@ -244,7 +244,7 @@
                 </div>
               </div>
 
-              <div class="col-span-2">
+              <div class="sm:col-span-2">
                 <label for="auto_config_description" class="block text-sm font-medium text-gray-900">
                   Deskripsi Pesan Otomatis <span class="text-red-500">*</span>
                 </label>
@@ -383,7 +383,7 @@
               </div>
             </div>
 
-            <div class="mx-auto col-span-2">
+            <div class="mx-auto sm:col-span-2">
               <UButton :loading="loading" icon="uiw:save" color="primary" variant="solid" size="xl" @click="handleSubmit" >Save Product</UButton>
             </div>
             
