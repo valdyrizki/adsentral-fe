@@ -75,7 +75,7 @@
 
     <!-- Filters -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3 items-center">
+      <div class="flex flex-wrap gap-3 items-center">
         <UInput
           v-model="search"
           placeholder="Cari ID / nama..."
@@ -89,10 +89,10 @@
           value-key="value"
           class="w-full sm:w-48"
         />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
-        <UButton icon="mdi:plus" color="primary" class="sm:ml-auto" @click="openAddModal">
+        <UButton icon="mdi:plus" color="primary" class="ml-auto" @click="openAddModal">
           Tambah Metode
         </UButton>
       </div>

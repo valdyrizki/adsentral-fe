@@ -14,37 +14,41 @@ const items = computed<NavigationMenuItem[][]>(() => {
 
   const merchantItem: NavigationMenuItem =
     role === 'SELLER' ? { label: 'Kelola Toko', icon: 'material-symbols:store', to: '/seller/dashboard' }
-    : role === 'ADMIN' ? { label: 'Dashboard Admin', icon: 'material-symbols:dashboard', to: '/admin/dashboard' }
+    : authStore.isAnyAdmin ? { label: 'Dashboard Admin', icon: 'material-symbols:dashboard', to: '/admin/dashboard' }
     : { label: 'Buat Merchant', icon: 'material-symbols:store-outline', to: '/merchant/create' }
 
   return [
     [
       { label: 'Info Akun', icon: 'mdi:user', to: '/profile' },
-      {
+      // pengunjung belum punya saldo, akun admin tidak top up / berbelanja (EP04-09) (F-86)
+      ...(!authStore.isAuthenticated || authStore.isAnyAdmin ? [] : [{
         label: 'Saldo Belanja : ' + `Rp ${balanceStore.depositBalance.toLocaleString('id-ID')}`,
         icon: 'i-lucide-credit-card',
         to: '/balance',
-      },
+      }]),
       { label: 'Riwayat Pesanan', icon: 'i-lucide-package', to: '/transaction' },
       { label: 'Klaim Garansi', icon: 'material-symbols:shield', to: '/guarantee' },
       { label: 'Riwayat Pembayaran', icon: 'i-heroicons-credit-card', to: '/payment' },
       { label: 'Riwayat Penalty', icon: 'i-heroicons-shield-exclamation', to: '/penalty' },
     ],
-    [merchantItem],
-    [
-      {
-        label: 'Logout',
-        icon: 'material-symbols:logout',
-        onSelect() {
-          authStore.logout()
-          toast.add({
-            title: 'Logout Berhasil 🎉',
-            description: 'anda sudah keluar dari profil anda...',
-            color: 'success',
-          })
+    // pengunjung belum login tidak perlu Buat Merchant dan Logout (F-86)
+    ...(authStore.isAuthenticated ? [
+      [merchantItem],
+      [
+        {
+          label: 'Logout',
+          icon: 'material-symbols:logout',
+          onSelect() {
+            authStore.logout()
+            toast.add({
+              title: 'Logout Berhasil 🎉',
+              description: 'anda sudah keluar dari profil anda...',
+              color: 'success',
+            })
+          },
         },
-      },
-    ],
+      ],
+    ] : []),
   ]
 })
 </script>

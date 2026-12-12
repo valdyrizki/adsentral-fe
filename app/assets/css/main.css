@@ -65,4 +65,6 @@
 :root {
   --ui-primary: var(--ui-color-primary-600);
   --ui-secondary: var(--ui-color-secondary-900);
+  /* info = biru baja #284A6E (navy-700, titik acuan palet), bukan biru bawaan; putih di atasnya 9:1 (F-87). */
+  --ui-info: var(--ui-color-info-700);
 }

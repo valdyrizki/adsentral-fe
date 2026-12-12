@@ -97,7 +97,7 @@ const itemsProfile = computed<DropdownMenuItem[][]>(() => {
 
   const merchantItem: DropdownMenuItem = 
     role === 'SELLER' ? { label: 'Kelola Toko', icon: 'material-symbols:store', to: '/seller/dashboard' }
-    : role === 'ADMIN' ? { label: 'Dashboard Admin', icon: 'material-symbols:dashboard', to: '/admin/dashboard' }
+    : authStore.isAnyAdmin ? { label: 'Dashboard Admin', icon: 'material-symbols:dashboard', to: '/admin/dashboard' }
     : { label: 'Buat Merchant', icon: 'material-symbols:store-outline', to: '/merchant/create' }
 
   return [

@@ -31,12 +31,12 @@
 
     <!-- Filters -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3">
+      <div class="flex flex-wrap gap-3 items-center">
         <UInput
           v-model="search"
           placeholder="Cari ID pembayaran..."
           icon="i-heroicons-magnifying-glass"
-          class="flex-1"
+          class="w-full sm:w-auto sm:flex-1"
           clearable
           @keyup.enter="handleSearch"
         />
@@ -48,9 +48,9 @@
           class="w-full sm:w-52"
           @update:model-value="handleFilter"
         />
-        <USelect v-model="perPageValue" :items="perPageItems" class="w-full sm:w-24" />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
       </div>
     </UCard>

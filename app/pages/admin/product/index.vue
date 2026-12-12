@@ -3,12 +3,12 @@
 
     <!-- Filters -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3">
+      <div class="flex flex-wrap gap-3 items-center">
         <UInput
           v-model="search"
           icon="i-heroicons-magnifying-glass"
           placeholder="Cari nama produk / merchant..."
-          class="flex-1"
+          class="w-full sm:w-auto sm:flex-1"
           clearable
           @keyup.enter="handleSearchEnter"
         />
@@ -20,11 +20,11 @@
           class="w-full sm:w-52"
           @update:model-value="handleFilter"
         />
-        <USelect v-model="perPageValue" :items="perPageItems" class="w-full sm:w-24" />
-        <UBadge v-if="merchantFilter" color="neutral" variant="subtle" class="cursor-pointer self-center" @click="clearMerchantFilter">Filter toko #{{ merchantFilter }} ✕</UBadge>
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
+        <UBadge v-if="merchantFilter" color="neutral" variant="subtle" class="cursor-pointer self-center" @click="clearMerchantFilter">Filter toko #{{ merchantFilter }} ✕</UBadge>
       </div>
     </UCard>
 

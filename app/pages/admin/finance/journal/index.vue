@@ -65,7 +65,7 @@
 
     <!-- Filters (outside ClientOnly, sama seperti /admin/finance) -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
+      <div class="flex flex-wrap gap-3 items-center">
         <USelect
           v-model="filterDbCr"
           :items="[
@@ -92,13 +92,16 @@
           class="w-40"
           @update:model-value="handleFilter"
         />
-        <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
-        </UButton>
-        <UButton icon="mdi:plus" color="primary" class="sm:ml-auto" @click="openAddModal">
-          Catat Manual
-        </UButton>
+        <!-- di HP selalu satu baris sendiri (Tahun/Bulan tidak selebar penuh); mulai sm grupnya lebur (contents) -->
+        <div class="flex w-full items-center gap-3 sm:contents">
+          <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
+          <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+            <span class="hidden sm:inline">Refresh</span>
+          </UButton>
+          <UButton icon="mdi:plus" color="primary" class="ml-auto" aria-label="Catat Manual" @click="openAddModal">
+            <span class="sm:hidden">Catat</span><span class="hidden sm:inline">Catat Manual</span>
+          </UButton>
+        </div>
       </div>
     </UCard>
 

@@ -51,7 +51,7 @@ Struktur template:
 ```vue
 <div class="space-y-6">
   <UModal v-if="showModal" v-model:open="showModal" ...>  <!-- v-if: jangan render saat SSR -->
-  <UCard class="shadow-sm"> <!-- bar filter: UInput search (icon mdi:magnify), USelect, tombol Refresh, tombol Tambah (sm:ml-auto) --> </UCard>
+  <UCard class="shadow-sm"> <!-- bar filter, lihat "Bar filter" di bawah --> </UCard>
   <ClientOnly>
     <template #fallback> <!-- USkeleton --> </template>
     <UCard class="shadow-sm">
@@ -64,6 +64,22 @@ Struktur template:
   </ClientOnly>
 </div>
 ```
+
+Bar filter (F-88, harus rapi di HP 360 px):
+
+```vue
+<div class="flex flex-wrap gap-3 items-center">
+  <UInput v-model="search" icon="mdi:magnify" class="w-full sm:w-64" />        <!-- filter: selebar penuh di HP -->
+  <USelect v-model="filterStatus" class="w-full sm:w-48" />
+  <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />        <!-- bukan w-full -->
+  <UButton icon="mdi:refresh" aria-label="Refresh" ...><span class="hidden sm:inline">Refresh</span></UButton>
+  <UButton icon="mdi:plus" class="ml-auto" aria-label="Tambah Voucher" ...>
+    <span class="sm:hidden">Tambah</span><span class="hidden sm:inline">Tambah Voucher</span>  <!-- ringkas hanya bila tidak muat -->
+  </UButton>
+</div>
+```
+
+Jumlah per halaman, Refresh, dan tombol aksi harus sebaris di HP; tambahkan halaman baru ke `ADMIN_BARS` di `mobile-layout.spec.ts`. Bila ada filter yang tidak selebar penuh di HP, bungkus ketiganya dengan `<div class="flex w-full items-center gap-3 sm:contents">` (contoh: `admin/finance/journal`).
 
 `UPagination` 1-based sedangkan state `page` 0-based — selalu konversi `+1`/`-1`. List ditampilkan sebagai baris `div` responsif (`flex-col sm:flex-row`), bukan `UTable`.
 

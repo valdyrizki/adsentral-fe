@@ -56,12 +56,12 @@
 
     <!-- Filter + Actions -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
+      <div class="flex flex-wrap gap-3 items-center">
         <UInput
           v-model="search"
           placeholder="Cari email user..."
           icon="i-heroicons-magnifying-glass"
-          class="flex-1 min-w-48"
+          class="w-full sm:w-auto sm:flex-1 sm:min-w-48"
           clearable
         />
         <USelect
@@ -72,12 +72,12 @@
           class="w-full sm:w-44"
           @update:model-value="handleFilter"
         />
-        <USelect v-model="perPageValue" :items="perPageItems" class="w-full sm:w-24" />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
-        <UButton icon="i-heroicons-shield-exclamation" color="error" @click="openApplyModal">
-          Kenakan Penalty
+        <UButton icon="i-heroicons-shield-exclamation" color="error" class="ml-auto" aria-label="Kenakan Penalty" @click="openApplyModal">
+          <span class="sm:hidden">Kenakan</span><span class="hidden sm:inline">Kenakan Penalty</span>
         </UButton>
       </div>
     </UCard>

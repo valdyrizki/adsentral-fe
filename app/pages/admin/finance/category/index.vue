@@ -64,7 +64,7 @@
 
     <!-- Filter + Actions (outside ClientOnly, sama seperti /admin/finance) -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3 items-center">
+      <div class="flex flex-wrap gap-3 items-center">
         <UInput
           v-model="search"
           placeholder="Cari kategori..."
@@ -83,11 +83,11 @@
           @update:model-value="handleFilter"
         />
         <USelect v-model="perPageValue" :items="perPageItems" class="w-24" @update:model-value="handleFilter" />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
-        <UButton icon="mdi:plus" color="primary" class="sm:ml-auto" @click="openAddModal">
-          Tambah Kategori
+        <UButton icon="mdi:plus" color="primary" class="ml-auto" aria-label="Tambah Kategori" @click="openAddModal">
+          <span class="sm:hidden">Tambah</span><span class="hidden sm:inline">Tambah Kategori</span>
         </UButton>
       </div>
     </UCard>

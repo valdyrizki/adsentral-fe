@@ -48,3 +48,14 @@ test.describe('Dashboard admin', () => {
     await expect(card(page, 'GMV 6 Bulan')).toContainText('-')
   })
 })
+
+// F-86: menu Profil (desktop) super admin dulu berisi "Buat Merchant" karena hanya memeriksa role ADMIN
+test('menu Profil SUPER_ADMIN: Dashboard Admin, bukan Buat Merchant (F-86)', async ({ page, mockApi }) => {
+  mockApi.asRole('SUPER_ADMIN').on('GET', '/categories', ok([])).on('GET', '/products', ok(emptyPage()))
+
+  await gotoHydrated(page, '/')
+  await page.getByRole('banner').getByRole('button', { name: 'Profil' }).click()
+  const menu = page.getByRole('menu')
+  await expect(menu.getByText('Dashboard Admin')).toBeVisible()
+  await expect(menu.getByText('Buat Merchant')).toHaveCount(0)
+})

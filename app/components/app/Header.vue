@@ -39,10 +39,11 @@
               <!-- Drawer -->
               <div class="visible md:hidden basis1/4 pl-4">
                 <UDrawer v-model:open="drawerOpen" direction="left">
-                  <UButton color="info" trailing-icon="lucide:menu" @click="drawerOpen = true" />
+                  <UButton color="neutral" variant="subtle" trailing-icon="lucide:menu" aria-label="Buka menu" @click="drawerOpen = true" />
 
                   <template #content>
-                    <LazyAppSidebar class="min-w-96 min-h-96 size-full m-4" />
+                    <!-- min-w-72 + m-4 muat di drawer (lebar layar - 2rem) sampai HP 360 px; min-w-96 terpotong di kiri (F-89) -->
+                    <LazyAppSidebar class="min-w-72 min-h-96 size-full m-4" />
                   </template>
                 </UDrawer>
               </div>

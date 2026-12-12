@@ -130,7 +130,7 @@
 
       <!-- Filters -->
       <UCard class="shadow-sm">
-        <div class="flex flex-col sm:flex-row gap-3 items-center flex-wrap">
+        <div class="flex flex-wrap gap-3 items-center">
           <UInput
             v-model="search"
             placeholder="Cari kode / nama voucher..."
@@ -146,16 +146,16 @@
             @update:model-value="handleFilter"
           />
           <USelect v-model="perPageValue" :items="perPageItems" class="w-24" @update:model-value="handleFilter" />
-          <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-            Refresh
+          <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+            <span class="hidden sm:inline">Refresh</span>
           </UButton>
           <UButton
             icon="mdi:plus"
             color="primary"
-            class="sm:ml-auto"
-            @click="openCreateModal"
+            class="ml-auto"
+            aria-label="Tambah Voucher" @click="openCreateModal"
           >
-            Tambah Voucher
+            <span class="sm:hidden">Tambah</span><span class="hidden sm:inline">Tambah Voucher</span>
           </UButton>
         </div>
       </UCard>

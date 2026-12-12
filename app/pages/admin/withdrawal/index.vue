@@ -31,7 +31,7 @@
 
     <!-- Filters -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3">
+      <div class="flex flex-wrap gap-3 items-center">
         <USelect
           v-model="filterStatus"
           :items="statusOptions"
@@ -40,11 +40,11 @@
           class="w-full sm:w-52"
           @update:model-value="handleFilter"
         />
-        <USelect v-model="perPageValue" :items="perPageItems" class="w-full sm:w-24" />
-        <UBadge v-if="userFilter" color="neutral" variant="subtle" class="cursor-pointer self-center" @click="clearUserFilter">Filter seller #{{ userFilter }} ✕</UBadge>
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
+        <UBadge v-if="userFilter" color="neutral" variant="subtle" class="cursor-pointer self-center" @click="clearUserFilter">Filter seller #{{ userFilter }} ✕</UBadge>
       </div>
     </UCard>
 

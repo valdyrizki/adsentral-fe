@@ -117,3 +117,122 @@ test('beranda tanpa kategori: kotak "Tidak ada kategori" tidak keluar dari card'
   expect(a.x + a.width, 'tepi kanan').toBeLessThanOrEqual(c.x + c.width)
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(WIDTH)
 })
+
+// F-86, F-87: menu drawer di layar HP (UAT manusia 2026-12-12)
+async function openDrawer(page: Page) {
+  await page.getByRole('banner').getByRole('button', { name: 'Buka menu' }).click()
+  const drawer = page.getByRole('dialog')
+  await expect(drawer.getByText('Riwayat Pesanan')).toBeVisible()
+  return drawer
+}
+
+test('menu drawer pengunjung: tanpa Logout dan Buat Merchant (F-86)', async ({ page, mockApi }) => {
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+  await gotoHydrated(page, '/')
+  const drawer = await openDrawer(page)
+  await expect(drawer.getByText('Logout')).toHaveCount(0)
+  await expect(drawer.getByText('Buat Merchant')).toHaveCount(0)
+  await expect(drawer.getByText('Saldo Belanja')).toHaveCount(0)
+})
+
+// akun admin tidak berbelanja (EP04-09), dan SUPER_ADMIN juga admin: sama dengan dropdown Profil desktop
+for (const role of ['ADMIN', 'SUPER_ADMIN'] as const) {
+  test(`menu drawer ${role}: Dashboard Admin, tanpa Buat Merchant dan Saldo Belanja (F-86)`, async ({ page, mockApi }) => {
+    mockApi.asRole(role).on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+    await gotoHydrated(page, '/')
+    const drawer = await openDrawer(page)
+    await expect(drawer.getByText('Dashboard Admin')).toBeVisible()
+    await expect(drawer.getByText('Logout')).toBeVisible()
+    await expect(drawer.getByText('Buat Merchant')).toHaveCount(0)
+    await expect(drawer.getByText('Saldo Belanja')).toHaveCount(0)
+  })
+}
+
+test('menu drawer pembeli yang login: Logout dan Buat Merchant tetap ada (F-86)', async ({ page, mockApi }) => {
+  mockApi.asRole('BUYER').on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+  await gotoHydrated(page, '/')
+  const drawer = await openDrawer(page)
+  await expect(drawer.getByText('Logout')).toBeVisible()
+  await expect(drawer.getByText('Buat Merchant')).toBeVisible()
+})
+
+for (const width of [WIDTH, 360]) {
+  test(`menu drawer ${width} px: item tidak terpotong di tepi kiri (F-89)`, async ({ page, mockApi }) => {
+    await page.setViewportSize({ width, height: 915 })
+    mockApi.asRole('BUYER').on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+    await gotoHydrated(page, '/')
+    const drawer = await openDrawer(page)
+    // tunggu animasi geser drawer selesai
+    await expect.poll(async () => (await drawer.boundingBox())!.x).toBeGreaterThanOrEqual(0)
+    for (const name of ['Info Akun', 'Saldo Belanja', 'Logout']) {
+      const box = (await drawer.getByRole('link', { name }).or(drawer.getByRole('button', { name })).first().boundingBox())!
+      expect(box.x, `tepi kiri ${name}`).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width, `tepi kanan ${name}`).toBeLessThanOrEqual(width)
+    }
+  })
+}
+
+test('tombol menu drawer memakai warna palet, bukan info (biru muda) (F-87)', async ({ page, mockApi }) => {
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+  await gotoHydrated(page, '/')
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Buka menu' })).not.toHaveClass(/\b(bg|text)-info\b/)
+})
+
+test('warna info (tombol & badge lain) memakai biru baja palet #284A6E, bukan biru bawaan (F-87)', async ({ page, mockApi }) => {
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+  await gotoHydrated(page, '/')
+  const info = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-info').trim())
+  expect(info.toLowerCase()).toBe('#284a6e')
+})
+
+// F-88: bar filter halaman daftar admin di layar HP (UAT manusia 2026-12-12, awalnya /admin/category).
+// Pilihan jumlah per halaman, Refresh, dan tombol aksi utama harus sebaris, bukan bertumpuk satu per baris.
+const ADMIN_BARS: { path: string; perPage?: false; action?: string }[] = [
+  { path: '/admin/category', action: 'Tambah Kategori' },
+  { path: '/admin/account-type', action: 'Tambah Tipe Akun' },
+  { path: '/admin/finance/category', action: 'Tambah Kategori' },
+  { path: '/admin/finance/journal', action: 'Catat Manual' },
+  { path: '/admin/payment-channel', action: 'Sync dari Tripay' },
+  { path: '/admin/payment-method', perPage: false, action: 'Tambah Metode' },
+  { path: '/admin/voucher', action: 'Tambah Voucher' },
+  { path: '/admin/penalty', action: 'Kenakan Penalty' },
+  { path: '/admin/users', action: 'Tambah Admin' },
+  { path: '/admin/stock', action: 'Reset' },
+  { path: '/admin/order' },
+  { path: '/admin/payment' },
+  { path: '/admin/penalty-rule' },
+  { path: '/admin/product' },
+  { path: '/admin/product/review' },
+  { path: '/admin/verification' },
+  { path: '/admin/withdrawal' },
+]
+
+for (const bar of ADMIN_BARS) {
+  test(`${bar.path} 360 px: jumlah per halaman, Refresh${bar.action ? `, dan ${bar.action}` : ''} sebaris (F-88)`, async ({ page, mockApi }) => {
+    const width = 360
+    await page.setViewportSize({ width, height: 915 })
+    // tanpa handler data: daftar menampilkan error/kosong, bar filter tetap tampil
+    mockApi.asRole('SUPER_ADMIN')
+
+    await gotoHydrated(page, bar.path)
+    const controls = [
+      ...(bar.perPage === false ? [] : [main(page).getByRole('combobox').filter({ hasText: /^\s*(5|10|20|50|100)\s*$/ })]),
+      main(page).getByRole('button', { name: 'Refresh', exact: true }).first(),
+      ...(bar.action ? [main(page).getByRole('button', { name: bar.action, exact: true })] : []),
+    ]
+    const boxes = []
+    for (const c of controls) {
+      await expect(c).toBeVisible()
+      const box = (await c.boundingBox())!
+      expect(box.x + box.width, 'tepi kanan').toBeLessThanOrEqual(width)
+      boxes.push(box)
+    }
+    for (const b of boxes.slice(1)) expect(Math.abs(b.y - boxes[0]!.y), 'satu baris').toBeLessThanOrEqual(2)
+  })
+}

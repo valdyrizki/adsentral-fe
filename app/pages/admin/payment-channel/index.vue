@@ -82,7 +82,7 @@
 
     <!-- Filters -->
     <UCard class="shadow-sm">
-      <div class="flex flex-col sm:flex-row gap-3 items-center flex-wrap">
+      <div class="flex flex-wrap gap-3 items-center">
         <UInput
           v-model="search"
           placeholder="Cari code / nama channel..."
@@ -105,17 +105,18 @@
           @update:model-value="handleFilter"
         />
         <USelect v-model="perPageValue" :items="perPageItems" class="w-24" @update:model-value="handleFilter" />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-          Refresh
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+          <span class="hidden sm:inline">Refresh</span>
         </UButton>
         <UButton
           icon="mdi:cloud-sync-outline"
           color="primary"
-          class="sm:ml-auto"
+          class="ml-auto"
           :loading="syncing"
+          aria-label="Sync dari Tripay"
           @click="handleSync"
         >
-          Sync dari Tripay
+          <span class="sm:hidden">Sync</span><span class="hidden sm:inline">Sync dari Tripay</span>
         </UButton>
       </div>
     </UCard>
