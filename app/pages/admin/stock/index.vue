@@ -51,15 +51,18 @@
           value-key="value"
           @update:model-value="handleFilter"
         />
-        <div class="flex gap-2">
-          <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
-          <UBadge v-if="merchantFilter" color="neutral" variant="subtle" class="cursor-pointer self-center" @click="clearMerchantFilter">Filter toko #{{ merchantFilter }} ✕</UBadge>
-          <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
-            Refresh
-          </UButton>
-          <UButton icon="i-lucide-x" color="neutral" variant="ghost" :disabled="!hasActiveFilter" @click="resetFilters">
-            Reset
-          </UButton>
+        <!-- jumlah per halaman, Refresh, Reset tetap sebaris (F-88); badge filter toko turun baris bila tidak muat agar tombol tidak melar (F-91) -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2">
+            <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
+            <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
+              Refresh
+            </UButton>
+            <UButton icon="i-lucide-x" color="neutral" variant="ghost" :disabled="!hasActiveFilter" @click="resetFilters">
+              Reset
+            </UButton>
+          </div>
+          <UBadge v-if="merchantFilter" color="neutral" variant="subtle" class="cursor-pointer" @click="clearMerchantFilter">Filter toko #{{ merchantFilter }} ✕</UBadge>
         </div>
       </div>
     </UCard>

@@ -188,7 +188,7 @@
               <UInput :model-value="product.average_rating ? product.average_rating.toFixed(1) + ' / 5' : '-'" disabled class="block w-full" />
             </div>
 
-            <div class="col-span-2">
+            <div class="sm:col-span-2">
               <label class="block text-sm font-medium text-gray-900 mb-1">Deskripsi</label>
               <div
                 class="w-full min-h-32 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 prose max-w-none"
@@ -198,7 +198,7 @@
 
             <!-- Konfigurasi AUTO -->
             <template v-if="product.auto_config">
-              <div class="col-span-2">
+              <div class="sm:col-span-2">
                 <USeparator class="mb-4" />
                 <div class="font-medium mb-4 text-primary-700">Konfigurasi Pengiriman Otomatis</div>
               </div>
@@ -218,7 +218,7 @@
                 <div v-else class="p-2 border rounded-md bg-gray-50 text-sm text-gray-400">Tidak ada file</div>
               </div>
 
-              <div class="col-span-2">
+              <div class="sm:col-span-2">
                 <label class="block text-sm font-medium text-gray-900 mb-1">Deskripsi Pesan Otomatis</label>
                 <UTextarea :model-value="product.auto_config.description" disabled class="block w-full" :rows="4" />
               </div>
