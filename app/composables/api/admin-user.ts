@@ -2,6 +2,7 @@ import type { WebResponse } from '~/types/WebResponse'
 import type { PageResponse } from '~/types/PageResponse'
 import type { AdminUserResponse } from '~/types/user/AdminUserResponse'
 import type { ResetCodeResponse } from '~/types/user/ResetCodeResponse'
+import type { CreateAdminResponse } from '~/types/user/CreateAdminResponse'
 import type { BalanceResponse } from '~/types/balance/BalanceResponse'
 import { useApi } from './useApi'
 
@@ -57,5 +58,18 @@ export const useAdminUserApi = () => {
     if (res.status !== 'success') throw new Error(res.message)
   }
 
-  return { fetchUsers, unlockLogin, viewResetCode, payoutRefund, activateAccount }
+  /**
+   * Buat akun admin (CS), hanya super admin. Alasan 10–500 karakter, tercatat di audit BE. Respons memuat password
+   * sementara yang tidak bisa diambil lagi; 400 bila email/username sudah dipakai.
+   */
+  const createAdmin = async (body: { username: string; email: string; full_name?: string; phone_number?: string; reason: string }) => {
+    const res = await api<WebResponse<CreateAdminResponse>>('/admin/users/admins', {
+      method: 'POST',
+      body,
+    })
+    if (res.status !== 'success') throw new Error(res.message)
+    return res.data!
+  }
+
+  return { fetchUsers, unlockLogin, viewResetCode, payoutRefund, activateAccount, createAdmin }
 }

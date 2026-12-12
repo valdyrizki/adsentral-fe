@@ -289,3 +289,74 @@ test.describe('Super admin: kode reset password (EP03-07) & pencairan refund (EP
     await expect(dialog.getByRole('button', { name: 'Potong Saldo' })).toHaveCount(0)
   })
 })
+
+test.describe('Super admin: tambah admin (CS)', () => {
+  test('admin biasa tidak melihat tombol Tambah Admin', async ({ page, mockApi }) => {
+    mockApi.asRole('ADMIN')
+    mockApi.on('GET', '/admin/users', ok(page1([makeAdminUser(30)])))
+
+    await gotoHydrated(page, '/admin/users')
+
+    await expect(main(page).getByText('user30@test.local', { exact: false })).toBeVisible()
+    await expect(main(page).getByRole('button', { name: 'Tambah Admin' })).toHaveCount(0)
+  })
+
+  test('super admin membuat admin; password tampil sekali dan hilang saat modal ditutup', async ({ page, mockApi }) => {
+    mockApi.asRole('SUPER_ADMIN')
+    let sentBody: unknown = null
+    let created = false
+    mockApi.on('GET', '/admin/users', () => ok(page1(created
+      ? [makeAdminUser(31, { email: 'cs.rina@contoh.test', username: 'cs_rina', role: 'ADMIN' })]
+      : [])))
+    mockApi.on('POST', '/admin/users/admins', (route) => {
+      sentBody = route.request().postDataJSON()
+      created = true
+      return ok({ user_id: 31, username: 'cs_rina', email: 'cs.rina@contoh.test', role: 'ADMIN', temporary_password: 'Xk7mPq2rTz9a' })
+    })
+
+    await gotoHydrated(page, '/admin/users')
+    await main(page).getByRole('button', { name: 'Tambah Admin' }).click()
+    const dialog = page.getByRole('dialog')
+
+    // alasan terlalu pendek ditolak di FE tanpa request
+    await dialog.getByPlaceholder('Mis. cs_rina').fill('cs_rina')
+    await dialog.getByPlaceholder('email kerja CS').fill('cs.rina@contoh.test')
+    await dialog.getByPlaceholder('Mis. CS baru untuk shift pagi').fill('baru')
+    await dialog.getByRole('button', { name: 'Buat Akun' }).click()
+    await expect(dialog.getByText('Alasan minimal 10 karakter')).toBeVisible()
+    expect(sentBody).toBeNull()
+
+    await dialog.getByPlaceholder('Mis. CS baru untuk shift pagi').fill('  CS baru untuk shift pagi  ')
+    await dialog.getByRole('button', { name: 'Buat Akun' }).click()
+
+    await expect(dialog.getByTestId('temporary-password')).toHaveText('Xk7mPq2rTz9a')
+    await expect(dialog.getByText('Simpan password ini sekarang')).toBeVisible()
+    expect(sentBody).toEqual({ username: 'cs_rina', email: 'cs.rina@contoh.test', reason: 'CS baru untuk shift pagi' })
+
+    await dialog.getByRole('button', { name: 'Tutup' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    // selama modal terbuka konten di luarnya aria-hidden; daftar yang dimuat ulang baru bisa dicek setelah ditutup
+    await expect(main(page).getByText('cs.rina@contoh.test', { exact: false })).toBeVisible()
+    await main(page).getByRole('button', { name: 'Tambah Admin' }).click()
+    await expect(page.getByRole('dialog').getByTestId('temporary-password')).toHaveCount(0)
+    await expect(page.getByRole('dialog').getByPlaceholder('Mis. cs_rina')).toHaveValue('')
+  })
+
+  test('email sudah terdaftar: pesan BE tampil dan form tetap terisi', async ({ page, mockApi }) => {
+    mockApi.asRole('SUPER_ADMIN')
+    mockApi.on('GET', '/admin/users', ok(page1([])))
+    mockApi.on('POST', '/admin/users/admins', fail(400, 'Email sudah terdaftar'))
+
+    await gotoHydrated(page, '/admin/users')
+    await main(page).getByRole('button', { name: 'Tambah Admin' }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByPlaceholder('Mis. cs_rina').fill('cs_dua')
+    await dialog.getByPlaceholder('email kerja CS').fill('lama@contoh.test')
+    await dialog.getByPlaceholder('Mis. CS baru untuk shift pagi').fill('CS pengganti shift malam')
+    await dialog.getByRole('button', { name: 'Buat Akun' }).click()
+
+    await expect(dialog.getByText('Email sudah terdaftar')).toBeVisible()
+    await expect(dialog.getByTestId('temporary-password')).toHaveCount(0)
+    await expect(dialog.getByPlaceholder('email kerja CS')).toHaveValue('lama@contoh.test')
+  })
+})

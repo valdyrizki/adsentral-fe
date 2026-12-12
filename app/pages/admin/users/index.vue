@@ -145,6 +145,61 @@
       </template>
     </UModal>
 
+    <!-- Modal buat akun admin/CS (super admin): password sementara tampil sekali -->
+    <UModal
+      v-if="showCreateAdmin"
+      v-model:open="showCreateAdmin"
+      title="Tambah Admin"
+      description="Akun baru langsung berperan ADMIN (CS). Satu akun per orang, jangan dipakai bergantian."
+    >
+      <template #body>
+        <div v-if="createdAdmin" class="space-y-3">
+          <UAlert
+            color="warning"
+            icon="mdi:alert"
+            title="Simpan password ini sekarang"
+            description="Password tidak ditampilkan lagi. Serahkan langsung ke CS, lalu minta CS menggantinya di halaman profil setelah login."
+          />
+          <p class="text-sm text-gray-600">{{ createdAdmin.email }} · @{{ createdAdmin.username }}</p>
+          <div class="flex items-center gap-2 rounded-lg border border-gray-300 bg-white p-3">
+            <code data-testid="temporary-password" class="flex-1 font-mono text-lg break-all">{{ createdAdmin.temporary_password }}</code>
+            <AppCopyButton :value="createdAdmin.temporary_password" label="Salin password" show-label />
+          </div>
+        </div>
+        <div v-else class="space-y-3">
+          <UFormField label="Username" required>
+            <UInput v-model="adminForm.username" :maxlength="20" placeholder="Mis. cs_rina" class="w-full" />
+          </UFormField>
+          <UFormField label="Email" required>
+            <UInput v-model="adminForm.email" type="email" :maxlength="50" placeholder="email kerja CS" class="w-full" />
+          </UFormField>
+          <UFormField label="Nama Lengkap">
+            <UInput v-model="adminForm.full_name" :maxlength="50" class="w-full" />
+          </UFormField>
+          <UFormField label="Nomor HP">
+            <UInput v-model="adminForm.phone_number" :maxlength="20" class="w-full" />
+          </UFormField>
+          <UFormField label="Alasan" required :error="adminFormError || undefined">
+            <UTextarea
+              v-model="adminForm.reason"
+              :rows="2"
+              :maxlength="500"
+              placeholder="Mis. CS baru untuk shift pagi"
+              class="w-full"
+            />
+          </UFormField>
+        </div>
+      </template>
+      <template #footer>
+        <div class="flex justify-end gap-2 w-full">
+          <UButton color="neutral" variant="outline" :disabled="creatingAdmin" @click="showCreateAdmin = false">Tutup</UButton>
+          <UButton v-if="!createdAdmin" color="primary" icon="mdi:account-plus" :loading="creatingAdmin" @click="handleCreateAdmin">
+            Buat Akun
+          </UButton>
+        </div>
+      </template>
+    </UModal>
+
     <!-- Filter -->
     <UCard class="shadow-sm">
       <div class="flex flex-col sm:flex-row gap-3 flex-wrap">
@@ -158,6 +213,9 @@
         <USelect v-model="perPageValue" :items="perPageItems" class="w-full sm:w-24" @update:model-value="page = 0" />
         <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" @click="refresh()">
           Refresh
+        </UButton>
+        <UButton v-if="authStore.isSuperAdmin" icon="mdi:account-plus" color="primary" @click="openCreateAdmin">
+          Tambah Admin
         </UButton>
       </div>
     </UCard>
@@ -267,6 +325,7 @@ import dayjs from 'dayjs'
 import { useAdminUserApi } from '~/composables/api/admin-user'
 import type { AdminUserResponse } from '~/types/user/AdminUserResponse'
 import type { ResetCodeResponse } from '~/types/user/ResetCodeResponse'
+import type { CreateAdminResponse } from '~/types/user/CreateAdminResponse'
 import type { BalanceResponse } from '~/types/balance/BalanceResponse'
 import type { PageResponse } from '~/types/PageResponse'
 
@@ -274,7 +333,7 @@ definePageMeta({ layout: 'admin', label: 'Pengguna' })
 
 const toast = useToast()
 const authStore = useAuthStore()
-const { fetchUsers, unlockLogin, viewResetCode, payoutRefund, activateAccount } = useAdminUserApi()
+const { fetchUsers, unlockLogin, viewResetCode, payoutRefund, activateAccount, createAdmin } = useAdminUserApi()
 
 // ===== FILTER & PAGINATION =====
 const page = ref(0)
@@ -453,6 +512,60 @@ async function copyResetCode() {
     toast.add({ title: 'Kode disalin', color: 'success', icon: 'mdi:check-circle' })
   } catch {
     toast.add({ title: 'Gagal menyalin kode', color: 'error' })
+  }
+}
+
+// ===== TAMBAH ADMIN (super admin) =====
+const showCreateAdmin = ref(false)
+const emptyAdminForm = () => ({ username: '', email: '', full_name: '', phone_number: '', reason: '' })
+const adminForm = ref(emptyAdminForm())
+const adminFormError = ref('')
+const createdAdmin = ref<CreateAdminResponse | null>(null)
+const creatingAdmin = ref(false)
+
+function openCreateAdmin() {
+  clearCreateAdmin()
+  showCreateAdmin.value = true
+}
+
+// password sementara tidak disimpan lebih lama dari modal terbuka
+watch(showCreateAdmin, (open) => { if (!open) clearCreateAdmin() })
+
+function clearCreateAdmin() {
+  adminForm.value = emptyAdminForm()
+  adminFormError.value = ''
+  createdAdmin.value = null
+}
+
+async function handleCreateAdmin() {
+  if (creatingAdmin.value) return
+  const f = adminForm.value
+  const username = f.username.trim()
+  const email = f.email.trim()
+  const reason = f.reason.trim()
+  if (username.length < 3 || !email) {
+    adminFormError.value = 'Username (minimal 3 karakter) dan email wajib diisi'
+    return
+  }
+  if (reason.length < 10) {
+    adminFormError.value = 'Alasan minimal 10 karakter'
+    return
+  }
+  creatingAdmin.value = true
+  adminFormError.value = ''
+  try {
+    createdAdmin.value = await createAdmin({
+      username,
+      email,
+      full_name: f.full_name.trim() || undefined,
+      phone_number: f.phone_number.trim() || undefined,
+      reason,
+    })
+    await refresh()
+  } catch (err: any) {
+    adminFormError.value = apiErrorMessage(err, 'Gagal membuat akun admin')
+  } finally {
+    creatingAdmin.value = false
   }
 }
 
