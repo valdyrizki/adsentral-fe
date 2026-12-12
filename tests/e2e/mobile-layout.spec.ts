@@ -101,3 +101,19 @@ test('banner peringatan penalty: teks tidak menyempit jadi satu kata per baris',
   expect(box.width, 'lebar kolom teks').toBeGreaterThan(250)
   await expectInsideViewport(page.getByRole('link', { name: 'Lihat Detail' }))
 })
+
+// F-85: beranda tanpa kategori (staging setelah reset, prod saat go-live)
+test('beranda tanpa kategori: kotak "Tidak ada kategori" tidak keluar dari card', async ({ page, mockApi }) => {
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+  await gotoHydrated(page, '/')
+  const alert = main(page).locator('[data-slot="root"]', { hasText: 'Tidak ada kategori' })
+  const card = main(page).locator('div.border.rounded-2xl', { hasText: 'Tidak ada kategori' })
+  await expect(alert).toBeVisible()
+
+  const a = (await alert.boundingBox())!
+  const c = (await card.boundingBox())!
+  expect(a.x, 'tepi kiri').toBeGreaterThanOrEqual(c.x)
+  expect(a.x + a.width, 'tepi kanan').toBeLessThanOrEqual(c.x + c.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(WIDTH)
+})

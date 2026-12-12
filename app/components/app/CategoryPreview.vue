@@ -15,23 +15,21 @@
             <AppLoadingSkeleton />
           </div>
 
-          <div v-else-if="error">
+          <div v-else-if="error" class="p-4">
             <UAlert
               title="Terjadi Kesalahan"
               :description="error.message || 'Gagal memuat kategori'"
               icon="mdi:alert-circle:error"
               color="error"
-              class="m-4"
             />
           </div>
 
-          <div v-else-if="!categories?.length">
+          <div v-else-if="!categories?.length" class="p-4">
             <UAlert
               title="Tidak ada kategori"
               description="Belum ada kategori tersedia saat ini"
               icon="lucide:history"
               color="neutral"
-              class="m-4"
             />
           </div>
 
