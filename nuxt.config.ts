@@ -5,6 +5,12 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // Sourcemap server membuat build production butuh heap jauh lebih besar; build berjalan di VPS (lihat Dockerfile).
+  // Client sudah tanpa sourcemap di production (default Nuxt); dev tetap memakai default.
+  $production: {
+    sourcemap: { server: false },
+  },
+
   // Cloudflare Web Analytics: app/plugins/cf-analytics.client.ts (hanya di domain production)
 
   modules: [
@@ -38,7 +44,12 @@ export default defineNuxtConfig({
         cookieDomainRewrite: 'localhost',
         cookiePathRewrite: '/',
       }
-    }
+    },
+    // Import JSON ikon (icon.serverBundle.externalizeIconsJson) ditulis dengan `with`. Default Rollup `assert` sudah
+    // usang (peringatan saat start) dan tidak didukung Node 22.
+    rollupConfig: {
+      output: { importAttributesKey: 'with' },
+    },
   },
 
   runtimeConfig: {
@@ -57,6 +68,9 @@ export default defineNuxtConfig({
 
   icon: {
     serverBundle: {
+      // JSON koleksi (±17 MB, terutama material-symbols, simple-icons, mdi) disalin ke .output/server/node_modules dan
+      // dimuat Node saat runtime, tidak dibundel Rollup: membundelnya memakan RAM build berlipat (lihat Dockerfile).
+      externalizeIconsJson: true,
       collections: [
         'heroicons',
         'mdi',
