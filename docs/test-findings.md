@@ -111,6 +111,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-89 | Menu drawer (layar HP) | Isi menu drawer terpotong di tepi kiri (ikon dan huruf pertama hilang) di semua HP di bawah 448 px | Rendah | SELESAI | Ditemukan Claude saat memverifikasi F-86 (tangkapan layar 412 px). `min-w-96` diganti `min-w-72`. Tes di `mobile-layout.spec.ts` (412 dan 360 px). |
 | F-90 | Halaman seller dan pembeli (layar HP) | Di layar HP form **buat/edit produk**, **profil**, dan **Buat Merchant** menjadi dua kolom sempit sehingga label dan input bertumpuk (grid 1 kolom dengan `col-span-2` tanpa prefix membuat kolom implisit kedua); kotak unggah foto berlebar tetap (`w-96`, tiga `w-64` sebaris) keluar layar; status dan tombol Terima/Tolak di **daftar pesanan seller** terpotong; tombol **Refresh** detail pembayaran terdorong keluar layar oleh breadcrumb; tombol balasan cepat **chat** (pembeli, seller, admin) terjepit; label ringkasan seller terpotong | Sedang | SELESAI | `sm:col-span-2`, lebar `w-full sm:w-…`, pola daftar pesanan sama dengan F-84, baris tombol boleh turun baris. Tes regresi di `mobile-seller.spec.ts`, `mobile-buyer.spec.ts`, dan `mobile-chat.spec.ts`. |
 | F-91 | Detail produk admin dan stok admin (layar HP) | Di layar HP form **detail produk admin** (`/admin/product/view/[id]`) menumpuk: `col-span-2` tanpa prefix pada Deskripsi dan Konfigurasi Pengiriman Otomatis membuat kolom implisit kedua sehingga field lain terjepit sampai tidak terlihat; di **stok admin** dengan filter toko, badge "Filter toko #…" sebaris dengan tombol sehingga jumlah per halaman, Refresh, dan Reset melar setinggi 56 px | Sedang | SELESAI | `sm:col-span-2`; badge filter toko dipisah dari grup tombol dan boleh turun baris. Tes regresi di `mobile-admin.spec.ts`. |
+| F-92 | Keranjang (layar HP) | Daftar **keranjang** di HP tidak rata: kotak kuantitas, kolom catatan, dan label "Opsional" berakhir di tepi kanan yang berbeda (catatan `w-auto` lebih sempit, kuantitas dipotong ruang ikon hapus); isi halaman 8 px dari tepi layar sedangkan header 16 px; ikon hapus hanya merespons ketukan tepat di ikon 20 px | Rendah | SELESAI | Kuantitas dan catatan `w-full` (ruang ikon hapus hanya untuk nama produk), padding `px-4`, klik hapus di seluruh tombol. Tes di `mobile-buyer.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1205,3 +1206,16 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Audit halaman admin lain:** spec yang membuka halaman admin (27 file, 211 tes) dijalankan di 412 px. Di akhir tiap tes diukur secara otomatis, tanpa screenshot: grid `grid-cols-1` yang punya lebih dari satu kolom, kontrol yang keluar tepi layar di luar wadah gulir, dan tombol yang melar. Hanya dua temuan di atas yang nyata. Sisanya bukan bug: tombol ikon di slideover penalty yang terukur saat animasi masuk, dan baris daftar berbentuk kartu (penalty, aturan penalty) yang memang tinggi.
 - **Perbaikan:** `col-span-2` → `sm:col-span-2`. Di stok admin, jumlah per halaman, Refresh, dan Reset dibungkus satu grup sebaris (tetap memenuhi tes bar filter F-88 di 360 px), dan badge filter toko berada di luar grup sehingga turun baris bila tidak muat. Tampilan desktop detail produk tidak berubah; di stok admin badge kini di kanan tombol.
 - **Tes:** `mobile-admin.spec.ts` → "detail produk admin: field satu kolom selebar layar, tidak berpasangan sempit" dan "stok admin dengan filter toko: tombol Refresh dan Reset tidak melar" (keduanya merah di kode lama).
+
+## F-92 — Daftar keranjang tidak rata di layar HP
+
+- **Lokasi:** `pages/cart/index.vue`
+- **Status:** SELESAI (2026-12-13)
+- **Gejala (412 px):** pemilik melaporkan bagian keranjang belanja kurang presisi di HP saat UAT manusia.
+  - Kotak kuantitas berakhir 36 px sebelum tepi kanan karena `pr-9` (ruang ikon hapus) dipasang di seluruh blok, padahal ikon hanya sejajar nama produk. Kolom catatan `w-auto` lebih sempit lagi, sedangkan label "Opsional" di ujung kanan, sehingga tiga tepi kanan berbeda.
+  - Kotak kuantitas `UInputNumber` berlebar bawaan input (inline), tidak selalu memenuhi kolom.
+  - Isi halaman `px-2` (8 px), tidak sejajar dengan header dan halaman lain (16 px).
+  - `@click` hapus dipasang di ikon 20 px, bukan di tombol, sehingga ketukan di tepi tombol tidak menghapus.
+  - Logo toko tidak rata tengah dengan nama toko.
+- **Perbaikan:** ruang ikon hapus (`pr-9`) hanya untuk blok nama, harga, dan toko di HP; kuantitas dan catatan `w-full`; padding halaman `px-4`; `@click` dipindah ke tombol hapus; baris toko `items-center`. Desktop: kolom kuantitas sudah lebih sempit dari lebar bawaan input, sehingga tidak berubah.
+- **Tes:** `mobile-buyer.spec.ts` → "keranjang: kuantitas, catatan, dan tombol hapus rata kanan sejajar header; tombol hapus mudah disentuh" (merah di kode lama: tepi kanan kuantitas 368 px, seharusnya 396 px).

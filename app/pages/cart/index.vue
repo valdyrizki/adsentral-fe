@@ -1,6 +1,6 @@
 <template>
   <div class="bg-white">
-    <div class="mx-auto max-w-2xl px-2 pt-4 pb-4  lg:max-w-7xl lg:px-4">
+    <div class="mx-auto max-w-2xl px-4 pt-4 pb-4 lg:max-w-7xl">
       <UBreadcrumb :items="breadcrumb" class="mb-3" />
       <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Keranjang Belanja</h1>
       <!-- Keranjang kosong: tanpa rincian biaya (biaya aplikasi tanpa barang menyesatkan) -->
@@ -56,15 +56,15 @@
               </div>
 
               <div class="ml-4 flex flex-1 flex-col justify-between sm:ml-6">
-                <div class="relative pr-9 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:pr-0">
-                  <div>
+                <div class="relative sm:grid sm:grid-cols-2 sm:gap-x-6">
+                  <div class="pr-9 sm:pr-0">
                     <div class="flex justify-between">
                       <h3 class="text-sm">
                         <NuxtLink :to="`/product/${cartItem.product_id}`" class="font-medium text-gray-700 hover:text-gray-800">{{ cartItem.product?.name }}</NuxtLink>
                       </h3>
                     </div>
                     <div class="mt-1 text-sm">
-                      <div class="text-gray-500 flex gap-2">
+                      <div class="text-gray-500 flex items-center gap-2">
                         <UAvatar :src="getImageUrl(cartItem.product?.merchant_logo)" size="xs" />
                         {{ cartItem.product?.merchant_name }}
                       </div>
@@ -85,6 +85,7 @@
                           :key="cartItem.product_id"
                           v-model="cartItem.quantity"
                           size="md"
+                          class="w-full"
                           :min="cartItem.product?.min_qty ?? 1"
                           :max="cartItemMaxQty(cartItem)"
                           :disabled="cartItem.product?.status !== 'ACTIVE'"
@@ -100,9 +101,9 @@
                     </div>
 
                     <div class="absolute top-0 right-0">
-                      <button type="button" class="-m-2 inline-flex p-2 text-gray-400 hover:text-gray-500">
+                      <button type="button" class="-m-2 inline-flex p-2 text-gray-400 hover:text-gray-500" @click="deleteCartItem(cartItem)">
                         <span class="sr-only">Hapus</span>
-                        <UIcon name="lucide:trash-2" class="size-5" aria-hidden="true" @click="deleteCartItem(cartItem)"/>
+                        <UIcon name="lucide:trash-2" class="size-5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -114,7 +115,7 @@
                   hint="Opsional"
                   class="pt-2"
                 >
-                  <UTextarea v-model="cartItem.note" placeholder="Info tambahan yang dibutuhkan penjual" class="w-auto" />
+                  <UTextarea v-model="cartItem.note" placeholder="Info tambahan yang dibutuhkan penjual" class="w-full" />
                 </UFormField>
               </div>
             </li>

@@ -1,5 +1,6 @@
 import { test, expect, ok, emptyPage, gotoHydrated } from './support/fixtures'
 import { makePayment, makeTx } from './support/payment'
+import { makeProduct, makeBalance, seedCart, PAYMENT_METHODS } from './support/cart'
 import type { Locator, Page } from '@playwright/test'
 
 // F-90: halaman pembeli di layar HP (412 px) di luar F-84, ditemukan saat UAT manusia 2026-12-12
@@ -62,4 +63,33 @@ test('detail pembayaran: tombol Refresh tidak terdorong keluar layar oleh breadc
 
   await expectInsideViewport(main(page).getByRole('button', { name: 'Refresh' }))
   await expectInsideViewport(main(page).getByRole('navigation').getByText('Detail'))
+})
+
+test('keranjang: kuantitas, catatan, dan tombol hapus rata kanan sejajar header; tombol hapus mudah disentuh', async ({ page, context, mockApi }) => {
+  const p1 = makeProduct(1, { name: 'Akun Mobile Legends Sultan 500 Skin Rank Mythic Glory', sell_price: 150000, min_qty: 2, max_qty: 10 })
+  const p2 = makeProduct(2, { name: 'Netflix Premium 1 Bulan', sell_price: 35000 })
+  await seedCart(context, [{ product: p1, quantity: 2, note: '' }, { product: p2, quantity: 1, note: '' }])
+  mockApi.asRole('BUYER')
+    .on('GET', '/balance', ok(makeBalance(1_000_000)))
+    .on('GET', '/payment/methods', ok(PAYMENT_METHODS))
+    .on('GET', '/voucher/public', ok([]))
+    .on('POST', '/products/ids', ok([p1, p2]))
+
+  await gotoHydrated(page, '/cart')
+  const item = main(page).locator('li').filter({ hasText: 'Akun Mobile Legends' })
+  await expect(item.getByRole('textbox')).toBeVisible()
+
+  // tepi kanan isi = tepi kanan konten header (px-4 → 16 px dari tepi layar)
+  const right = WIDTH - 16
+  const rightOf = async (l: Locator) => { const b = (await l.boundingBox())!; return b.x + b.width }
+  expect(await rightOf(item.getByRole('spinbutton')), 'tepi kanan kuantitas').toBeCloseTo(right, 0)
+  expect(await rightOf(item.getByRole('textbox')), 'tepi kanan catatan').toBeCloseTo(right, 0)
+  expect((await item.getByRole('textbox').boundingBox())!.width, 'lebar catatan').toBeGreaterThan(250)
+  const trash = item.getByRole('button', { name: 'Hapus' })
+  expect(await rightOf(trash), 'tepi kanan tombol hapus').toBeLessThanOrEqual(right + 8)
+
+  // ketukan di tepi tombol (di luar ikon 20 px) tetap menghapus
+  await trash.click({ position: { x: 3, y: 3 } })
+  await expect(main(page).locator('li').filter({ hasText: 'Akun Mobile Legends' })).toHaveCount(0)
+  await expect(main(page).getByText('Netflix Premium 1 Bulan')).toBeVisible()
 })
