@@ -47,6 +47,26 @@ test.describe('Badge alerts', () => {
     await expect.poll(() => calls).toBe(afterMount + 2)
   })
 
+  test('seller: polling tiap 20 detik dan tetap jalan saat tab tersembunyi (suara notifikasi)', async ({ page, mockApi }) => {
+    await page.clock.install()
+    let calls = 0
+    mockApi.asRole('SELLER')
+      .on('GET', '/seller/alerts', () => { calls++; return ok({ unread_notifications: 0 }) })
+      .on('GET', '/seller/notification', ok(emptyPage()))
+
+    await gotoHydrated(page, '/seller/notification')
+    await expect.poll(() => calls).toBeGreaterThan(0)
+    await page.waitForTimeout(300)
+    const afterMount = calls
+
+    await page.clock.fastForward(20_000)
+    await expect.poll(() => calls).toBe(afterMount + 1)
+
+    await setVisibility(page, 'hidden')
+    await page.clock.fastForward(20_000)
+    await expect.poll(() => calls).toBe(afterMount + 2)
+  })
+
   test('seller: field null hanya menyembunyikan badge itu', async ({ page, mockApi }) => {
     mockApi.asRole('SELLER')
       .on('GET', '/seller/alerts', ok({

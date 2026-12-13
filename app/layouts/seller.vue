@@ -7,6 +7,7 @@ const config = useRuntimeConfig()
 const alertsStore = useAlertsStore()
 // Satu request GET /seller/alerts per interval untuk semua badge seller
 useAlertsPolling('seller')
+const { enabled: soundEnabled, toggle: toggleSound } = useAlertSound('seller')
 const alerts = computed(() => alertsStore.seller)
 // Badge Orders = menunggu konfirmasi + ditolak pembeli + permintaan pembatalan (yang bukan null)
 const orderAlertCount = computed(() => sumKnownCounts(
@@ -200,6 +201,16 @@ const items = computed<NavigationMenuItem[][]>(() => [[
       <UDashboardNavbar class="border-b border-default">
         <template #title>
           <h1 class="text-xl font-bold">{{ $route.meta.label }}</h1>
+        </template>
+        <template #right>
+          <UButton
+            :icon="soundEnabled ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
+            :aria-label="soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'"
+            :title="soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'"
+            variant="ghost"
+            color="neutral"
+            @click="toggleSound"
+          />
         </template>
         <template #actions>
           <UButton icon="i-lucide-bell" variant="ghost" color="neutral" to="/seller/notification" />

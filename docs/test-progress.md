@@ -48,7 +48,7 @@ Saat menambah tes: ubah status di sini, perbarui ringkasan, dan catat bug baru d
 | 23 | System settings | `settings.spec.ts` | ✅ | — | Tautan dashboard ke salinan chat (F-53), default publik (F-54), gagal muat tampak kosong (F-55); key duplikat kini 409 di BE. |
 | 24 | Chat (buyer, seller, admin) | `chat.spec.ts` | ✅ | — | Admin memakai endpoint percakapan seller. Pesan hilang saat gagal kirim (F-45, selesai). Chat dari halaman produk & toko (`ChatModalBuyer`) di `catalog.spec.ts`. |
 | 25 | Notifikasi (buyer, seller, admin, broadcast) | `notification.spec.ts` | ✅ | — | Tipe broadcast tidak dikenal BE (F-46) & tandai semua tidak memperbarui daftar buyer (F-47), keduanya selesai. |
-| 26 | Badge/alerts sidebar & header | `alerts.spec.ts` | ✅ | — | Null/0 disembunyikan, 99+, polling 45 detik & jeda saat tab tersembunyi. Refresh setelah aksi di payment & withdrawal. |
+| 26 | Badge/alerts sidebar & header, suara notifikasi admin/seller | `alerts.spec.ts`, `alert-sound.spec.ts` | ✅ | — | Null/0 disembunyikan, 99+, polling buyer 45 detik & jeda saat tab tersembunyi, admin/seller 20 detik & tetap jalan. Refresh setelah aksi di payment & withdrawal. Suara per badge yang naik (maks 3, umum hanya bila tidak ada suara khusus, chat sekali per menit), file belum ada → `notifikasi.mp3`, tombol on/off tersimpan, hanya satu tab berbunyi. |
 | 28 | Pengguna admin: daftar & buka kunci login | `admin-user.spec.ts` | ✅ | — | Tombol hanya untuk `locked_until` di masa depan; alasan ≥ 5 karakter; `LOGIN_NOT_LOCKED` menutup modal & memuat ulang; akun ADMIN/SUPER_ADMIN hanya bisa dibuka super admin; 403 BE tampil di modal. |
 | 29 | Super admin: kode reset password | `admin-user.spec.ts` | ✅ | — | Tombol hanya untuk super admin; alasan ≥ 5 karakter dikirim ter-trim; kode tampil lalu hilang saat modal ditutup; `NO_ACTIVE_RESET_CODE` memberi petunjuk di modal. |
 | 30 | Super admin: pencairan refund tunai | `admin-user.spec.ts` | ✅ | — | Tombol hanya untuk super admin; nominal & catatan wajib; konfirmasi sebelum potong; body `{ amount, notes }`; sisa saldo tampil; error BE tampil di modal (EP04-16); klik ganda hanya satu request; 409 `DUPLICATE_PAYOUT` tampil sebagai peringatan. |
@@ -61,7 +61,7 @@ Saat menambah tes: ubah status di sini, perbarui ringkasan, dan catat bug baru d
 | 36 | Tata letak layar HP 412 px: detail produk dan stok admin (F-91) | `mobile-admin.spec.ts` | ✅ | — | Field detail produk admin satu kolom selebar layar (tidak terjepit oleh `col-span-2` tanpa prefix); di stok admin dengan filter toko, Refresh dan Reset tidak melar dan badge filter terlihat utuh. |
 | 27 | Halaman statis | `static-pages.spec.ts`, `help-pages.spec.ts`, `legal.spec.ts` | ✅ | — | SLA & jam CS (F-66), muat sebagian (F-67), konten contoh & kontak hardcoded (F-71). |
 
-Total saat ini: **491 tes** di 52 spec, tanpa tes `test.fail` (semua bug yang punya tes sudah diperbaiki) (2026-12-12: suite penuh 487 lulus; sesudahnya 2 tes chat HP dipindah ke `mobile-chat.spec.ts` dan 1 tes chat admin ditambah, spec HP + `chat.spec.ts` lulus; 2026-12-13: 2 tes `mobile-admin.spec.ts` ditambah, spec admin terkait + `mobile-layout.spec.ts` lulus; 1 tes keranjang HP ditambah ke `mobile-buyer.spec.ts`, spec HP + `checkout.spec.ts` lulus).
+Total saat ini: **497 tes** di 53 spec, tanpa tes `test.fail` (semua bug yang punya tes sudah diperbaiki) (2026-12-13, suara notifikasi: 5 tes `alert-sound.spec.ts` + 1 tes polling admin/seller di `alerts.spec.ts`; suite penuh 496 lulus, 1 tes `forgot-password.spec.ts` gagal navigasi `ERR_ABORTED` karena server dev tersendat dan lulus saat spec diulang. Sebelumnya 2026-12-12: suite penuh 487 lulus; sesudahnya 2 tes chat HP dipindah ke `mobile-chat.spec.ts` dan 1 tes chat admin ditambah, spec HP + `chat.spec.ts` lulus; 2026-12-13: 2 tes `mobile-admin.spec.ts` ditambah, spec admin terkait + `mobile-layout.spec.ts` lulus; 1 tes keranjang HP ditambah ke `mobile-buyer.spec.ts`, spec HP + `checkout.spec.ts` lulus).
 
 ---
 
@@ -375,7 +375,8 @@ Total saat ini: **491 tes** di 52 spec, tanpa tes `test.fail` (semua bug yang pu
 | Badge sidebar admin/seller & header buyer dari `/admin/alerts`, `/seller/alerts`, `/alerts` | Sebagian (refresh setelah aksi sudah dicek di payment & withdrawal) |
 | Badge Verifikasi Akun (`pending_verifications`), null disembunyikan | ✅ `admin-verification-badge.spec.ts` |
 | Cabut verifikasi aktif dengan alasan; tombol Cabut/Edit hanya untuk `active_verification`; 404 tampil + muat ulang (EP06-07) | ✅ `admin-verification-revoke.spec.ts` |
-| Field `null` → badge disembunyikan; polling 45 detik | ✅ `alerts.spec.ts` |
+| Field `null` → badge disembunyikan; polling 45 detik (buyer), 20 detik tanpa jeda tab tersembunyi (admin/seller) | ✅ `alerts.spec.ts` |
+| Suara notifikasi admin/seller: pemetaan per badge, prioritas maks 3, cadangan file, jeda chat, tombol on/off, satu tab (Web Lock) | ✅ `alert-sound.spec.ts` |
 
 ## 27. Halaman statis
 
