@@ -8,6 +8,8 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 const authStore = useAuthStore()
 const balanceStore = useBalanceStore()
 const toast = useToast()
+// Saklar suara notifikasi pembeli untuk HP (tombol speaker header hanya tampil di desktop)
+const sound = useAlertSoundControls()
 
 const items = computed<NavigationMenuItem[][]>(() => {
   const role = authStore.role
@@ -35,6 +37,11 @@ const items = computed<NavigationMenuItem[][]>(() => {
     ...(authStore.isAuthenticated ? [
       [merchantItem],
       [
+        ...(sound && !authStore.isAnyAdmin ? [{
+          label: sound.enabled.value ? 'Suara notifikasi: nyala' : 'Suara notifikasi: mati',
+          icon: sound.enabled.value ? 'i-lucide-volume-2' : 'i-lucide-volume-x',
+          onSelect: () => sound.toggle(),
+        }] : []),
         {
           label: 'Logout',
           icon: 'material-symbols:logout',

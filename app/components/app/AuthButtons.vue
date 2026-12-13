@@ -19,6 +19,9 @@
           <UChip :text="chatBadge ?? undefined" :show="!!chatBadge" color="error" size="3xl">
             <UButton to="/chat" color="neutral" variant="subtle" icon="mdi:email-outline" />
           </UChip>
+          <!-- admin tidak memakai angka /alerts pembeli, jadi tidak ada suara pembeli. Di HP header tidak muat
+               (360 px): saklarnya ada di drawer (AppSidebar) -->
+          <AppAlertSoundButton v-if="!authStore.isAnyAdmin" variant="subtle" compact class="hidden md:inline-flex" />
         </template>
         <!-- akun admin tidak berbelanja (EP04-09) -->
         <UChip v-if="!authStore.isAnyAdmin" :text="totalItems" color="error" size="3xl">

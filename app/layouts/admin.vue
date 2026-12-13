@@ -4,7 +4,7 @@ const authStore = useAuthStore()
 const alertsStore = useAlertsStore()
 // Satu request GET /admin/alerts per interval untuk semua badge admin
 useAlertsPolling('admin')
-const { enabled: soundEnabled, toggle: toggleSound } = useAlertSound('admin')
+useAlertSound('admin')
 const alerts = computed(() => alertsStore.admin)
 
 const paymentConfirmationBadge = computed(() =>
@@ -219,14 +219,7 @@ const items = computed<NavigationMenuItem[][]>(() => [[
           <h1 class="text-xl font-bold">{{ $route.meta.label }}</h1>
         </template>
         <template #right>
-          <UButton
-            :icon="soundEnabled ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
-            :aria-label="soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'"
-            :title="soundEnabled ? 'Matikan suara notifikasi' : 'Nyalakan suara notifikasi'"
-            variant="ghost"
-            color="neutral"
-            @click="toggleSound"
-          />
+          <AppAlertSoundButton />
         </template>
         <template #actions>
           <UButton icon="i-lucide-bell" variant="ghost" color="neutral" to="/admin/notification" />

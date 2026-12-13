@@ -1,12 +1,13 @@
 import type { AlertsScope } from '~/stores/alerts'
 
-export type AlertSoundScope = Exclude<AlertsScope, 'buyer'>
+export type AlertSoundScope = AlertsScope
 export type AlertCounts = Record<string, number | null | undefined>
 
 /**
  * Suara per angka badge yang naik. File MP3 diletakkan di `public/sounds/<sound>.mp3`; file yang belum ada
  * diganti `notifikasi.mp3`, lalu bunyi bip bila itu pun belum ada. Urutan = prioritas saat beberapa angka naik bersamaan.
- * Badge admin/seller baru → tambahkan baris di sini.
+ * Badge baru yang perlu suara → tambahkan baris di sini. Pembeli sengaja hanya chat + suara umum (keputusan pemilik
+ * 2026-12-13); `/alerts` pembeli memang hanya punya dua angka itu.
  */
 export const ALERT_SOUNDS: Record<AlertSoundScope, { field: string; sound: string }[]> = {
   seller: [
@@ -15,7 +16,7 @@ export const ALERT_SOUNDS: Record<AlertSoundScope, { field: string; sound: strin
     { field: 'rejected_orders', sound: 'seller-pesanan-ditolak' },
     { field: 'cancel_requests', sound: 'seller-minta-batal' },
     { field: 'arbitrage_orders', sound: 'seller-arbitrase' },
-    { field: 'unread_chats', sound: 'seller-chat-baru' },
+    { field: 'unread_chats', sound: 'chat-baru' },
   ],
   admin: [
     { field: 'pending_payment_confirmation', sound: 'admin-konfirmasi-transfer' },
@@ -26,10 +27,13 @@ export const ALERT_SOUNDS: Record<AlertSoundScope, { field: string; sound: strin
     { field: 'products_in_review', sound: 'admin-review-produk' },
     { field: 'failed_journals', sound: 'admin-jurnal-gagal' },
   ],
+  buyer: [
+    { field: 'unread_chats', sound: 'chat-baru' },
+  ],
 }
 
 export const NOTIFICATION_SOUND = 'notifikasi'
-export const CHAT_SOUND = 'seller-chat-baru'
+export const CHAT_SOUND = 'chat-baru'
 export const MAX_ALERT_SOUNDS = 3
 
 /** Suara untuk angka yang naik dari `prev` ke `next`. Field null (BE gagal menghitung) dilewati. */

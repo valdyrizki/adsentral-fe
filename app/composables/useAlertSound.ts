@@ -1,4 +1,13 @@
+import type { InjectionKey, Ref } from 'vue'
 import type { AlertCounts, AlertSoundScope } from '~/utils/alertSound'
+
+interface AlertSoundControls {
+  enabled: Ref<boolean>
+  needsInteraction: Ref<boolean>
+  toggle: () => void
+  press: () => void
+}
+const ALERT_SOUND: InjectionKey<AlertSoundControls> = Symbol('alert-sound')
 
 const ENABLED_KEY = 'adsentral:alert-sound'
 const CHAT_COOLDOWN_MS = 60_000
@@ -20,22 +29,68 @@ const beep = () => {
   } catch { /* browser tanpa Web Audio */ }
 }
 
+/** Browser sudah mengizinkan suara: halaman pernah diklik/diketik sejak dibuka (tanpa API ini: anggap boleh) */
+const hasUserActivation = () => !navigator.userActivation || navigator.userActivation.hasBeenActive
+
 /**
- * Suara saat angka badge admin/seller naik (pemetaan di `utils/alertSound.ts`). Dipasang sekali di layout,
- * berpasangan dengan `useAlertsPolling(scope)`. Browser baru mengizinkan suara setelah user pernah mengklik halaman.
+ * Suara saat angka badge naik (pemetaan di `utils/alertSound.ts`). Dipasang sekali di layout, berpasangan dengan
+ * `useAlertsPolling(scope)`; pembeli hanya berbunyi saat tabnya aktif karena polling pembeli berhenti di latar belakang.
+ *
+ * Browser menolak suara sampai halaman diklik sekali sejak dibuka/di-refresh. Selama itu `needsInteraction` true dan
+ * tombol speaker menampilkan peringatan, supaya suara yang tertahan tidak gagal diam-diam.
  *
  * Bila beberapa tab terbuka, hanya satu tab (pemegang Web Lock) yang berbunyi supaya satu kejadian tidak
- * terdengar berkali-kali; tab lain mengambil alih saat tab itu ditutup atau pindah ke halaman pembeli.
+ * terdengar berkali-kali. Tab baru ikut antre setelah halamannya diklik, dan tab yang suaranya ditolak browser
+ * melepas giliran, jadi suara pindah ke tab yang memang bisa berbunyi.
  */
 export const useAlertSound = (scope: AlertSoundScope) => {
   const alertsStore = useAlertsStore()
   const enabled = ref(true)
+  const needsInteraction = ref(false)
   // Angka dari polling sebelumnya; null = belum ada patokan (halaman baru dibuka), jadi belum berbunyi
   let prev: AlertCounts | null = null
   let chatPlayedAt = 0
   let isLeader = false
+  let lockRequested = false
   let releaseLeader: (() => void) | null = null
   const lockAbort = import.meta.client ? new AbortController() : null
+  const lockName = (s: AlertSoundScope) => `${ENABLED_KEY}:${s}`
+
+  const requestLeader = () => {
+    if (lockRequested) return
+    lockRequested = true
+    if (!navigator.locks) {
+      isLeader = true
+      return
+    }
+    // Lock dipegang selama layout terpasang; tab lain menunggu giliran
+    navigator.locks.request(lockName(scope), { signal: lockAbort!.signal }, () => {
+      isLeader = true
+      return new Promise<void>((resolve) => {
+        releaseLeader = () => {
+          isLeader = false
+          releaseLeader = null
+          resolve()
+        }
+      })
+    }).catch(() => { /* dibatalkan saat layout dilepas sebelum dapat giliran */ })
+  }
+
+  const markBlocked = () => {
+    needsInteraction.value = true
+    if (releaseLeader) {
+      releaseLeader()
+      lockRequested = false
+    }
+  }
+
+  // Klik/ketik di mana saja membuka izin suara. Dicek setelah event selesai diproses supaya klik pada tombol speaker
+  // yang sedang memperingatkan dibaca sebagai "aktifkan", bukan "matikan" (lihat press()).
+  const onInteract = () => setTimeout(() => {
+    if (!hasUserActivation()) return
+    needsInteraction.value = false
+    requestLeader()
+  })
 
   const queue: string[] = []
   let playingSince: number | null = null
@@ -49,11 +104,12 @@ export const useAlertSound = (scope: AlertSoundScope) => {
   const playFile = (name: string) => {
     const audio = new Audio(`/sounds/${name}.mp3`)
     audio.addEventListener('ended', playNext, { once: true })
-    audio.play().catch((err: unknown) => {
+    audio.play().then(() => { needsInteraction.value = false }, (err: unknown) => {
       if ((err as DOMException)?.name === 'NotAllowedError') {
         // Belum ada interaksi user: semua suara di antrean juga akan ditolak
         queue.length = 0
         playingSince = null
+        markBlocked()
         return
       }
       // File belum ada / format tidak didukung
@@ -79,7 +135,13 @@ export const useAlertSound = (scope: AlertSoundScope) => {
         if (now - chatPlayedAt < CHAT_COOLDOWN_MS) sounds = sounds.filter(s => s !== CHAT_SOUND)
         else chatPlayedAt = now
       }
-      if (sounds.length) enqueue(sounds)
+      if (sounds.length && scope === 'buyer' && navigator.locks) {
+        // Seller yang juga membuka panel seller di tab lain sudah mendengar kejadian tokonya dari sana; tanpa ini
+        // satu pesanan berbunyi dua kali (suara khusus di panel + suara umum di sini)
+        void navigator.locks.query().then(({ held }) => {
+          if (!held?.some(l => l.name === lockName('seller'))) enqueue(sounds)
+        })
+      } else if (sounds.length) enqueue(sounds)
     }
     // Field null (gagal dihitung) tidak menimpa angka terakhir yang diketahui
     const merged: AlertCounts = { ...prev }
@@ -96,27 +158,37 @@ export const useAlertSound = (scope: AlertSoundScope) => {
     } catch { /* tetap berlaku sampai halaman dimuat ulang */ }
   }
 
+  // Tombol speaker: saat memperingatkan, klik itu sendiri sudah membuka izin suara, jadi jangan dimatikan
+  const press = () => {
+    if (enabled.value && needsInteraction.value) {
+      needsInteraction.value = false
+      requestLeader()
+    } else toggle()
+  }
+
   onMounted(() => {
     try {
       enabled.value = localStorage.getItem(ENABLED_KEY) !== 'off'
     } catch { /* storage diblokir: tetap menyala */ }
 
-    if (!navigator.locks) {
-      isLeader = true
-      return
-    }
-    // Lock dipegang selama layout terpasang; tab lain menunggu giliran
-    navigator.locks.request(`${ENABLED_KEY}:${scope}`, { signal: lockAbort!.signal }, () => {
-      isLeader = true
-      return new Promise<void>((resolve) => { releaseLeader = resolve })
-    }).catch(() => { /* dibatalkan saat layout dilepas sebelum dapat giliran */ })
+    window.addEventListener('click', onInteract, true)
+    window.addEventListener('keydown', onInteract, true)
+    if (hasUserActivation()) requestLeader()
+    else needsInteraction.value = true
   })
 
   onBeforeUnmount(() => {
-    isLeader = false
+    window.removeEventListener('click', onInteract, true)
+    window.removeEventListener('keydown', onInteract, true)
     lockAbort?.abort()
     releaseLeader?.()
+    isLeader = false
   })
 
-  return { enabled, toggle }
+  const controls = { enabled, needsInteraction, toggle, press }
+  provide(ALERT_SOUND, controls)
+  return controls
 }
+
+/** Kendali suara dari layout yang memasang `useAlertSound` (dipakai `AppAlertSoundButton`); null bila tidak ada */
+export const useAlertSoundControls = () => inject(ALERT_SOUND, null)

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Satu request GET /alerts per interval untuk badge sisi pembeli (header)
 useAlertsPolling('buyer')
+// Suara chat & notifikasi baru; tombolnya di header (AppAuthButtons)
+useAlertSound('buyer')
 </script>
 
 <template>

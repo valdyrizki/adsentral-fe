@@ -126,7 +126,7 @@ async function handleApprove(id: string) {
 3. Di layout terkait, sebar ke item menu: `...pendingCountBadge(alerts.value?.field, '<tooltip>')` (merah, perlu tindakan) atau `...countBadge(n)` (netral). Untuk menu induk yang punya beberapa anak berbadge, jumlahkan dengan `sumKnownCounts(...)`.
 4. Opsional: arahkan `to` ke daftar terfilter saat ada antrean, mis. `to: n > 0 ? '/admin/withdrawal?status=PENDING' : '/admin/withdrawal'`.
 5. Setelah aksi yang mengubah angka, panggil `useAlertsStore().refresh()`.
-6. Badge admin/seller yang perlu suara saat bertambah: tambahkan baris `{ field, sound }` di `utils/alertSound.ts` (urutan = prioritas) dan file `public/sounds/<sound>.mp3`.
+6. Badge yang perlu suara saat bertambah: tambahkan baris `{ field, sound }` di `utils/alertSound.ts` (urutan = prioritas) dan file `public/sounds/<sound>.mp3`.
 
 ## Komponen & helper yang dipakai ulang
 
