@@ -218,9 +218,9 @@ test.describe('Suara notifikasi admin & seller', () => {
     await mockActivation(page)
     let alerts = sellerAlerts()
     await setupSeller(page, mockApi, () => alerts)
-    const warn = page.getByRole('button', { name: 'Aktifkan suara notifikasi' })
+    const warn = page.getByRole('button', { name: 'Klik untuk suara notifikasi' })
     await expect(warn).toBeVisible()
-    await expect(warn).toContainText('Aktifkan suara')
+    await expect(warn).toContainText('Klik untuk suara')
 
     alerts = { ...alerts, guarantee_requests: 1 }
     await nextPoll(page)
@@ -247,7 +247,7 @@ test.describe('Suara notifikasi admin & seller', () => {
     alerts = { ...alerts, pending_withdrawals: 1 }
     await nextPoll(page)
     expect(await played(page)).toEqual([])
-    await expect(page.getByRole('button', { name: 'Aktifkan suara notifikasi' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Klik untuk suara notifikasi' })).toBeVisible()
 
     await page.locator('main').first().click()
     await expect(page.getByRole('button', { name: 'Matikan suara notifikasi' })).toBeVisible()
