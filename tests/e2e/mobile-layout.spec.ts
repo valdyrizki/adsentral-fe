@@ -35,6 +35,22 @@ test('daftar transaksi: status dan tombol terlihat tanpa geser horizontal', asyn
   await expectInsideViewport(main(page).getByRole('button', { name: 'Chat Penjual' }))
 })
 
+test('header pengunjung 360 px: logo, keranjang, Daftar, dan Masuk muat; logo juga di footer', async ({ page, mockApi }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  mockApi.on('GET', '/system/settings/public/group', ok([]))
+  await gotoHydrated(page, '/tentang-kami')
+
+  const header = page.getByRole('banner')
+  await expect(header.getByRole('button', { name: 'Masuk' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(360)
+
+  for (const area of [header, page.getByRole('contentinfo')]) {
+    const logo = area.getByRole('link', { name: 'Adsentral', exact: true })
+    await expect(logo).toHaveAttribute('href', '/')
+    await expect(logo.locator('svg')).toBeVisible()
+  }
+})
+
 test('detail transaksi: baris tombol tidak terpotong', async ({ page, mockApi }) => {
   const tx = makeTx('TX20261202CY6F4', 'PAY20261202R8YQ', {
     status: 'DELIVERED', paid_at: hoursAgo(5), confirmed_at: hoursAgo(4), delivered_at: hoursAgo(1),

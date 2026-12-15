@@ -6,11 +6,8 @@
 
         <!-- Brand column -->
         <div class="lg:col-span-2">
-          <NuxtLink to="/" class="flex items-center gap-2">
-            <div class="h-8 w-8 rounded-lg bg-primary-500 flex items-center justify-center">
-              <UIcon name="material-symbols:store" class="text-white text-lg" />
-            </div>
-            <span class="text-xl font-bold text-white">Adsentral</span>
+          <NuxtLink to="/" class="flex w-fit">
+            <AppLogo small />
           </NuxtLink>
           <p class="mt-4 text-sm leading-relaxed max-w-xs">
             Marketplace terpercaya untuk kebutuhan belanja online kamu. Temukan ribuan produk dari penjual terbaik di seluruh Indonesia.

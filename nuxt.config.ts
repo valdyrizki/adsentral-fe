@@ -22,6 +22,22 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // 800 untuk wordmark logo (AppLogo); 400-700 sama dengan default Nuxt UI
+  fonts: {
+    families: [{ name: 'Public Sans', weights: [400, 500, 600, 700, 800] }],
+  },
+
+  app: {
+    head: {
+      // Simbol logo final (docs/Adsentral-Canvas-Desain.pdf). favicon.ico untuk browser tanpa dukungan favicon SVG
+      link: [
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+    },
+  },
+
   ui: {
     colorMode: false,
     theme: {

@@ -31,6 +31,24 @@ test.describe('Halaman statis: smoke test', () => {
   }
 })
 
+test('Favicon memakai logo Adsentral, bukan bawaan Nuxt', async ({ page, mockApi }) => {
+  mockApi.on('GET', '/system/settings/public/group', ok([]))
+  await gotoHydrated(page, '/tentang-kami')
+
+  const hrefs = await page.locator('head link[rel="icon"], head link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((l) => l.getAttribute('href')))
+  expect(hrefs.sort()).toEqual(['/apple-touch-icon.png', '/favicon.ico', '/favicon.svg'])
+  for (const href of hrefs) {
+    const res = await page.request.get(href!)
+    expect(res.status(), href!).toBe(200)
+    expect(res.headers()['content-type'], href!).toMatch(/^image\//)
+  }
+
+  const svg = await (await page.request.get('/favicon.svg')).text()
+  expect(svg).toContain('#152951') // navy dan teal palet logo
+  expect(svg).toContain('#01909E')
+})
+
 test.describe('Hubungi Kami', () => {
   test('kontak & media sosial dari setting publik; email memakai SLA CS (F-66)', async ({ page, mockApi }) => {
     mockApi.on('GET', '/system/settings/public/group', (_r, url) =>
