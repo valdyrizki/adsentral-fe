@@ -157,13 +157,7 @@ const items = computed<NavigationMenuItem[][]>(() => [[
     <!-- Sidebar -->
     <UDashboardSidebar collapsible resizable :ui="{ footer: 'border-t border-default' }">
       <template #header="{ collapsed }">
-        <div v-if="collapsed" class="py-4">
-          <UIcon name="i-simple-icons-nuxtdotjs" class="size-6 text-primary mx-auto" />
-        </div>
-        <div v-else class="flex items-center gap-2 py-4 border-b border-default mb-4">
-          <UIcon name="i-simple-icons-nuxtdotjs" class="size-6 text-primary" />
-          <span class="text-lg font-semibold">Admin Panel</span>
-        </div>
+        <AppLogo small :symbol-only="collapsed" subtitle="Admin Panel" class="text-navy-900" />
       </template>
 
       <template #default="{ collapsed }">

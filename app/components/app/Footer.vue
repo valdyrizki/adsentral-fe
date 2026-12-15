@@ -7,7 +7,7 @@
         <!-- Brand column -->
         <div class="lg:col-span-2">
           <NuxtLink to="/" class="flex w-fit">
-            <AppLogo small />
+            <AppLogo small class="text-white" />
           </NuxtLink>
           <p class="mt-4 text-sm leading-relaxed max-w-xs">
             Marketplace terpercaya untuk kebutuhan belanja online kamu. Temukan ribuan produk dari penjual terbaik di seluruh Indonesia.

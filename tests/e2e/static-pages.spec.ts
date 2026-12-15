@@ -49,6 +49,33 @@ test('Favicon memakai logo Adsentral, bukan bawaan Nuxt', async ({ page, mockApi
   expect(svg).toContain('#01909E')
 })
 
+for (const [role, path, panel] of [
+  ['SELLER', '/seller/notification', 'Seller Panel'],
+  ['ADMIN', '/admin/notification', 'Admin Panel'],
+] as const) {
+  test(`${panel}: logo Adsentral di sidebar, hanya simbol saat diciutkan`, async ({ page, mockApi }) => {
+    mockApi.asRole(role)
+    await gotoHydrated(page, path)
+
+    const sidebar = page.locator('[id^="dashboard-sidebar"][data-collapsed]')
+    const header = sidebar.locator('[data-slot="header"]')
+    await expect(header).toHaveText(`Adsentral${panel}`)
+    await expect(header.locator('svg')).toBeVisible()
+    const wordmark = header.getByText('Adsentral', { exact: true })
+    expect((await wordmark.boundingBox())!.width).toBeGreaterThan(50)
+
+    // sidebar diciutkan dengan menyeret garis tepinya ke kiri
+    const box = (await sidebar.boundingBox())!
+    await page.mouse.move(box.x + box.width, 300)
+    await page.mouse.down()
+    await page.mouse.move(20, 300, { steps: 8 })
+    await page.mouse.up()
+    await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
+    await expect(header.locator('svg')).toBeInViewport({ ratio: 1 })
+    expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth), 'isi header meluber').toBeLessThanOrEqual(0)
+  })
+}
+
 test.describe('Hubungi Kami', () => {
   test('kontak & media sosial dari setting publik; email memakai SLA CS (F-66)', async ({ page, mockApi }) => {
     mockApi.on('GET', '/system/settings/public/group', (_r, url) =>

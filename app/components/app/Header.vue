@@ -51,7 +51,7 @@
               <!-- LOGO -->
               <div class="w-full text-left ">
                 <ULink to="/" class="flex w-fit ml-1 mr-2 md:mx-2">
-                  <AppLogo />
+                  <AppLogo class="text-white" />
                 </ULink>
               </div>
 
