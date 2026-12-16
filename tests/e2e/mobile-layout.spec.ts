@@ -163,6 +163,19 @@ test('beranda tanpa kategori: kotak "Tidak ada kategori" tidak keluar dari card'
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(WIDTH)
 })
 
+test('hero beranda 360 px: kedua tombol sebaris di dalam layar, kotak logo disembunyikan', async ({ page, mockApi }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+
+  await gotoHydrated(page, '/')
+  const browse = (await main(page).getByRole('link', { name: 'Jelajahi produk' }).boundingBox())!
+  const guide = (await main(page).getByRole('link', { name: 'Cara beli' }).boundingBox())!
+  expect(guide.y, 'tombol sebaris').toBe(browse.y)
+  expect(guide.x + guide.width, 'tepi kanan tombol').toBeLessThanOrEqual(360)
+  await expect(main(page).locator('section', { has: page.getByRole('heading', { level: 1 }) }).locator('svg')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(360)
+})
+
 // F-86, F-87: menu drawer di layar HP (UAT manusia 2026-12-12)
 async function openDrawer(page: Page) {
   await page.getByRole('banner').getByRole('button', { name: 'Buka menu' }).click()

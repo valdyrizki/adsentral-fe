@@ -1,11 +1,13 @@
 <template>
   <div class="bg-white">
 
+    <AppHero/>
+
     <div>
       <AppCategoryPreview/>
     </div>
 
-    <div>
+    <div id="produk">
       <AppProductList/>
     </div>
 

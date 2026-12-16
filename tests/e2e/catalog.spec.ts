@@ -65,6 +65,24 @@ test.describe('Beranda', () => {
     expect(queries[0]?.get('sort')).toBe('terbaru')
   })
 
+  test('hero: "Jelajahi produk" menggulir ke daftar produk, "Cara beli" membuka panduan belanja', async ({ page, mockApi }) => {
+    mockApi
+      .on('GET', '/categories', ok(CATEGORIES))
+      .on('GET', '/products', ok(pageOf([makeProduct(1, { name: 'Akun Netflix' })])))
+
+    await gotoHydrated(page, '/')
+    const m = main(page)
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Akun iklan & aset digital, siap pakai.')
+    await expect(m.locator('a', { hasText: 'Akun Netflix' })).not.toBeInViewport()
+
+    await m.getByRole('link', { name: 'Jelajahi produk' }).click()
+    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toBeInViewport()
+    await expect(page).toHaveURL(/\/#produk$/)
+
+    await m.getByRole('link', { name: 'Cara beli' }).click()
+    await expect(page).toHaveURL(/\/panduan-belanja$/)
+  })
+
   test('BE gagal: pesan error tampil, bukan daftar kosong', async ({ page, mockApi }) => {
     mockApi
       .on('GET', '/categories', ok(CATEGORIES))
