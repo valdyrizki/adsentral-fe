@@ -1,4 +1,5 @@
-import { test, expect, ok, fail, emptyPage, gotoHydrated, type MockApi } from './support/fixtures'
+import { test, expect, ok, fail, emptyPage, homeSections, gotoHydrated, type MockApi } from './support/fixtures'
+import { makeProduct } from './support/cart'
 import { makeTx } from './support/payment'
 import type { Locator, Page } from '@playwright/test'
 
@@ -149,7 +150,7 @@ test('banner peringatan penalty: teks tidak menyempit jadi satu kata per baris',
 
 // F-85: beranda tanpa kategori (staging setelah reset, prod saat go-live)
 test('beranda tanpa kategori: kotak "Tidak ada kategori" tidak keluar dari card', async ({ page, mockApi }) => {
-  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   const alert = main(page).locator('[data-slot="root"]', { hasText: 'Tidak ada kategori' })
@@ -165,7 +166,7 @@ test('beranda tanpa kategori: kotak "Tidak ada kategori" tidak keluar dari card'
 
 test('hero beranda 360 px: kedua tombol sebaris di dalam layar, kotak logo disembunyikan', async ({ page, mockApi }) => {
   await page.setViewportSize({ width: 360, height: 800 })
-  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   const browse = (await main(page).getByRole('link', { name: 'Jelajahi produk' }).boundingBox())!
@@ -173,6 +174,26 @@ test('hero beranda 360 px: kedua tombol sebaris di dalam layar, kotak logo disem
   expect(guide.y, 'tombol sebaris').toBe(browse.y)
   expect(guide.x + guide.width, 'tepi kanan tombol').toBeLessThanOrEqual(360)
   await expect(main(page).locator('section', { has: page.getByRole('heading', { level: 1 }) }).locator('svg')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(360)
+})
+
+test('bagian produk beranda 360 px: judul dan Lihat Semua di dalam card, halaman tidak melebar (PL-04)', async ({ page, mockApi }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const products = (from: number, n: number) => Array.from({ length: n }, (_, i) => makeProduct(from + i, { name: `Akun Facebook Ads Limit ${from + i}` }))
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections({
+    best_sellers: products(1, 6), recommended: products(11, 12), newest: products(31, 6),
+  })))
+
+  await gotoHydrated(page, '/')
+  for (const title of ['Terlaris', 'Rekomendasi', 'Baru Ditambahkan']) {
+    const section = main(page).locator('section', { has: page.getByRole('heading', { name: title, exact: true }) })
+    const card = (await section.boundingBox())!
+    for (const el of [section.getByRole('heading', { name: title }), section.getByRole('link', { name: 'Lihat Semua' })]) {
+      const box = (await el.boundingBox())!
+      expect(box.x, `tepi kiri ${title}`).toBeGreaterThanOrEqual(card.x)
+      expect(box.x + box.width, `tepi kanan ${title}`).toBeLessThanOrEqual(card.x + card.width)
+    }
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(360)
 })
 
@@ -185,7 +206,7 @@ async function openDrawer(page: Page) {
 }
 
 test('menu drawer pengunjung: tanpa Logout dan Buat Merchant (F-86)', async ({ page, mockApi }) => {
-  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   const drawer = await openDrawer(page)
@@ -197,7 +218,7 @@ test('menu drawer pengunjung: tanpa Logout dan Buat Merchant (F-86)', async ({ p
 // akun admin tidak berbelanja (EP04-09), dan SUPER_ADMIN juga admin: sama dengan dropdown Profil desktop
 for (const role of ['ADMIN', 'SUPER_ADMIN'] as const) {
   test(`menu drawer ${role}: Dashboard Admin, tanpa Buat Merchant dan Saldo Belanja (F-86)`, async ({ page, mockApi }) => {
-    mockApi.asRole(role).on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+    mockApi.asRole(role).on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
     await gotoHydrated(page, '/')
     const drawer = await openDrawer(page)
@@ -209,7 +230,7 @@ for (const role of ['ADMIN', 'SUPER_ADMIN'] as const) {
 }
 
 test('menu drawer pembeli yang login: Logout dan Buat Merchant tetap ada (F-86)', async ({ page, mockApi }) => {
-  mockApi.asRole('BUYER').on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+  mockApi.asRole('BUYER').on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   const drawer = await openDrawer(page)
@@ -220,7 +241,7 @@ test('menu drawer pembeli yang login: Logout dan Buat Merchant tetap ada (F-86)'
 for (const width of [WIDTH, 360]) {
   test(`menu drawer ${width} px: item tidak terpotong di tepi kiri (F-89)`, async ({ page, mockApi }) => {
     await page.setViewportSize({ width, height: 915 })
-    mockApi.asRole('BUYER').on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+    mockApi.asRole('BUYER').on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
     await gotoHydrated(page, '/')
     const drawer = await openDrawer(page)
@@ -235,14 +256,14 @@ for (const width of [WIDTH, 360]) {
 }
 
 test('tombol menu drawer memakai warna palet, bukan info (biru muda) (F-87)', async ({ page, mockApi }) => {
-  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   await expect(page.getByRole('banner').getByRole('button', { name: 'Buka menu' })).not.toHaveClass(/\b(bg|text)-info\b/)
 })
 
 test('warna info (tombol & badge lain) memakai biru baja palet #284A6E, bukan biru bawaan (F-87)', async ({ page, mockApi }) => {
-  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', ok(page1([])))
+  mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   const info = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ui-info').trim())

@@ -1,4 +1,4 @@
-import { test, expect, ok, emptyPage, gotoHydrated } from './support/fixtures'
+import { test, expect, ok, emptyPage, homeSections, gotoHydrated } from './support/fixtures'
 import { makeTx } from './support/payment'
 import type { Page } from '@playwright/test'
 
@@ -52,7 +52,7 @@ test.describe('Dashboard admin', () => {
 
 // F-86: menu Profil (desktop) super admin dulu berisi "Buat Merchant" karena hanya memeriksa role ADMIN
 test('menu Profil SUPER_ADMIN: Dashboard Admin, bukan Buat Merchant (F-86)', async ({ page, mockApi }) => {
-  mockApi.asRole('SUPER_ADMIN').on('GET', '/categories', ok([])).on('GET', '/products', ok(emptyPage()))
+  mockApi.asRole('SUPER_ADMIN').on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
 
   await gotoHydrated(page, '/')
   await page.getByRole('banner').getByRole('button', { name: 'Profil' }).click()

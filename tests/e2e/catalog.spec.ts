@@ -1,4 +1,4 @@
-import { test, expect, ok, fail, gotoHydrated, type MockApi } from './support/fixtures'
+import { test, expect, ok, fail, homeSections, gotoHydrated, type MockApi } from './support/fixtures'
 import { makeProduct, type MockProduct } from './support/cart'
 import type { BrowserContext, Page } from '@playwright/test'
 
@@ -43,32 +43,54 @@ function mockProductPage(mockApi: MockApi, product: MockProduct, reviews: unknow
 }
 
 test.describe('Beranda', () => {
-  test('kategori & produk terbaru tampil dengan tautan ke detail', async ({ page, mockApi }) => {
-    const queries: URLSearchParams[] = []
+  const section = (page: Page, title: string) =>
+    main(page).locator('section', { has: page.getByRole('heading', { name: title, exact: true }) })
+
+  test('kategori & tiga bagian produk tampil berurutan dengan tautan ke detail', async ({ page, mockApi }) => {
     mockApi
       .on('GET', '/categories', ok(CATEGORIES))
-      .on('GET', '/products', (_r, url) => {
-        queries.push(url.searchParams)
-        return ok(pageOf([
-          makeProduct(1, { name: 'Akun Netflix', sell_price: 25000 }),
-          makeProduct(2, { name: 'Akun Spotify', delivery_type: 'STOCKING', stock: 0 }),
-        ]))
-      })
+      .on('GET', '/products/home', ok(homeSections({
+        best_sellers: [1, 2, 3, 4, 5, 6].map((id) => makeProduct(id, { name: `Akun Laris ${id}`, sell_price: 25000 })),
+        recommended: [makeProduct(11, { name: 'Akun Netflix' })],
+        newest: [makeProduct(21, { name: 'Akun Spotify', delivery_type: 'STOCKING' })],
+      })))
 
     await gotoHydrated(page, '/')
     const m = main(page)
     await expect(m.getByRole('link', { name: /Game/ }).first()).toHaveAttribute('href', '/category/3')
-    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/1')
-    await expect(m.getByText('25.000').first()).toBeVisible()
-    // stok STOCKING habis diberi tanda
-    await expect(m.getByText('Stok Habis')).toBeVisible()
-    expect(queries[0]?.get('sort')).toBe('terbaru')
+    await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris' })).toHaveCount(6)
+    await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris 1' })).toHaveAttribute('href', '/product/1')
+    await expect(section(page, 'Terlaris').getByText('25.000').first()).toBeVisible()
+    await expect(section(page, 'Terlaris').getByRole('link', { name: 'Lihat Semua' })).toHaveAttribute('href', '/category?sort=terlaris')
+    await expect(section(page, 'Rekomendasi').locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/11')
+    await expect(section(page, 'Baru Ditambahkan').locator('a', { hasText: 'Akun Spotify' })).toHaveAttribute('href', '/product/21')
+    const titles = await m.locator('#produk').getByRole('heading', { level: 2 }).allTextContents()
+    expect(titles.map((t) => t.trim())).toEqual(['Terlaris', 'Rekomendasi', 'Baru Ditambahkan'])
+  })
+
+  test('bagian kosong tidak tampil (awal go-live: belum ada penjualan)', async ({ page, mockApi }) => {
+    mockApi
+      .on('GET', '/categories', ok([]))
+      .on('GET', '/products/home', ok(homeSections({ recommended: [makeProduct(1, { name: 'Akun Netflix' })] })))
+
+    await gotoHydrated(page, '/')
+    await expect(section(page, 'Rekomendasi').locator('a', { hasText: 'Akun Netflix' })).toBeVisible()
+    await expect(section(page, 'Terlaris')).toHaveCount(0)
+    await expect(section(page, 'Baru Ditambahkan')).toHaveCount(0)
+  })
+
+  test('belum ada produk sama sekali: keterangan kosong, tanpa error', async ({ page, mockApi }) => {
+    mockApi.on('GET', '/categories', ok([])).on('GET', '/products/home', ok(homeSections()))
+
+    await gotoHydrated(page, '/')
+    await expect(main(page).getByText('Belum ada produk tersedia saat ini')).toBeVisible()
+    await expect(main(page).getByText('Terjadi Kesalahan')).toHaveCount(0)
   })
 
   test('hero: "Jelajahi produk" menggulir ke daftar produk, "Cara beli" membuka panduan belanja', async ({ page, mockApi }) => {
     mockApi
       .on('GET', '/categories', ok(CATEGORIES))
-      .on('GET', '/products', ok(pageOf([makeProduct(1, { name: 'Akun Netflix' })])))
+      .on('GET', '/products/home', ok(homeSections({ recommended: [makeProduct(1, { name: 'Akun Netflix' })] })))
 
     await gotoHydrated(page, '/')
     const m = main(page)
@@ -86,7 +108,7 @@ test.describe('Beranda', () => {
   test('BE gagal: pesan error tampil, bukan daftar kosong', async ({ page, mockApi }) => {
     mockApi
       .on('GET', '/categories', ok(CATEGORIES))
-      .on('GET', '/products', fail(500, 'Internal Server Error'))
+      .on('GET', '/products/home', fail(500, 'Internal Server Error'))
 
     await gotoHydrated(page, '/')
     await expect(main(page).getByText('Belum ada produk tersedia saat ini')).toHaveCount(0)
@@ -210,11 +232,16 @@ test.describe('Kategori, toko & pencarian', () => {
       .on('GET', '/categories', ok(CATEGORIES))
       .on('GET', '/product/category/3', (_r, url) => {
         queries.push(url.searchParams)
-        return ok(pageOf([makeProduct(7, { name: 'Akun Mobile Legends', category_id: 3 })]))
+        return ok(pageOf([
+          makeProduct(7, { name: 'Akun Mobile Legends', category_id: 3 }),
+          makeProduct(9, { name: 'Akun Habis', category_id: 3, delivery_type: 'STOCKING', stock: 0 }),
+        ]))
       })
 
     await gotoHydrated(page, '/category/3')
     await expect(main(page).locator('a', { hasText: 'Akun Mobile Legends' })).toHaveAttribute('href', '/product/7')
+    // stok habis tetap tampil di kategori, diberi tanda (di beranda tidak pernah dikirim BE)
+    await expect(main(page).getByText('Stok Habis')).toHaveCount(1)
     expect(queries.length).toBeGreaterThan(0)
   })
 

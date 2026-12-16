@@ -1,4 +1,4 @@
-import { test, expect, ok, emptyPage, gotoHydrated, MockApi } from './support/fixtures'
+import { test, expect, ok, emptyPage, homeSections, gotoHydrated, MockApi } from './support/fixtures'
 import type { Page } from '@playwright/test'
 
 /**
@@ -85,7 +85,7 @@ const setupBuyer = async (
   let calls = 0
   mockApi.asRole(role)
     .on('GET', '/alerts', () => (calls++, ok(getAlerts())))
-    .on('GET', '/products', ok(emptyPage()))
+    .on('GET', '/products/home', ok(homeSections()))
   await gotoHydrated(page, '/profile')
   await expect.poll(() => calls).toBeGreaterThan(0)
   await page.waitForTimeout(300)

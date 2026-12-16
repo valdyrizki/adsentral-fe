@@ -1,7 +1,7 @@
 import { test, expect, ok, emptyPage, gotoHydrated, type MockApi } from './support/fixtures'
 import { makeProduct } from './support/cart'
 
-// Mode Libur & produk yang bisa dibeli (PL-04 tahap 1; BE T-72, T-73)
+// Mode Libur toko (BE T-72)
 const MERCHANT = {
   id: 10, name: 'Toko Tes', slug: 'toko-tes', description: '', logo_url: '', banner_url: '', average_rating: 4.5,
   review_count: 12, status: 'ACTIVE', is_holiday: true, created_at: '2026-01-01T00:00:00', verified_seller: false,
@@ -13,19 +13,6 @@ function mockProduct(mockApi: MockApi, isHoliday: boolean) {
     .on('GET', '/merchant/get/10', ok({ ...MERCHANT, is_holiday: isHoliday }))
     .on('GET', '/review/product/1', ok(emptyPage()))
 }
-
-test('beranda meminta daftar yang bisa dibeli (home=true)', async ({ page, mockApi }) => {
-  const queries: URLSearchParams[] = []
-  mockApi.on('GET', '/categories', ok([])).on('GET', '/products', (_r, url) => {
-    queries.push(url.searchParams)
-    return ok({ ...emptyPage(), content: [makeProduct(1, { name: 'Akun Netflix' })], total_elements: 1 })
-  })
-
-  await gotoHydrated(page, '/')
-  await expect(page.getByRole('main').locator('a', { hasText: 'Akun Netflix' })).toBeVisible()
-  expect(queries[0]!.get('home')).toBe('true')
-  expect(queries[0]!.get('size')).toBe('12')
-})
 
 test('detail produk toko libur: keterangan libur, tombol beli hilang, chat tetap bisa', async ({ page, mockApi }) => {
   mockProduct(mockApi, true)

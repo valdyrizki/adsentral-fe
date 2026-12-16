@@ -70,7 +70,7 @@ Publik / buyer:
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
-| `fetchHomeProducts` | `/products?home=true` (hanya yang bisa dibeli, bergiliran maksimal 2 per toko, PL-04; BE lama mengabaikan `home`) | `components/app/ProductList.vue` |
+| `fetchHomeProducts` | `/products/home` (publik): `best_sellers`, `recommended`, `newest` (`HomeProductsResponse`, PL-04); hanya yang bisa dibeli sekarang, bagian kosong = jangan tampilkan | `components/app/ProductList.vue` |
 | `getProducts` | `/products` (tanpa produk toko yang libur/ditangguhkan) | `pages/search` |
 | `fetchProductById` | `/product/{id}` | `pages/product/[id].vue` |
 | `fetchProductsByCategoryId` | `/product/category/{id}` | `pages/category/*` |

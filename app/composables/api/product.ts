@@ -1,4 +1,5 @@
 import type { PageResponse } from "~/types/PageResponse"
+import type { HomeProductsResponse } from "~/types/product/HomeProductsResponse"
 import type { ProductRequest } from "~/types/product/ProductRequest"
 import type { ProductResponse } from "~/types/product/ProductResponse"
 import type { ProductStockItemResponse } from "~/types/product/ProductStockItemResponse"
@@ -79,10 +80,10 @@ export const useProductsApi = () => {
     }
   }
 
-  /** Produk beranda (PL-04): hanya yang bisa dibeli sekarang, terbaru dulu, bergiliran maksimal 2 per toko. */
-  const fetchHomeProducts = async (size = 12) => {
+  /** Bagian produk di beranda (PL-04): Terlaris, Rekomendasi, Baru Ditambahkan; hanya yang bisa dibeli sekarang. */
+  const fetchHomeProducts = async () => {
     try {
-      const res = await api<WebResponse<PageResponse<ProductResponse>>>('/products', { query: { page: 0, size, sort: 'terbaru', home: true } })
+      const res = await api<WebResponse<HomeProductsResponse>>('/products/home')
       if (res.status !== 'success' || !res.data) throw new Error(res.message)
       return res.data
     } catch (err: any) {

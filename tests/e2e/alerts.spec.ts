@@ -1,4 +1,4 @@
-import { test, expect, ok, emptyPage, gotoHydrated } from './support/fixtures'
+import { test, expect, ok, emptyPage, homeSections, gotoHydrated } from './support/fixtures'
 import type { Page } from '@playwright/test'
 
 /** Badge (UChip) membungkus tombol header; teksnya ada di elemen induk tombol */
@@ -13,7 +13,7 @@ const setVisibility = (page: Page, state: 'visible' | 'hidden') =>
 test.describe('Badge alerts', () => {
   test('buyer: angka dari /alerts, null & 0 disembunyikan, >99 jadi 99+', async ({ page, mockApi }) => {
     let alerts: Record<string, number | null> = { unread_notifications: 5, unread_chats: null }
-    mockApi.asRole('BUYER').on('GET', '/alerts', () => ok(alerts)).on('GET', '/products', ok(emptyPage()))
+    mockApi.asRole('BUYER').on('GET', '/alerts', () => ok(alerts)).on('GET', '/products/home', ok(homeSections()))
 
     await gotoHydrated(page, '/profile')
     await expect(headerChip(page, '/notification')).toContainText('5')

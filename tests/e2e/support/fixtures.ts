@@ -35,6 +35,11 @@ export const emptyPage = (size = 20) => ({
   content: [],
 })
 
+/** Bagian produk beranda (`GET /products/home`, PL-04); bagian kosong tidak tampil */
+export const homeSections = (sections: { best_sellers?: unknown[]; recommended?: unknown[]; newest?: unknown[] } = {}) => ({
+  best_sellers: [], recommended: [], newest: [], ...sections,
+})
+
 export const makeUser = (role: Role, overrides: Record<string, unknown> = {}) => ({
   id: 1,
   email: `${role.toLowerCase()}@test.local`,
