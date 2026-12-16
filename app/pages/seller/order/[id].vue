@@ -920,6 +920,8 @@ import RequestArbitrageModal from '~/components/form/RequestArbitrageModal.vue'
   // Ambil parameter route
   const route = useRoute()
 
+  useHead({ title: `Pesanan #${route.params.id} — Seller Adsentral` })
+
   const toast = useToast()
 
   const selectRating = ref<SelectItem[]>(

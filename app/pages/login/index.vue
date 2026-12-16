@@ -20,6 +20,7 @@
 
 <script lang="ts" setup>
   definePageMeta({
-  layout: "default"
+  layout: "default",
+  label: "Masuk",
 })
 </script>

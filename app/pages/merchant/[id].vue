@@ -288,6 +288,8 @@
     { server: false }
   )
 
+  useHead({ title: () => `${merchant.value?.name ?? 'Toko'} — Adsentral` })
+
   //PAGINATION HANDLER
   const onPageChange = (newPage: number) => {
     page.value = newPage - 1

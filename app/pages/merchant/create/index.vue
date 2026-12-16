@@ -68,6 +68,8 @@
 import { useAuthStore } from '~/stores/auth';
 import { ref } from 'vue';
 
+definePageMeta({ label: 'Buat Toko' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Buat Toko', icon: 'i-heroicons-store' },

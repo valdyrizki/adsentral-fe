@@ -94,7 +94,8 @@
 import { useUserApi } from '~/composables/api/user'
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  label: 'Lupa Kata Sandi',
 })
 
 const { requestPasswordReset, confirmPasswordReset } = useUserApi()

@@ -338,6 +338,8 @@ import dayjs from 'dayjs'
 import LoadingSkeleton from '~/components/app/LoadingSkeleton.vue'
 import ChatProductModal from '~/components/form/ChatProductModal.vue'
 
+definePageMeta({ label: 'Chat' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Chat', icon: 'i-heroicons-chat-bubble-left-right' },

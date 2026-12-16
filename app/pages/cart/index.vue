@@ -297,6 +297,8 @@ import type { PaymentMethodResponse } from '~/types/payment-method/PaymentMethod
 import type { SystemSettingResponse } from '~/types/system-setting/SystemSettingResponse';
 import type { VoucherResponse } from '~/types/voucher/VoucherResponse';
 
+definePageMeta({ label: 'Keranjang Belanja' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Keranjang Belanja', icon: 'i-heroicons-shopping-cart' },

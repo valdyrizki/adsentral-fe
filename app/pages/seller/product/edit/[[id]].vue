@@ -523,7 +523,7 @@ const productImageValidation  = async() =>{
 
 definePageMeta({
   layout: "seller",
-  label: "Edit Products",
+  label: "Edit Produk",
   ssr: false,
   // middleware: ["auth", "seller-only"] // opsional kalau mau validasi role
 })

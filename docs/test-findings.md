@@ -114,6 +114,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-92 | Keranjang (layar HP) | Daftar **keranjang** di HP tidak rata: kotak kuantitas, kolom catatan, dan label "Opsional" berakhir di tepi kanan yang berbeda (catatan `w-auto` lebih sempit, kuantitas dipotong ruang ikon hapus); isi halaman 8 px dari tepi layar sedangkan header 16 px; ikon hapus hanya merespons ketukan tepat di ikon 20 px | Rendah | SELESAI | Kuantitas dan catatan `w-full` (ruang ikon hapus hanya untuk nama produk), padding `px-4`, klik hapus di seluruh tombol. Tes di `mobile-buyer.spec.ts`. |
 | F-93 | Navbar layout admin & seller | Tombol **lonceng** (ke halaman notifikasi) dan **Logout** di navbar atas tidak pernah tampil: keduanya ditaruh di slot `#actions`, padahal `UDashboardNavbar` Nuxt UI 4 hanya punya `#left`/`#right`/`#title`/`#leading`/`#trailing`/`#toggle`. Fungsinya tetap ada di sidebar (menu Notifikasi, tombol Logout) | Rendah | TERBUKA | Ditemukan Claude saat menambah tombol suara notifikasi (2026-12-13), yang ditaruh di `#right`. Pilihan: pindahkan lonceng & Logout ke `#right` (muncul di navbar, Logout jadi dobel dengan sidebar) atau hapus kode matinya. |
 | F-94 | Kategori `/category` (layar HP) | Kartu kategori **bertumpuk** di 360 px dan kolom terakhir **keluar dari latar** di 412 px: kartu dipaku 100 px, sedangkan empat kolom di HP lebih sempit dari itu. Nama dua baris ("Business Manager FB") menutupi gambar, juga di desktop | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia di staging 2026-12-16. Kartu mengikuti lebar kolom (3 kolom di HP), nama di bawah gambar. Tes di `mobile-layout.spec.ts`. |
+| F-95 | Semua halaman | **Tab browser menampilkan URL**, bukan judul: hanya halaman statis, pembayaran, dan `/category/[id]` yang memasang judul sendiri; seluruh panel admin/seller dan sebagian besar halaman pembeli kosong | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia 2026-12-16. `app.vue` membentuk judul dari `label` halaman; produk, toko, pencarian, dan detail pesanan berjudul dinamis. Tes di `page-title.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1232,3 +1233,14 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
   - `p-0` dipasang di kartu, bukan di slot `body` `UCard`, sehingga gambar mengecil menjadi 52–68 px.
 - **Perbaikan:** kartu mengikuti lebar kolom (3 kolom di HP, jumlah kolom lain tetap), gambar persegi selebar kartu (`:ui="{ body: 'p-0 sm:p-0' }"`), nama di bawah gambar dan boleh turun baris.
 - **Tes:** `mobile-layout.spec.ts` → "/category 360 px / 412 px: kartu tidak bertumpuk atau keluar dari latar, nama tidak menutupi gambar" (merah di kode lama).
+
+---
+
+## F-95 — Tab browser menampilkan URL, bukan judul halaman
+
+- **Lokasi:** `app/app.vue`, `pages/**`
+- **Status:** SELESAI (2026-12-16)
+- **Gejala:** pemilik melaporkan label tab browser masih berupa URL saat UAT manusia. `<title>` kosong karena tidak ada judul bawaan dan `label` di `definePageMeta` hanya dipakai header panel.
+- **Perbaikan:** `app.vue` memasang judul `<label> — Adsentral` (panel: `— Seller Adsentral` / `— Admin Adsentral`), beranda "Adsentral — Marketplace Produk Digital". Halaman pembeli yang belum punya `label` dilengkapi. Produk dan toko memakai namanya, pencarian memakai kata kuncinya, detail pesanan memakai ID transaksi (`useHead` di halaman menimpa judul dari `label`).
+- **Ikut berubah:** judul di header panel untuk tiga halaman, karena sumbernya sama: "Create Products" → "Buat Produk", "Edit Products" → "Edit Produk", "System Setting" → "Parameter Sistem" (sama dengan nama menunya).
+- **Tes:** `page-title.spec.ts` (8 tes, semuanya merah di kode lama), termasuk pengecekan bahwa setiap file di `pages/` punya judul.

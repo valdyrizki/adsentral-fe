@@ -154,7 +154,8 @@ import type { PageResponse } from '~/types/PageResponse'
 import type { ProductResponse } from '~/types/product/ProductResponse'
 
 definePageMeta({
-  layout: 'default'
+  layout: 'default',
+  label: 'Kategori',
 })
 
 // ===== ROUTE & API =====

@@ -89,6 +89,8 @@ const { getProducts } = useProductsApi()
 
 const keyword = computed(() => (route.query.q as string) || '')
 
+useHead({ title: () => `${keyword.value ? `Pencarian "${keyword.value}"` : 'Pencarian'} — Adsentral` })
+
 const breadcrumb = computed(() => [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: `Pencarian: "${keyword.value}"`, icon: 'i-heroicons-magnifying-glass' },

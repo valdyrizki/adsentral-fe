@@ -288,6 +288,8 @@
   import PaymentStatusBadge from '~/components/app/PaymentStatusBadge.vue'
   import { useBalanceApi } from '~/composables/api/balance'
 
+definePageMeta({ label: 'Saldo Saya' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Saldo Saya', icon: 'i-heroicons-wallet' },

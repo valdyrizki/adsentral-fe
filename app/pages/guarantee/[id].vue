@@ -188,6 +188,8 @@ import dayjs from 'dayjs'
 import { useGuaranteeApi } from '~/composables/api/guarantee'
 import type { GuaranteeResponse } from '~/types/guarantee/GuaranteeResponse'
 
+definePageMeta({ label: 'Detail Klaim Garansi' })
+
 const route = useRoute()
 const { fetchGuaranteeById } = useGuaranteeApi()
 

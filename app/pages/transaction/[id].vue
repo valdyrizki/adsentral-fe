@@ -917,6 +917,8 @@ const { fetchCreateGuarantee, fetchGuaranteeByTransaction } = useGuaranteeApi()
 // Ambil parameter route
 const route = useRoute()
 
+useHead({ title: `Pesanan #${route.params.id} — Adsentral` })
+
 const breadcrumb = computed(() => [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Riwayat Transaksi', icon: 'i-heroicons-shopping-bag', to: '/transaction' },

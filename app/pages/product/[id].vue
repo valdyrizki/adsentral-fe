@@ -762,6 +762,8 @@ const breadcrumb = computed(() => [
   { label: product.value?.name ?? 'Detail Produk', icon: 'i-lucide-package' },
 ])
 
+useHead({ title: () => `${product.value?.name ?? 'Detail Produk'} — Adsentral` })
+
 // ✅ Sanitize description sebelum render (daftar tag bersama: utils/productDescription.ts)
 const sanitizedDescription = computed(() => sanitizeProductDescription(product.value?.description))
 

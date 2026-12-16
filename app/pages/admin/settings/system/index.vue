@@ -167,7 +167,7 @@ import type { SystemSettingResponse } from '~/types/system-setting/SystemSetting
 
 definePageMeta({
   layout: 'admin',
-  label: 'System Setting',
+  label: 'Parameter Sistem',
 })
 
 const toast = useToast()

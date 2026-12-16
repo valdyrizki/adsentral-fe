@@ -181,6 +181,8 @@
 // Ambil API function
   const { fetchBuyerTransactions } = useTransactionApi()
 
+definePageMeta({ label: 'Riwayat Transaksi' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Riwayat Transaksi', icon: 'i-heroicons-shopping-bag' },

@@ -746,6 +746,8 @@ import RefundTxModal from '~/components/form/RefundTxModal.vue'
   // Ambil parameter route
   const route = useRoute()
 
+  useHead({ title: `Pesanan #${route.params.id} — Admin Adsentral` })
+
   const toast = useToast()
 
 const selectRating = ref<SelectItem[]>(

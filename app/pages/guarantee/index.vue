@@ -101,6 +101,8 @@ import { useGuaranteeApi } from '~/composables/api/guarantee'
 import type { GuaranteeResponse } from '~/types/guarantee/GuaranteeResponse'
 import type { PageResponse } from '~/types/PageResponse'
 
+definePageMeta({ label: 'Klaim Garansi' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Klaim Garansi', icon: 'material-symbols:shield' },

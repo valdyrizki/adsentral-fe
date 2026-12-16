@@ -183,6 +183,8 @@ import { ref } from 'vue';
 import type { UserRequest } from '~/types/UserRequest';
 import { useUserApi } from '~/composables/api/user';
 
+definePageMeta({ label: 'Profil Saya' })
+
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
   { label: 'Profil Saya', icon: 'i-heroicons-user' },

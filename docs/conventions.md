@@ -8,7 +8,7 @@ Contoh acuan lengkap: `pages/admin/account-type/index.vue` (list client-side + m
 
 1. **Type** — `types/<domain>/XxxResponse.ts` dan `XxxRequest.ts`. Field `snake_case` mengikuti BE; status sebagai union string literal (`'ACTIVE' | 'INACTIVE'`) bila nilainya pasti.
 2. **Composable** — `composables/api/<domain>.ts` dengan pola `useXxxApi` (lihat `CLAUDE.md` → API layer). Satu fungsi per endpoint, `throw new Error(res.message)` bila `status !== 'success'`, kembalikan `res.data!`.
-3. **Halaman** — `pages/admin/<domain>/index.vue` dengan `definePageMeta({ layout: 'admin', label: '<Judul>' })`. `label` ditampilkan sebagai judul di header layout.
+3. **Halaman** — `pages/admin/<domain>/index.vue` dengan `definePageMeta({ layout: 'admin', label: '<Judul>' })`. `label` ditampilkan sebagai judul di header layout dan judul tab browser (`app.vue` menambahkan "— Admin Adsentral" dst.). Halaman pembeli juga wajib punya `label`; judul dinamis (nama produk, ID pesanan) memakai `useHead` di halaman.
 4. **Menu** — tambahkan item di array `items` pada `layouts/admin.vue` (atau `layouts/seller.vue`). Ikon Iconify (`i-lucide-*`, `mdi:*`).
 5. **Badge** (bila ada antrean yang perlu ditindaklanjuti) — lihat resep badge di bawah.
 6. Perbarui `docs/api-map.md` (dan `docs/domain-glossary.md` bila ada status/aturan baru).
