@@ -178,7 +178,7 @@
           <div class="flex items-center justify-between">
             <div>
               <p class="text-sm font-medium text-gray-700">Mode Libur</p>
-              <p class="text-xs text-gray-400 mt-0.5">Saat aktif, toko tidak menerima pesanan baru</p>
+              <p class="text-xs text-gray-400 mt-0.5">Saat aktif, toko tidak menerima pesanan baru dan produknya disembunyikan dari beranda, kategori, dan pencarian. Pesanan yang sudah masuk tetap wajib diselesaikan.</p>
             </div>
             <USwitch v-model="form.is_holiday" color="warning" />
           </div>

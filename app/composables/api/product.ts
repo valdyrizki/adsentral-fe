@@ -79,6 +79,17 @@ export const useProductsApi = () => {
     }
   }
 
+  /** Produk beranda (PL-04): hanya yang bisa dibeli sekarang, terbaru dulu, bergiliran maksimal 2 per toko. */
+  const fetchHomeProducts = async (size = 12) => {
+    try {
+      const res = await api<WebResponse<PageResponse<ProductResponse>>>('/products', { query: { page: 0, size, sort: 'terbaru', home: true } })
+      if (res.status !== 'success' || !res.data) throw new Error(res.message)
+      return res.data
+    } catch (err: any) {
+      throw createError({ statusCode: err.statusCode || 500, statusMessage: err.message || 'Failed to fetch products' })
+    }
+  }
+
   const fetchProductsByCategoryId = async (
     id: number,
     page = 0,
@@ -609,6 +620,7 @@ export const useProductsApi = () => {
   }
 
   return {
+    fetchHomeProducts,
     getProducts,
     fetchProductsByCategoryId,
     fetchProductById,

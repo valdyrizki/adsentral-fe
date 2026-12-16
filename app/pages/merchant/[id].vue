@@ -112,6 +112,16 @@
         </div>
         </ClientOnly>
 
+        <UAlert
+          v-if="merchant?.is_holiday"
+          icon="mdi:beach"
+          color="warning"
+          variant="subtle"
+          title="Toko Sedang Libur"
+          description="Toko ini belum menerima pesanan baru. Chat penjual untuk info kapan buka lagi."
+          class="mt-4"
+        />
+
         <!-- PRODUCTS -->
         <div>
           <div class="mx-auto mt-4 flow-root border rounded-2xl border-primary-200 bg-gray-100">

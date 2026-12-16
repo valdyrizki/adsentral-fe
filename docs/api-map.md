@@ -70,7 +70,8 @@ Publik / buyer:
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
-| `getProducts` | `/products` | `components/app/ProductList.vue`, `pages/search`, `pages/admin/dashboard` |
+| `fetchHomeProducts` | `/products?home=true` (hanya yang bisa dibeli, bergiliran maksimal 2 per toko, PL-04; BE lama mengabaikan `home`) | `components/app/ProductList.vue` |
+| `getProducts` | `/products` (tanpa produk toko yang libur/ditangguhkan) | `pages/search` |
 | `fetchProductById` | `/product/{id}` | `pages/product/[id].vue` |
 | `fetchProductsByCategoryId` | `/product/category/{id}` | `pages/category/*` |
 | `fetchProductsByMerchantId` | `/products/merchant/{merchantId}` | `pages/merchant/[id].vue`, halaman chat, `ChatProductModal` |
@@ -90,7 +91,7 @@ Admin:
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
-| `getAllProductsAdmin` | `/products/all` | `pages/admin/product`, `pages/admin/product/review` |
+| `getAllProductsAdmin` | `/products/all` | `pages/admin/product`, `pages/admin/product/review`, `pages/admin/dashboard` (jumlah produk `ACTIVE`) |
 | `fetchProductByIdAdmin` | `/product/admin/{id}` | `pages/admin/product/view` |
 | `adminActivateProduct` | PATCH `/product/admin/activate/{id}` | `pages/admin/product`, `.../review` |
 | `rejectProduct` | PATCH `/product/reject/{id}` (body `{ reason }` wajib, 10-500 karakter; EP06-02) | `pages/admin/product`, `.../review` (dialog `FormAdminReasonModal`) |

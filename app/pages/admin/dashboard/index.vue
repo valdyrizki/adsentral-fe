@@ -288,7 +288,7 @@ definePageMeta({ layout: 'admin', label: 'Dashboard' })
 
 const authStore = useAuthStore()
 const { fetchAllTx } = useTransactionApi()
-const { getProducts } = useProductsApi()
+const { getAllProductsAdmin } = useProductsApi()
 const { fetchCategories } = useCategoryApi()
 const { fetchAllSystemSetting } = useSystemSettingApi()
 const { fetchMonthlyMetrics } = useFinanceApi()
@@ -311,7 +311,8 @@ const [
   ),
   useAsyncData<PageResponse<ProductResponse>>(
     'admin-dashboard-products',
-    () => getProducts(0, 10),
+    // bukan daftar publik: itu menyembunyikan produk toko yang libur atau ditangguhkan
+    () => getAllProductsAdmin(0, 10, '', 'terbaru', 'ACTIVE'),
     { server: false }
   ),
   useAsyncData<CategoryResponse[]>(

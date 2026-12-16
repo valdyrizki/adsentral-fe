@@ -18,7 +18,7 @@ test.describe('Dashboard admin', () => {
     mockApi.asRole('ADMIN')
       .on('GET', '/admin/alerts', ok({ arbitrage_pending: 4 }))
       .on('GET', '/tx/all', ok({ ...emptyPage(), content: txs, total_elements: 350, total_pages: 18 }))
-      .on('GET', '/products', ok({ ...emptyPage(), total_elements: 42 }))
+      .on('GET', '/products/all', ok({ ...emptyPage(), total_elements: 42 }))
       .on('GET', '/categories', ok([]))
       .on('GET', '/system/settings/all', ok([]))
       .on('GET', '/admin/metrics/monthly', ok([
@@ -29,6 +29,7 @@ test.describe('Dashboard admin', () => {
     await gotoHydrated(page, '/admin/dashboard')
     await expect(card(page, 'Total Transaksi')).toContainText('350')
     await expect(card(page, 'Perlu Ditinjau')).toContainText('4')
+    await expect(card(page, 'Total Produk')).toContainText('42')
     await expect(card(page, 'GMV 6 Bulan')).toContainText('Rp 3.000.000')
     await expect(card(page, 'GMV 6 Bulan')).not.toContainText('999.000')
     await expect(main(page).getByText('20 transaksi terbaru')).toBeVisible()
@@ -38,7 +39,7 @@ test.describe('Dashboard admin', () => {
     mockApi.asRole('ADMIN')
       .on('GET', '/admin/alerts', ok({ arbitrage_pending: null }))
       .on('GET', '/tx/all', ok(emptyPage()))
-      .on('GET', '/products', ok(emptyPage()))
+      .on('GET', '/products/all', ok(emptyPage()))
       .on('GET', '/categories', ok([]))
       .on('GET', '/system/settings/all', ok([]))
 

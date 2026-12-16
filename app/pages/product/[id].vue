@@ -124,7 +124,21 @@
                   class="mt-2"
                 />
 
-                <template v-if="product.status === 'ACTIVE' && !isOutOfStock">
+                <template v-if="product.status === 'ACTIVE' && merchant?.is_holiday">
+                  <UAlert
+                    icon="mdi:beach"
+                    color="warning"
+                    variant="subtle"
+                    title="Toko Sedang Libur"
+                    description="Toko ini belum menerima pesanan baru. Chat penjual untuk info kapan buka lagi."
+                    class="mt-4"
+                  />
+                  <div class="flex flex-row gap-2 pt-2">
+                    <UButton icon="uiw:message" size="md" color="primary" variant="outline" @click="isChatOpen = true">Chat Penjual</UButton>
+                  </div>
+                </template>
+
+                <template v-else-if="product.status === 'ACTIVE' && !isOutOfStock">
                   <div class="flex flex-row gap-2 justify-center md:justify-normal mt-4">
                     <UInputNumber v-model="qty" :min="product?.min_qty ?? 1" :max="effectiveMaxQty" size="xl"/>
                   </div>

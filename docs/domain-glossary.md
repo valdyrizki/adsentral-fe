@@ -18,6 +18,7 @@ Istilah bisnis, status, dan aturan Adsentral sebagaimana terlihat dari FE. Statu
 | Istilah | Arti |
 |---|---|
 | **Merchant** | Toko milik seller. |
+| **Mode Libur** (`is_holiday`) | Toko tidak menerima pesanan baru: checkout ditolak BE (409), produknya hilang dari beranda, kategori, dan pencarian. Detail produk dan halaman toko tetap bisa dibuka dengan keterangan "Toko Sedang Libur" tanpa tombol beli. Pesanan yang sudah masuk tetap wajib diselesaikan. |
 | **Produk** | Barang digital (umumnya akun). Punya `delivery_type`, `guarantee_days`, `delivery_days`, `min_qty`/`max_qty`. |
 | **Transaksi (tx)** | Satu pesanan buyer untuk satu produk. Dibayar lewat **Payment** (`payment_type: TRANSACTION`). |
 | **Payment** | Tagihan pembayaran untuk transaksi atau deposit. `MANUAL_BANK` = transfer manual yang dikonfirmasi admin (pakai `unique_code`). |

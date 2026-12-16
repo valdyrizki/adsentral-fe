@@ -68,7 +68,7 @@ import { useProductsApi } from '~/composables/api/product'
 import type { PageResponse } from '~/types/PageResponse'
 import type { ProductResponse } from '~/types/product/ProductResponse'
 
-const { getProducts } = useProductsApi()
+const { fetchHomeProducts } = useProductsApi()
 
 // useAsyncData dengan server: false karena endpoint ini public
 // tapi pakai nitro proxy, jadi fetch di client lebih aman
@@ -79,7 +79,7 @@ const {
   refresh
 } = await useAsyncData<PageResponse<ProductResponse>>(
   'products-home',
-  () => getProducts(0, 12, ''),
+  () => fetchHomeProducts(),
   {
     server: false  // fetch di client, hindari SSR fetch tanpa context
   }
