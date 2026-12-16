@@ -22,14 +22,14 @@
 
           <div
             v-else
-            class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 2xl:grid-cols-12 gap-4 mb-8 items-center"
+            class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 2xl:grid-cols-12 gap-3 sm:gap-4 mb-8"
           >
             <UCard
               v-for="cat in categories"
               :key="cat.id"
+              :ui="{ body: 'p-0 sm:p-0' }"
               :class="[
-                'cursor-pointer flex p-0 overflow-hidden relative group transition-all',
-                'w-[100px] h-[100px]',
+                'cursor-pointer overflow-hidden group transition-all',
                 cat.id === selectedCategoryId
                   ? 'ring-2 ring-primary bg-primary/10'
                   : 'hover:ring-1 hover:ring-primary'
@@ -39,9 +39,9 @@
               <img
                 :src="cat.image_url"
                 :alt="cat.name"
-                class="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
+                class="w-full aspect-square object-cover transition-transform duration-200 group-hover:scale-105"
               />
-              <div class="absolute bottom-0 left-0 w-full bg-black/60 text-white text-center py-1 text-sm font-extralight">
+              <div class="px-1 py-2 text-center text-sm leading-tight break-words">
                 {{ cat.name }}
               </div>
             </UCard>

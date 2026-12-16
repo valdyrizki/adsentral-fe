@@ -113,6 +113,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-91 | Detail produk admin dan stok admin (layar HP) | Di layar HP form **detail produk admin** (`/admin/product/view/[id]`) menumpuk: `col-span-2` tanpa prefix pada Deskripsi dan Konfigurasi Pengiriman Otomatis membuat kolom implisit kedua sehingga field lain terjepit sampai tidak terlihat; di **stok admin** dengan filter toko, badge "Filter toko #…" sebaris dengan tombol sehingga jumlah per halaman, Refresh, dan Reset melar setinggi 56 px | Sedang | SELESAI | `sm:col-span-2`; badge filter toko dipisah dari grup tombol dan boleh turun baris. Tes regresi di `mobile-admin.spec.ts`. |
 | F-92 | Keranjang (layar HP) | Daftar **keranjang** di HP tidak rata: kotak kuantitas, kolom catatan, dan label "Opsional" berakhir di tepi kanan yang berbeda (catatan `w-auto` lebih sempit, kuantitas dipotong ruang ikon hapus); isi halaman 8 px dari tepi layar sedangkan header 16 px; ikon hapus hanya merespons ketukan tepat di ikon 20 px | Rendah | SELESAI | Kuantitas dan catatan `w-full` (ruang ikon hapus hanya untuk nama produk), padding `px-4`, klik hapus di seluruh tombol. Tes di `mobile-buyer.spec.ts`. |
 | F-93 | Navbar layout admin & seller | Tombol **lonceng** (ke halaman notifikasi) dan **Logout** di navbar atas tidak pernah tampil: keduanya ditaruh di slot `#actions`, padahal `UDashboardNavbar` Nuxt UI 4 hanya punya `#left`/`#right`/`#title`/`#leading`/`#trailing`/`#toggle`. Fungsinya tetap ada di sidebar (menu Notifikasi, tombol Logout) | Rendah | TERBUKA | Ditemukan Claude saat menambah tombol suara notifikasi (2026-12-13), yang ditaruh di `#right`. Pilihan: pindahkan lonceng & Logout ke `#right` (muncul di navbar, Logout jadi dobel dengan sidebar) atau hapus kode matinya. |
+| F-94 | Kategori `/category` (layar HP) | Kartu kategori **bertumpuk** di 360 px dan kolom terakhir **keluar dari latar** di 412 px: kartu dipaku 100 px, sedangkan empat kolom di HP lebih sempit dari itu. Nama dua baris ("Business Manager FB") menutupi gambar, juga di desktop | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia di staging 2026-12-16. Kartu mengikuti lebar kolom (3 kolom di HP), nama di bawah gambar. Tes di `mobile-layout.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1220,3 +1221,14 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
   - Logo toko tidak rata tengah dengan nama toko.
 - **Perbaikan:** ruang ikon hapus (`pr-9`) hanya untuk blok nama, harga, dan toko di HP; kuantitas dan catatan `w-full`; padding halaman `px-4`; `@click` dipindah ke tombol hapus; baris toko `items-center`. Desktop: kolom kuantitas sudah lebih sempit dari lebar bawaan input, sehingga tidak berubah.
 - **Tes:** `mobile-buyer.spec.ts` → "keranjang: kuantitas, catatan, dan tombol hapus rata kanan sejajar header; tombol hapus mudah disentuh" (merah di kode lama: tepi kanan kuantitas 368 px, seharusnya 396 px).
+
+## F-94 — Kartu kategori bertumpuk dan keluar dari latar di layar HP
+
+- **Lokasi:** `pages/category/index.vue`
+- **Status:** SELESAI (2026-12-16)
+- **Gejala:** pemilik melaporkan daftar kategori menumpuk dan teks keluar dari latarnya saat UAT manusia di staging.
+  - Kartu berukuran tetap `w-[100px] h-[100px]` di grid `grid-cols-4`. Di 360 px kolomnya lebih sempit dari 100 px sehingga kartu saling menimpa (halaman melebar ke 378 px); di 412 px kolom terakhir lewat tepi latar abu-abu (417 px).
+  - Nama ditaruh di pita hitam `absolute` di atas gambar. Nama dua baris menutupi gambar, di semua lebar layar.
+  - `p-0` dipasang di kartu, bukan di slot `body` `UCard`, sehingga gambar mengecil menjadi 52–68 px.
+- **Perbaikan:** kartu mengikuti lebar kolom (3 kolom di HP, jumlah kolom lain tetap), gambar persegi selebar kartu (`:ui="{ body: 'p-0 sm:p-0' }"`), nama di bawah gambar dan boleh turun baris.
+- **Tes:** `mobile-layout.spec.ts` → "/category 360 px / 412 px: kartu tidak bertumpuk atau keluar dari latar, nama tidak menutupi gambar" (merah di kode lama).

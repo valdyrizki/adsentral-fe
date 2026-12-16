@@ -51,6 +51,35 @@ test('header pengunjung 360 px: logo, keranjang, Daftar, dan Masuk muat; logo ju
   }
 })
 
+for (const width of [360, WIDTH]) {
+  test(`/category ${width} px: kartu tidak bertumpuk atau keluar dari latar, nama tidak menutupi gambar`, async ({ page, mockApi }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const names = ['Facebook', 'Business Manager FB', 'Fanspage FB', 'Instagram', 'X (Twitter)']
+    mockApi.on('GET', '/categories', ok(names.map((name, i) => ({ id: i + 1, name, image_url: '/apple-touch-icon.png' }))))
+    await gotoHydrated(page, '/category')
+
+    const section = main(page).locator('section', { has: page.getByRole('heading', { name: 'Kategori' }) })
+    const area = (await section.boundingBox())!
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(width)
+
+    const cards: { x: number, y: number, right: number, bottom: number }[] = []
+    for (const name of names) {
+      const card = section.locator('.cursor-pointer', { hasText: name })
+      const box = (await card.boundingBox())!
+      const image = (await card.getByRole('img', { name }).boundingBox())!
+      const label = (await card.getByText(name, { exact: true }).boundingBox())!
+      expect(box.x + box.width, `${name}: tepi kanan kartu`).toBeLessThanOrEqual(area.x + area.width)
+      expect(label.y, `${name}: nama di bawah gambar`).toBeGreaterThanOrEqual(image.y + image.height - 1)
+      expect(label.y + label.height, `${name}: nama di dalam kartu`).toBeLessThanOrEqual(box.y + box.height + 1)
+      for (const other of cards) {
+        const overlap = box.x < other.right && other.x < box.x + box.width && box.y < other.bottom && other.y < box.y + box.height
+        expect(overlap, `${name}: bertumpuk dengan kartu lain`).toBe(false)
+      }
+      cards.push({ x: box.x, y: box.y, right: box.x + box.width, bottom: box.y + box.height })
+    }
+  })
+}
+
 test('detail transaksi: baris tombol tidak terpotong', async ({ page, mockApi }) => {
   const tx = makeTx('TX20261202CY6F4', 'PAY20261202R8YQ', {
     status: 'DELIVERED', paid_at: hoursAgo(5), confirmed_at: hoursAgo(4), delivered_at: hoursAgo(1),

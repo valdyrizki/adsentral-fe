@@ -157,7 +157,9 @@ const items = computed<NavigationMenuItem[][]>(() => [[
     <!-- Sidebar -->
     <UDashboardSidebar collapsible resizable :ui="{ footer: 'border-t border-default' }">
       <template #header="{ collapsed }">
-        <AppLogo small :symbol-only="collapsed" subtitle="Admin Panel" class="text-navy-900" />
+        <ULink to="/admin/dashboard" class="flex w-fit">
+          <AppLogo small :symbol-only="collapsed" subtitle="Admin Panel" class="text-navy-900" />
+        </ULink>
       </template>
 
       <template #default="{ collapsed }">

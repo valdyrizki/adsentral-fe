@@ -49,9 +49,9 @@ test('Favicon memakai logo Adsentral, bukan bawaan Nuxt', async ({ page, mockApi
   expect(svg).toContain('#01909E')
 })
 
-for (const [role, path, panel] of [
-  ['SELLER', '/seller/notification', 'Seller Panel'],
-  ['ADMIN', '/admin/notification', 'Admin Panel'],
+for (const [role, path, panel, dashboard] of [
+  ['SELLER', '/seller/notification', 'Seller Panel', '/seller/dashboard'],
+  ['ADMIN', '/admin/notification', 'Admin Panel', '/admin/dashboard'],
 ] as const) {
   test(`${panel}: logo Adsentral di sidebar, hanya simbol saat diciutkan`, async ({ page, mockApi }) => {
     mockApi.asRole(role)
@@ -73,6 +73,18 @@ for (const [role, path, panel] of [
     await expect(sidebar).toHaveAttribute('data-collapsed', 'true')
     await expect(header.locator('svg')).toBeInViewport({ ratio: 1 })
     expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth), 'isi header meluber').toBeLessThanOrEqual(0)
+
+    // simbolnya tetap bisa diklik ke dashboard saat diciutkan
+    await header.locator('svg').click()
+    await expect(page).toHaveURL(dashboard)
+  })
+
+  test(`${panel}: klik logo di sidebar membuka dashboard`, async ({ page, mockApi }) => {
+    mockApi.asRole(role)
+    await gotoHydrated(page, path)
+
+    await page.locator('[id^="dashboard-sidebar"][data-collapsed] [data-slot="header"]').getByText('Adsentral', { exact: true }).click()
+    await expect(page).toHaveURL(dashboard)
   })
 }
 
