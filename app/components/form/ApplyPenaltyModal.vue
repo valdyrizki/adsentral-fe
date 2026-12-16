@@ -72,7 +72,7 @@
               </div>
             </button>
             <div v-if="!rulesForUser.length" class="py-4 text-center text-sm text-gray-400">
-              {{ penaltyRules.length ? 'Tidak ada rule aktif yang berlaku untuk peran user ini.' : 'Tidak ada rule aktif.' }}
+              {{ assignableRules.length ? 'Tidak ada rule aktif yang berlaku untuk peran user ini.' : 'Tidak ada rule aktif.' }}
             </div>
           </div>
         </UFormField>
@@ -131,6 +131,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const authStore = useAuthStore()
 const { searchUsers, applyPenalty } = usePenaltyApi()
 
 const isOpen = computed({
@@ -167,9 +168,13 @@ const userItems = computed<UserMenuItem[]>(() =>
 const ruleFitsRole = (target: string | null | undefined, role: string) =>
   !target || target === role || (target === 'BUYER' && role === 'SELLER')
 
+// Rule AUTO dijatuhkan sistem; BE hanya mengizinkan super admin memberikannya manual (403 untuk admin)
+const assignableRules = computed(() =>
+  authStore.isSuperAdmin ? props.penaltyRules : props.penaltyRules.filter(r => r.trigger_type === 'MANUAL'))
+
 const rulesForUser = computed(() => {
   const role = selectedUser.value?.role
-  return role ? props.penaltyRules.filter(r => ruleFitsRole(r.target_role, role)) : props.penaltyRules
+  return role ? assignableRules.value.filter(r => ruleFitsRole(r.target_role, role)) : assignableRules.value
 })
 
 watch(selectedUser, (u) => {

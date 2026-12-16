@@ -533,6 +533,23 @@ test.describe('Manage penalty (admin)', () => {
     await expect(dialog.getByText('Penalty rule harus dipilih')).toBeVisible()
   })
 
+  // BE menolak 403 bila admin biasa memberi rule AUTO (PenaltyService.addPenaltyManual)
+  for (const { role, seesAuto } of [{ role: 'ADMIN', seesAuto: false }, { role: 'SUPER_ADMIN', seesAuto: true }] as const) {
+    test(`kenakan penalty: rule otomatis ${seesAuto ? 'bisa dipilih' : 'tidak tampil untuk'} ${role}`, async ({ page, mockApi }) => {
+      mockManagePenalty(mockApi, {
+        getUsers: () => [],
+        rules: [makeRule('SELLER_FRAUD', { name: 'Penipuan' }), makeRule('SELLER_LATE', { trigger_type: 'AUTO' })],
+      })
+      mockApi.asRole(role)
+
+      await gotoHydrated(page, '/admin/penalty')
+      await main(page).getByRole('button', { name: 'Kenakan Penalty' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Kenakan Penalty' })
+      await expect(dialog.getByText('SELLER_FRAUD')).toBeVisible()
+      await expect(dialog.getByText('SELLER_LATE')).toHaveCount(seesAuto ? 1 : 0)
+    })
+  }
+
   test('dari detail user: modal kenakan penalty terisi user tersebut', async ({ page, mockApi }) => {
     mockManagePenalty(mockApi, { getUsers: () => [makePenaltyUser()] })
     let body: any = null

@@ -207,6 +207,7 @@ Total saat ini: **524 tes** di 55 spec, tanpa tes `test.fail` (semua bug yang pu
 | Manage: header slideover basi, riwayat gagal dimuat | ✅ | F-31 (selesai) |
 | Buyer: banner & riwayat; seller: riwayat | ✅ | |
 | Kenakan penalty: rule sesuai peran user (`/admin/penalty-user` dihapus) | ✅ | F-32 (selesai) |
+| Kenakan penalty: rule otomatis (`AUTO`) hanya tampil untuk super admin | ✅ | BE menolak 403 untuk admin biasa |
 | Status `SUSPENDED`/`PERMANENT_SUSPENDED` dari BE: label daftar & slideover, kartu Disuspend/Permanen, filter, banner buyer, dashboard seller | ✅ | F-77 (selesai) |
 | Lepas suspend: tombol hanya saat tersuspend, alasan wajib, body tanpa/dengan `points` (0-7), daftar dimuat ulang, error BE di modal, klik ganda satu request | ✅ | T-54 (BE) |
 | Penalty dibatalkan admin (`cancelled_at`) berlabel "Dibatalkan admin", bukan "Kedaluwarsa"; kartu "Tidak Aktif" | ✅ | observasi S4 laporan UAT BE |
