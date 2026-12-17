@@ -248,7 +248,7 @@
 
   const breadcrumb = computed(() => [
     { label: 'Home', icon: 'i-lucide-home', to: '/' },
-    { label: merchant.value?.name ?? 'Toko', icon: 'i-heroicons-store' },
+    { label: merchant.value?.name ?? 'Toko', icon: 'i-heroicons-building-storefront' },
   ])
 
   //paging ref

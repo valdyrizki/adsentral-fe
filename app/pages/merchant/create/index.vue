@@ -72,7 +72,7 @@ definePageMeta({ label: 'Buat Toko' })
 
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
-  { label: 'Buat Toko', icon: 'i-heroicons-store' },
+  { label: 'Buat Toko', icon: 'i-heroicons-building-storefront' },
 ]
 import type { MerchantRequest } from '~/types/MerchantRequest';
 import { useMerchantApi } from '~/composables/api/merchant';

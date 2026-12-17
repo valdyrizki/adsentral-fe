@@ -57,7 +57,7 @@
         <!-- CTA -->
         <div class="mt-10 bg-primary/10 border border-primary/30 rounded-2xl p-6 text-center">
           <p class="text-gray-700 font-semibold text-lg mb-3">Siap membuka toko Anda?</p>
-          <UButton to="/register" color="primary" size="lg" icon="i-heroicons-store">
+          <UButton to="/register" color="primary" size="lg" icon="i-heroicons-building-storefront">
             Daftar Sekarang
           </UButton>
         </div>
@@ -77,7 +77,7 @@ useHead({
 
 const breadcrumb = [
   { label: 'Home', icon: 'i-lucide-home', to: '/' },
-  { label: 'Panduan Berjualan', icon: 'i-heroicons-store' },
+  { label: 'Panduan Berjualan', icon: 'i-heroicons-building-storefront' },
 ]
 
 // Angka dan alur wajib sesuai S&K (app/legal)
