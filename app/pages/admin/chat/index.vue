@@ -42,7 +42,8 @@
                   <div class="flex items-center gap-4">
                     <div class="flex-shrink-0">
                       <UAvatar
-                        src="https://i.pravatar.cc/100?img=3"
+                        :src="getImageUrl(conversation?.buyer_avatar_url)"
+                        :alt="conversation?.buyer_username"
                         :chip="{
                           inset: true,
                           color: 'success'
@@ -87,7 +88,8 @@
                       <div class="flex items-center gap-4">
                       <div class="flex-shrink-0">
                         <UAvatar
-                          src="https://i.pravatar.cc/100?img=3"
+                          :src="getImageUrl(selectedConversation?.buyer_avatar_url)"
+                          :alt="selectedConversation?.buyer_username"
                           :chip="{
                             inset: true,
                             color: 'success'

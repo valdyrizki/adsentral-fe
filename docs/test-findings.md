@@ -118,6 +118,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-96 | Sidebar panel admin & seller | **Foto di kiri bawah kosong**: akun tanpa foto profil hanya menampilkan lingkaran abu-abu, panel seller memakai foto pribadi pemilik di samping nama toko, dan foto/nama yang baru disimpan di Profil baru muncul setelah refresh | Rendah | SELESAI | Ditemukan pemilik saat UAT manusia 2026-12-17. Inisial nama bila tidak ada foto, logo toko di panel seller. Tes di `panel-avatar.spec.ts`. |
 | F-97 | `/category`, beranda | **"Lihat Semua" di beranda tidak menampilkan produk**: `/category` baru memuat produk setelah kategori dipilih; tautan footer "Semua Produk" juga | Sedang | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Tanpa kategori, halaman menampilkan semua produk sesuai `sort`. Tes di `catalog.spec.ts` dan `mobile-layout.spec.ts`. |
 | F-98 | Beranda, daftar kategori | **Halaman bergeser ke samping sampai 15 px** di lebar 1024–1310 px: panah carousel keluar dari card dan layar | Rendah | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Panah dipindah ke dalam card. Tes di `mobile-layout.spec.ts`. |
+| F-99 | Detail pesanan (pembeli, seller, admin), daftar transaksi pembeli, chat admin | **Foto contoh orang lain** dari `github.com`, `picsum.photos`, dan `pravatar.cc` tampil sebagai foto pembeli, toko, dan admin | Sedang | SELESAI | Ditemukan Claude saat mengerjakan F-96, diganti atas permintaan pemilik 2026-12-17. Foto pembeli/logo toko dari BE, atau inisialnya. Tes di `user-avatar.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1274,3 +1275,12 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Gejala:** panah bawaan `UCarousel` berada 48 px di luar card, sehingga melewati tepi layar di lebar 1024–1310 px (halaman melebar sampai 15 px) dan sekitar 640–720 px.
 - **Perbaikan:** panah ditaruh di dalam card, sama seperti di HP.
 - **Tes:** `mobile-layout.spec.ts` (3 lebar: 660, 1100, 1280 px), merah di kode lama.
+
+## F-99 — Foto contoh orang lain di pesanan dan chat admin
+
+- **Lokasi:** `pages/transaction/[id].vue`, `pages/transaction/index.vue`, `pages/seller/order/[id].vue`, `pages/admin/order/[id].vue`, `pages/admin/chat/index.vue`
+- **Status:** SELESAI (2026-12-17)
+- **Gejala:** avatar di kepala pesanan, diskusi pesanan, daftar transaksi, dan chat admin memakai alamat foto contoh yang tertulis di kode, sehingga semua pembeli dan penjual berwajah sama dan browser pengguna meminta gambar ke situs luar.
+- **Perbaikan:** pembeli memakai `buyer_avatar_url`, penjual memakai `merchant_logo`, dengan inisial nama sebagai pengganti bila kosong atau gagal dimuat. Pesan admin di diskusi hanya memakai inisial karena BE tidak mengirim foto admin.
+- **Belum diubah:** `components/app/TransactionItem.vue` dan `components/app/MerchantProduct.vue` masih berisi foto contoh, tetapi tidak dipakai halaman mana pun.
+- **Tes:** `user-avatar.spec.ts` (8 tes, semuanya merah di kode lama), termasuk pengecekan bahwa tidak ada gambar yang diminta ke situs luar.

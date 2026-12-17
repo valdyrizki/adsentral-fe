@@ -86,7 +86,8 @@
                         <div class="flex flex-row gap-2">
                           <div class="basis-auto">
                             <UAvatar
-                            src="https://github.com/benjamincanac.png"
+                            :src="getImageUrl(transaction.product.merchant_logo)"
+                            :alt="transaction.product.merchant_name"
                             :chip="{
                               inset: true,
                               color: 'success'

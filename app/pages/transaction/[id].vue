@@ -30,6 +30,7 @@
                 <div class="basis-auto">
                   <UAvatar
                   :src="getImageUrl(transaction?.product?.merchant_logo)"
+                  :alt="transaction?.product?.merchant_name"
                   :chip="{
                     inset: true,
                     color: 'success'
@@ -689,7 +690,8 @@
                   <div class="flex flex-row gap-2 ">
                     <div>
                       <UAvatar
-                      src="https://github.com/benjamincanac.png"
+                      :src="getImageUrl(transaction?.buyer_avatar_url)"
+                      :alt="orderDiscussion.username"
                       :chip="{
                         inset: true,
                         color: 'success'
@@ -723,7 +725,8 @@
                   <div class="flex flex-row gap-2 ">
                     <div>
                       <UAvatar
-                      src="https://github.com/benjamincanac.png"
+                      :src="getImageUrl(transaction?.product.merchant_logo)"
+                      :alt="transaction?.product.merchant_name"
                       :chip="{
                         inset: true,
                         color: 'success'
@@ -763,7 +766,7 @@
                   <div class="flex flex-row gap-2 ">
                     <div>
                       <UAvatar
-                      src="https://github.com/benjamincanac.png"
+                      :alt="orderDiscussion.username"
                       :chip="{
                         inset: true,
                         color: 'success'
