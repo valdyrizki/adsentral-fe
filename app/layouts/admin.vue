@@ -6,6 +6,7 @@ const alertsStore = useAlertsStore()
 useAlertsPolling('admin')
 useAlertSound('admin')
 const alerts = computed(() => alertsStore.admin)
+const accountName = computed(() => authStore.user?.full_name || authStore.user?.username || 'Admin')
 
 const paymentConfirmationBadge = computed(() =>
   pendingCountBadge(alerts.value?.pending_payment_confirmation, `${alerts.value?.pending_payment_confirmation} pembayaran transfer menunggu konfirmasi`),
@@ -196,8 +197,8 @@ const items = computed<NavigationMenuItem[][]>(() => [[
 
       <template #footer="{ collapsed }">
         <UButton
-          :avatar="{ src: authStore.user?.avatar_url ?? undefined }"
-          :label="collapsed ? undefined : (authStore.user?.full_name ?? authStore.user?.username ?? 'Admin')"
+          :avatar="{ src: getImageUrl(authStore.user?.avatar_url), alt: accountName }"
+          :label="collapsed ? undefined : accountName"
           color="neutral"
           variant="ghost"
           class="w-full"

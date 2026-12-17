@@ -115,6 +115,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-93 | Navbar layout admin & seller | Tombol **lonceng** (ke halaman notifikasi) dan **Logout** di navbar atas tidak pernah tampil: keduanya ditaruh di slot `#actions`, padahal `UDashboardNavbar` Nuxt UI 4 hanya punya `#left`/`#right`/`#title`/`#leading`/`#trailing`/`#toggle`. Fungsinya tetap ada di sidebar (menu Notifikasi, tombol Logout) | Rendah | TERBUKA | Ditemukan Claude saat menambah tombol suara notifikasi (2026-12-13), yang ditaruh di `#right`. Pilihan: pindahkan lonceng & Logout ke `#right` (muncul di navbar, Logout jadi dobel dengan sidebar) atau hapus kode matinya. |
 | F-94 | Kategori `/category` (layar HP) | Kartu kategori **bertumpuk** di 360 px dan kolom terakhir **keluar dari latar** di 412 px: kartu dipaku 100 px, sedangkan empat kolom di HP lebih sempit dari itu. Nama dua baris ("Business Manager FB") menutupi gambar, juga di desktop | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia di staging 2026-12-16. Kartu mengikuti lebar kolom (3 kolom di HP), nama di bawah gambar. Tes di `mobile-layout.spec.ts`. |
 | F-95 | Semua halaman | **Tab browser menampilkan URL**, bukan judul: hanya halaman statis, pembayaran, dan `/category/[id]` yang memasang judul sendiri; seluruh panel admin/seller dan sebagian besar halaman pembeli kosong | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia 2026-12-16. `app.vue` membentuk judul dari `label` halaman; produk, toko, pencarian, dan detail pesanan berjudul dinamis. Tes di `page-title.spec.ts`. |
+| F-96 | Sidebar panel admin & seller | **Foto di kiri bawah kosong**: akun tanpa foto profil hanya menampilkan lingkaran abu-abu, panel seller memakai foto pribadi pemilik di samping nama toko, dan foto/nama yang baru disimpan di Profil baru muncul setelah refresh | Rendah | SELESAI | Ditemukan pemilik saat UAT manusia 2026-12-17. Inisial nama bila tidak ada foto, logo toko di panel seller. Tes di `panel-avatar.spec.ts`. |
 | F-97 | `/category`, beranda | **"Lihat Semua" di beranda tidak menampilkan produk**: `/category` baru memuat produk setelah kategori dipilih; tautan footer "Semua Produk" juga | Sedang | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Tanpa kategori, halaman menampilkan semua produk sesuai `sort`. Tes di `catalog.spec.ts` dan `mobile-layout.spec.ts`. |
 | F-98 | Beranda, daftar kategori | **Halaman bergeser ke samping sampai 15 px** di lebar 1024–1310 px: panah carousel keluar dari card dan layar | Rendah | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Panah dipindah ke dalam card. Tes di `mobile-layout.spec.ts`. |
 ---
@@ -1246,6 +1247,17 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Perbaikan:** `app.vue` memasang judul `<label> — Adsentral` (panel: `— Seller Adsentral` / `— Admin Adsentral`), beranda "Adsentral — Marketplace Produk Digital". Halaman pembeli yang belum punya `label` dilengkapi. Produk dan toko memakai namanya, pencarian memakai kata kuncinya, detail pesanan memakai ID transaksi (`useHead` di halaman menimpa judul dari `label`).
 - **Ikut berubah:** judul di header panel untuk tiga halaman, karena sumbernya sama: "Create Products" → "Buat Produk", "Edit Products" → "Edit Produk", "System Setting" → "Parameter Sistem" (sama dengan nama menunya).
 - **Tes:** `page-title.spec.ts` (8 tes, semuanya merah di kode lama), termasuk pengecekan bahwa setiap file di `pages/` punya judul.
+
+## F-96 — Foto di kiri bawah sidebar panel kosong
+
+- **Lokasi:** `layouts/admin.vue`, `layouts/seller.vue`, `pages/profile/index.vue`
+- **Status:** SELESAI (2026-12-17)
+- **Gejala:** pemilik melaporkan foto profil di kiri bawah dashboard seller dan admin tidak termuat saat UAT manusia.
+  - Akun tanpa foto profil (di DB dev: semua admin dan 5 dari 8 seller) hanya menampilkan lingkaran abu-abu, karena avatar dipasang tanpa `alt` sehingga tidak ada inisial pengganti. Hal yang sama terjadi bila file gambarnya sudah hilang. Foto yang ada sejak awal tampil benar.
+  - Panel seller menampilkan nama toko dan menaut ke profil toko, tetapi gambarnya foto pribadi pemilik, bukan logo toko.
+  - Setelah menyimpan foto atau nama di `/profile`, panel tetap memakai data lama sampai halaman di-refresh.
+- **Perbaikan:** inisial nama sebagai pengganti foto; panel seller memakai logo toko; setelah simpan berhasil, `/profile` mengisi auth store dengan profil dari respons BE.
+- **Tes:** `panel-avatar.spec.ts` (5 tes, 4 merah di kode lama; "admin dengan foto" sudah lulus sebelumnya).
 
 ## F-97 — "Lihat Semua" di beranda tidak menampilkan produk
 

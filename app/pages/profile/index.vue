@@ -317,6 +317,7 @@ import type { UserResponse } from '~/types/UserResponse';
     if (userRequest.avatar) formData.append("avatar", userRequest.avatar as File)
 
     const data = await updateProfile(formData)
+    authStore.setUser(data) // nama & foto di sidebar panel ikut berubah tanpa refresh
     // Ganti password: BE mengakhiri sesi perangkat lain, perangkat ini tetap login (jangan logout)
     const passwordChanged = !!userRequest.new_password
     toast.add({

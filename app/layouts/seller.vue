@@ -9,6 +9,9 @@ const alertsStore = useAlertsStore()
 useAlertsPolling('seller')
 useAlertSound('seller')
 const alerts = computed(() => alertsStore.seller)
+// Nama dan logo toko; akun user hanya dipakai selama data toko belum termuat
+const accountName = computed(() => merchantStore.merchant?.name ?? authStore.user?.username ?? 'Seller')
+const accountImage = computed(() => getImageUrl(merchantStore.merchant ? merchantStore.merchant.logo_url : authStore.user?.avatar_url))
 // Badge Orders = menunggu konfirmasi + ditolak pembeli + permintaan pembatalan (yang bukan null)
 const orderAlertCount = computed(() => sumKnownCounts(
   alerts.value?.pending_confirmation,
@@ -180,8 +183,8 @@ const items = computed<NavigationMenuItem[][]>(() => [[
 
       <template #footer="{ collapsed }">
         <UButton
-          :avatar="{ src: authStore.user?.avatar_url ?? undefined }"
-          :label="collapsed ? undefined : (merchantStore.merchant?.name ?? authStore.user?.username ?? 'Seller')"
+          :avatar="{ src: accountImage, alt: accountName }"
+          :label="collapsed ? undefined : accountName"
           color="neutral"
           variant="ghost"
           class="w-full"
