@@ -120,6 +120,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-98 | Beranda, daftar kategori | **Halaman bergeser ke samping sampai 15 px** di lebar 1024–1310 px: panah carousel keluar dari card dan layar | Rendah | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Panah dipindah ke dalam card. Tes di `mobile-layout.spec.ts`. |
 | F-99 | Detail pesanan (pembeli, seller, admin), daftar transaksi pembeli, chat admin | **Foto contoh orang lain** dari `github.com`, `picsum.photos`, dan `pravatar.cc` tampil sebagai foto pembeli, toko, dan admin | Sedang | SELESAI | Ditemukan Claude saat mengerjakan F-96, diganti atas permintaan pemilik 2026-12-17. Foto pembeli/logo toko dari BE, atau inisialnya. Tes di `user-avatar.spec.ts`. |
 | F-100 | Pesanan, chat pembeli/seller/admin, detail produk | **Status online palsu**: titik hijau di setiap foto dan tulisan "Aktif" di kepala chat dipasang tetap di kode, bukan status sebenarnya | Rendah | SELESAI | Ditemukan Claude saat mengerjakan F-99, dihapus atas permintaan pemilik 2026-12-17. Tes di `user-avatar.spec.ts`. |
+| F-101 | Buat Toko, halaman toko, Panduan Berjualan | **Ikon toko kosong** di breadcrumb dan tombol daftar: `i-heroicons-store` tidak ada di koleksi heroicons | Rendah | SELESAI | Ditemukan saat cek log FE di staging 2026-12-17. Diganti `i-heroicons-building-storefront`. Tes di `icons.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1293,3 +1294,11 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Gejala:** setiap avatar memakai `:chip` hijau dan kepala chat menampilkan "Aktif", padahal BE tidak punya data status online. Pengguna bisa mengira lawan bicaranya sedang online.
 - **Perbaikan:** titik hijau dan tulisan "Aktif" dihapus. Bila status online dibutuhkan, BE harus mengirim datanya dulu.
 - **Tes:** `user-avatar.spec.ts` → "Tanpa status online palsu (F-100)" (8 tes, semuanya merah di kode lama).
+
+## F-101 — Ikon toko kosong di tiga halaman
+
+- **Lokasi:** `pages/merchant/create/index.vue`, `pages/merchant/[id].vue`, `pages/panduan-berjualan/index.vue`
+- **Status:** SELESAI (2026-12-17)
+- **Gejala:** log FE staging mencatat `[Icon] failed to load icon heroicons:store`. Nama ikon yang salah tidak membuat build gagal, ikonnya hanya kosong di layar.
+- **Perbaikan:** diganti `i-heroicons-building-storefront`, ikon toko yang sudah dipakai di halaman lain.
+- **Tes:** `icons.spec.ts` memeriksa semua nama ikon di `app/` terhadap koleksi yang dibundel, merah di nama lama.
