@@ -69,10 +69,6 @@
                       <UAvatar
                         :src="getImageUrl(conversation?.buyer_avatar_url)"
                         :alt="conversation?.buyer_username"
-                        :chip="{
-                          inset: true,
-                          color: 'success'
-                        }"
                         size="xs"
                       />
                     </div>
@@ -116,16 +112,11 @@
                         <UAvatar
                           :src="getImageUrl(selectedConversation?.buyer_avatar_url)"
                           :alt="selectedConversation?.buyer_username"
-                          :chip="{
-                            inset: true,
-                            color: 'success'
-                          }"
                           size="2xl"
                         />
                       </div>
                       <div class="min-w-0 flex-1">
                         <p class="truncate text-lg font-medium text-white">{{ selectedConversation?.buyer_username }}</p>
-                        <p class="truncate text-xs text-white">Aktif</p>
                       </div>
                     </div>
                     <div class="flex items-center justify-between rounded-t-lg gap-2 ">

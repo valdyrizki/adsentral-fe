@@ -211,10 +211,6 @@
                     <NuxtLink :to="`/merchant/${product?.merchant_id}`" class="text-xs text-gray-600 hover:underline">
                       <UAvatar
                       :src="getImageUrl(product?.merchant_logo)"
-                      :chip="{
-                        inset: true,
-                        color: 'success'
-                      }"
                       
                       size="3xl"
                     />

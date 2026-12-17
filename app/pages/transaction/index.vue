@@ -88,10 +88,6 @@
                             <UAvatar
                             :src="getImageUrl(transaction.product.merchant_logo)"
                             :alt="transaction.product.merchant_name"
-                            :chip="{
-                              inset: true,
-                              color: 'success'
-                            }"
                             size="xs"
                           />
                         </div>

@@ -78,13 +78,14 @@ test('daftar transaksi pembeli: logo toko, atau inisial nama toko', async ({ pag
   expect([...externalHosts]).toEqual(['cdn.contoh.test'])
 })
 
+const conversation = (id: number, username: string, avatar: string | null) => ({
+  id, buyer_id: id, buyer_username: username, buyer_avatar_url: avatar,
+  merchant: { id: 10, name: 'Juragan Akun', slug: 'juragan-akun', logo_url: LOGO, banner_url: '', description: '', status: 'ACTIVE' },
+  created_at: '2026-12-17T08:00:00', last_message: 'Masih ada stok?', last_message_at: '2026-12-17T09:00:00',
+  last_sender_id: id, last_sender_type: 'BUYER', buyer_unread_count: 0, seller_unread_count: 0,
+})
+
 test('chat admin: foto pembeli, atau inisial username', async ({ page, mockApi }) => {
-  const conversation = (id: number, username: string, avatar: string | null) => ({
-    id, buyer_id: id, buyer_username: username, buyer_avatar_url: avatar,
-    merchant: { id: 10, name: 'Juragan Akun', slug: 'juragan-akun', logo_url: LOGO, banner_url: '', description: '', status: 'ACTIVE' },
-    created_at: '2026-12-17T08:00:00', last_message: 'Masih ada stok?', last_message_at: '2026-12-17T09:00:00',
-    last_sender_id: id, last_sender_type: 'BUYER', buyer_unread_count: 0, seller_unread_count: 0,
-  })
   mockApi.asRole('ADMIN')
     .on('GET', '/chat/seller/conversation', ok(pageOf([conversation(77, 'andi', PHOTO), conversation(78, 'citra', null)])))
     .on('GET', '/chat/conversation/77', ok(pageOf([])))
@@ -100,4 +101,52 @@ test('chat admin: foto pembeli, atau inisial username', async ({ page, mockApi }
   await main(page).getByText('citra').first().click()
   await expect(initials(page)).toHaveText(['c', 'c'])
   expect([...externalHosts]).toEqual(['cdn.contoh.test'])
+})
+
+// Titik hijau dan "Aktif" dulu dipasang tetap di kode, bukan status online sebenarnya (F-100)
+test.describe('Tanpa status online palsu (F-100)', () => {
+  const expectNoOnlineStatus = async (page: Page) => {
+    await expect(main(page).locator('.rounded-full.bg-success')).toHaveCount(0)
+    await expect(main(page).getByText('Aktif', { exact: true })).toHaveCount(0)
+  }
+
+  for (const [role, path] of [['BUYER', '/transaction/TX-1'], ['SELLER', '/seller/order/TX-1'], ['ADMIN', '/admin/order/TX-1']] as const) {
+    test(`detail pesanan ${role}`, async ({ page, mockApi }) => {
+      mockDetail(mockApi, role, true)
+      await gotoHydrated(page, path)
+      await expect(main(page).getByText('Pesan dari ADMIN')).toBeVisible()
+      await expectNoOnlineStatus(page)
+    })
+  }
+
+  test('daftar transaksi pembeli', async ({ page, mockApi }) => {
+    mockApi.asRole('BUYER').on('GET', '/tx/buyer', ok(pageOf([tx(true)])))
+    await gotoHydrated(page, '/transaction')
+    await expect(photos(page, LOGO)).toBeVisible()
+    await expectNoOnlineStatus(page)
+  })
+
+  for (const [role, path, name, photo] of [
+    ['BUYER', '/chat', 'Juragan Akun', LOGO],
+    ['SELLER', '/seller/chat', 'andi', PHOTO],
+    ['ADMIN', '/admin/chat', 'andi', PHOTO],
+  ] as const) {
+    test(`chat ${role}`, async ({ page, mockApi }) => {
+      mockApi.asRole(role)
+        .on('GET', role === 'BUYER' ? '/chat/buyer/conversation' : '/chat/seller/conversation', ok(pageOf([conversation(77, 'andi', PHOTO)])))
+        .on('GET', '/chat/conversation/77', ok(pageOf([])))
+        .on('GET', '/products/merchant/10', ok(pageOf([])))
+      await gotoHydrated(page, path)
+      await main(page).getByText(name).first().click()
+      await expect(photos(page, photo)).toHaveCount(2) // daftar + header percakapan
+      await expectNoOnlineStatus(page)
+    })
+  }
+
+  test('logo toko di detail produk', async ({ page, mockApi }) => {
+    mockApi.on('GET', '/product/1', ok(makeProduct(1, { merchant_name: 'Juragan Akun', merchant_logo: LOGO })))
+    await gotoHydrated(page, '/product/1')
+    await expect(photos(page, LOGO).first()).toBeVisible()
+    await expectNoOnlineStatus(page)
+  })
 })

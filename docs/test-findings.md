@@ -119,6 +119,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-97 | `/category`, beranda | **"Lihat Semua" di beranda tidak menampilkan produk**: `/category` baru memuat produk setelah kategori dipilih; tautan footer "Semua Produk" juga | Sedang | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Tanpa kategori, halaman menampilkan semua produk sesuai `sort`. Tes di `catalog.spec.ts` dan `mobile-layout.spec.ts`. |
 | F-98 | Beranda, daftar kategori | **Halaman bergeser ke samping sampai 15 px** di lebar 1024–1310 px: panah carousel keluar dari card dan layar | Rendah | SELESAI | Ditemukan saat cek PL-04 di staging 2026-12-17. Panah dipindah ke dalam card. Tes di `mobile-layout.spec.ts`. |
 | F-99 | Detail pesanan (pembeli, seller, admin), daftar transaksi pembeli, chat admin | **Foto contoh orang lain** dari `github.com`, `picsum.photos`, dan `pravatar.cc` tampil sebagai foto pembeli, toko, dan admin | Sedang | SELESAI | Ditemukan Claude saat mengerjakan F-96, diganti atas permintaan pemilik 2026-12-17. Foto pembeli/logo toko dari BE, atau inisialnya. Tes di `user-avatar.spec.ts`. |
+| F-100 | Pesanan, chat pembeli/seller/admin, detail produk | **Status online palsu**: titik hijau di setiap foto dan tulisan "Aktif" di kepala chat dipasang tetap di kode, bukan status sebenarnya | Rendah | SELESAI | Ditemukan Claude saat mengerjakan F-99, dihapus atas permintaan pemilik 2026-12-17. Tes di `user-avatar.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1284,3 +1285,11 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Perbaikan:** pembeli memakai `buyer_avatar_url`, penjual memakai `merchant_logo`, dengan inisial nama sebagai pengganti bila kosong atau gagal dimuat. Pesan admin di diskusi hanya memakai inisial karena BE tidak mengirim foto admin.
 - **Belum diubah:** `components/app/TransactionItem.vue` dan `components/app/MerchantProduct.vue` masih berisi foto contoh, tetapi tidak dipakai halaman mana pun.
 - **Tes:** `user-avatar.spec.ts` (8 tes, semuanya merah di kode lama), termasuk pengecekan bahwa tidak ada gambar yang diminta ke situs luar.
+
+## F-100 — Status online palsu di foto dan chat
+
+- **Lokasi:** `pages/chat/index.vue`, `pages/seller/chat/index.vue`, `pages/admin/chat/index.vue`, `pages/transaction/[id].vue`, `pages/transaction/index.vue`, `pages/seller/order/[id].vue`, `pages/admin/order/[id].vue`, `pages/product/[id].vue`
+- **Status:** SELESAI (2026-12-17)
+- **Gejala:** setiap avatar memakai `:chip` hijau dan kepala chat menampilkan "Aktif", padahal BE tidak punya data status online. Pengguna bisa mengira lawan bicaranya sedang online.
+- **Perbaikan:** titik hijau dan tulisan "Aktif" dihapus. Bila status online dibutuhkan, BE harus mengirim datanya dulu.
+- **Tes:** `user-avatar.spec.ts` → "Tanpa status online palsu (F-100)" (8 tes, semuanya merah di kode lama).

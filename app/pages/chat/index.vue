@@ -93,10 +93,6 @@
                     <div class="flex-shrink-0">
                       <UAvatar
                         :src="getImageUrl(conversation?.merchant.logo_url)"
-                        :chip="{
-                          inset: true,
-                          color: 'success'
-                        }"
                         size="xs"
                       />                  
                     </div>
@@ -139,16 +135,11 @@
                       <div class="flex-shrink-0">
                         <UAvatar
                           :src="getImageUrl(selectedConversation?.merchant.logo_url)"
-                          :chip="{
-                            inset: true,
-                            color: 'success'
-                          }"
                           size="2xl"
                         />                  
                       </div>
                       <div class="min-w-0 flex-1">
                         <p class="truncate text-lg font-medium text-white">{{ selectedConversation?.merchant.name }}</p>
-                        <p class="truncate text-xs text-white">Aktif</p>
                       </div>
                     </div>
                     <div class="flex items-center justify-between rounded-t-lg gap-2 ">

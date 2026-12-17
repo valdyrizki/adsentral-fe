@@ -31,10 +31,6 @@
                   <UAvatar
                   :src="getImageUrl(transaction?.product?.merchant_logo)"
                   :alt="transaction?.product?.merchant_name"
-                  :chip="{
-                    inset: true,
-                    color: 'success'
-                  }"
                   size="xs"
                 />
                 </div>
@@ -692,10 +688,6 @@
                       <UAvatar
                       :src="getImageUrl(transaction?.buyer_avatar_url)"
                       :alt="orderDiscussion.username"
-                      :chip="{
-                        inset: true,
-                        color: 'success'
-                      }"
                       size="xs"
                     />
                     </div>
@@ -727,10 +719,6 @@
                       <UAvatar
                       :src="getImageUrl(transaction?.product.merchant_logo)"
                       :alt="transaction?.product.merchant_name"
-                      :chip="{
-                        inset: true,
-                        color: 'success'
-                      }"
                       size="xs"
                     />
                     </div>
@@ -767,10 +755,6 @@
                     <div>
                       <UAvatar
                       :alt="orderDiscussion.username"
-                      :chip="{
-                        inset: true,
-                        color: 'success'
-                      }"
                       size="xs"
                     />
                     </div>
