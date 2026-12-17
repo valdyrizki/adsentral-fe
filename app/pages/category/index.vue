@@ -51,18 +51,17 @@
     </section>
 
     <!-- ===== PRODUCTS ===== -->
-    <section
-      v-if="selectedCategoryId"
-      class="m-1 sm:m-3 border rounded-2xl border-primary-200 bg-gray-100"
-    >
+    <section id="produk" class="m-1 sm:m-3 border rounded-2xl border-primary-200 bg-gray-100">
       <div class="p-4">
         <!-- Header -->
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold">
+          <h2 v-if="selectedCategoryId" class="text-lg font-semibold">
             Produk di kategori
             <span class="text-primary">{{ selectedCategoryName }}</span>
           </h2>
+          <h2 v-else class="text-lg font-semibold">Semua Produk</h2>
           <UButton
+            v-if="selectedCategoryId"
             icon="i-heroicons-x-mark-20-solid"
             variant="ghost"
             size="sm"
@@ -111,7 +110,7 @@
           <UAlert
             v-else-if="!productsPagination?.content?.length"
             title="Tidak ada produk"
-            description="Belum ada produk untuk kategori ini."
+            :description="selectedCategoryId ? 'Belum ada produk untuk kategori ini.' : 'Belum ada produk tersedia saat ini'"
             icon="lucide:history"
             color="neutral"
           />
@@ -161,7 +160,7 @@ definePageMeta({
 // ===== ROUTE & API =====
 const route = useRoute()
 const router = useRouter()
-const { fetchProductsByCategoryId } = useProductsApi()
+const { getProducts, fetchProductsByCategoryId } = useProductsApi()
 const { fetchCategories } = useCategoryApi()
 
 // ===== STATE — initialize dari URL query (shareable URL & restore on refresh) =====
@@ -203,7 +202,9 @@ const {
 } = await useAsyncData<PageResponse<ProductResponse> | null>(
   () => `products-by-category-${selectedCategoryId.value ?? 'none'}`,
   async () => {
-    if (!selectedCategoryId.value) return null
+    if (!selectedCategoryId.value) {
+      return await getProducts(page.value, perPageValue.value, keyword.value, sortBy.value)
+    }
 
     return await fetchProductsByCategoryId(
       selectedCategoryId.value,
@@ -219,6 +220,7 @@ const {
 // ===== URL SYNC + REFRESH =====
 async function syncUrl() {
   await router.push({
+    hash: route.hash, // dari "Lihat Semua" di beranda (#produk); tanpa ini layar melompat ke atas
     query: {
       cat: selectedCategoryId.value || undefined,
       search: search.value.trim() || undefined,

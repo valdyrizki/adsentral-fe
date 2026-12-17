@@ -71,7 +71,7 @@ Publik / buyer:
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
 | `fetchHomeProducts` | `/products/home` (publik): `best_sellers`, `recommended`, `newest` (`HomeProductsResponse`, PL-04); hanya yang bisa dibeli sekarang, bagian kosong = jangan tampilkan | `components/app/ProductList.vue` |
-| `getProducts` | `/products` (tanpa produk toko yang libur/ditangguhkan) | `pages/search` |
+| `getProducts` | `/products` (tanpa produk toko yang libur/ditangguhkan) | `pages/search`, `pages/category` (belum ada kategori dipilih) |
 | `fetchProductById` | `/product/{id}` | `pages/product/[id].vue` |
 | `fetchProductsByCategoryId` | `/product/category/{id}` | `pages/category/*` |
 | `fetchProductsByMerchantId` | `/products/merchant/{merchantId}` | `pages/merchant/[id].vue`, halaman chat, `ChatProductModal` |

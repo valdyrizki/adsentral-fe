@@ -6,7 +6,7 @@
         <AppHeaderSection
           title="Produk"
           description="Cari produk yang kamu cari disini!"
-          to="/category"
+          to="/category#produk"
           icon="material-symbols:shopping-bag-sharp"
         />
         <USeparator />
@@ -85,21 +85,21 @@ const sections = computed(() => [
   {
     title: 'Terlaris',
     description: 'Paling banyak dipesan dalam 30 hari terakhir',
-    to: '/category?sort=terlaris',
+    to: '/category?sort=terlaris#produk',
     icon: 'lucide:flame',
     products: home.value?.best_sellers ?? [],
   },
   {
     title: 'Rekomendasi',
     description: 'Produk pilihan yang siap dibeli sekarang',
-    to: '/category',
+    to: '/category#produk',
     icon: 'material-symbols:shopping-bag-sharp',
     products: home.value?.recommended ?? [],
   },
   {
     title: 'Baru Ditambahkan',
     description: 'Produk terbaru dari para penjual',
-    to: '/category',
+    to: '/category#produk',
     icon: 'material-symbols:fiber-new',
     products: home.value?.newest ?? [],
   },

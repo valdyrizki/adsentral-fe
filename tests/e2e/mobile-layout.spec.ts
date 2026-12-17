@@ -197,6 +197,45 @@ test('bagian produk beranda 360 px: judul dan Lihat Semua di dalam card, halaman
   expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(360)
 })
 
+test('"Lihat Semua" di beranda 360 px: langsung ke daftar produk, bukan berhenti di daftar kategori (PL-04)', async ({ page, mockApi }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  const categories = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Kategori ${i + 1}`, image_url: '/apple-touch-icon.png' }))
+  const products = Array.from({ length: 12 }, (_, i) => makeProduct(i + 1, { name: `Akun ${i + 1}` }))
+  mockApi
+    .on('GET', '/categories', ok(categories))
+    .on('GET', '/products/home', ok(homeSections({ recommended: products })))
+    .on('GET', '/products', ok({ ...emptyPage(), content: products, total_elements: 12, total_pages: 1 }))
+
+  await gotoHydrated(page, '/')
+  await main(page).locator('section', { has: page.getByRole('heading', { name: 'Rekomendasi' }) }).getByRole('link', { name: 'Lihat Semua' }).click()
+  await expect(page).toHaveURL(/\/category/)
+  await expect(main(page).getByRole('heading', { name: 'Semua Produk' })).toBeInViewport()
+
+  // mencari atau mengurutkan mengubah URL: layar tidak boleh melompat kembali ke daftar kategori
+  await main(page).getByPlaceholder('Cari produk...').fill('Akun')
+  await expect(page).toHaveURL(/search=Akun/)
+  await page.waitForTimeout(500)
+  await expect(main(page).getByRole('heading', { name: 'Semua Produk' })).toBeInViewport()
+})
+
+// Di bawah lg lebar card 672 px, di atasnya hampir selebar layar: panah bawaan UCarousel (48 px di luar card) melewati tepi layar
+for (const width of [660, 1100, 1280]) {
+  test(`panah daftar kategori beranda ${width} px: di dalam card, halaman tidak melebar`, async ({ page, mockApi }) => {
+    await page.setViewportSize({ width, height: 800 })
+    const categories = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Kategori ${i + 1}`, image_url: '/apple-touch-icon.png' }))
+    mockApi.on('GET', '/categories', ok(categories)).on('GET', '/products/home', ok(homeSections()))
+
+    await gotoHydrated(page, '/')
+    const card = (await main(page).locator('div.border.rounded-2xl', { has: page.getByRole('heading', { name: 'Category' }) }).boundingBox())!
+    for (const name of ['Prev', 'Next']) {
+      const box = (await main(page).getByRole('button', { name, exact: true }).boundingBox())!
+      expect(box.x, `${name}: tepi kiri`).toBeGreaterThanOrEqual(card.x)
+      expect(box.x + box.width, `${name}: tepi kanan`).toBeLessThanOrEqual(card.x + card.width)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), 'lebar halaman').toBeLessThanOrEqual(width)
+  })
+}
+
 // F-86, F-87: menu drawer di layar HP (UAT manusia 2026-12-12)
 async function openDrawer(page: Page) {
   await page.getByRole('banner').getByRole('button', { name: 'Buka menu' }).click()

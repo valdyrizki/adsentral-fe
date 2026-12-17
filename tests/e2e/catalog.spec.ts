@@ -61,7 +61,7 @@ test.describe('Beranda', () => {
     await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris' })).toHaveCount(6)
     await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris 1' })).toHaveAttribute('href', '/product/1')
     await expect(section(page, 'Terlaris').getByText('25.000').first()).toBeVisible()
-    await expect(section(page, 'Terlaris').getByRole('link', { name: 'Lihat Semua' })).toHaveAttribute('href', '/category?sort=terlaris')
+    await expect(section(page, 'Terlaris').getByRole('link', { name: 'Lihat Semua' })).toHaveAttribute('href', '/category?sort=terlaris#produk')
     await expect(section(page, 'Rekomendasi').locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/11')
     await expect(section(page, 'Baru Ditambahkan').locator('a', { hasText: 'Akun Spotify' })).toHaveAttribute('href', '/product/21')
     const titles = await m.locator('#produk').getByRole('heading', { level: 2 }).allTextContents()
@@ -226,6 +226,44 @@ test.describe('Detail produk', () => {
 })
 
 test.describe('Kategori, toko & pencarian', () => {
+  test('/category tanpa kategori: semua produk sesuai urutan di URL; pilih kategori menyaring, Hapus filter kembali', async ({ page, mockApi }) => {
+    const all: URLSearchParams[] = []
+    const inGame: URLSearchParams[] = []
+    mockApi
+      .on('GET', '/categories', ok(CATEGORIES))
+      .on('GET', '/products', (_r, url) => {
+        all.push(url.searchParams)
+        return ok(pageOf([makeProduct(1, { name: 'Akun Netflix' }), makeProduct(7, { name: 'Akun Mobile Legends' })]))
+      })
+      .on('GET', '/product/category/3', (_r, url) => {
+        inGame.push(url.searchParams)
+        return ok(pageOf([makeProduct(7, { name: 'Akun Mobile Legends' })]))
+      })
+
+    await gotoHydrated(page, '/category?sort=terlaris')
+    const m = main(page)
+    await expect(m.getByRole('heading', { name: 'Semua Produk' })).toBeVisible()
+    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/1')
+    expect(all.at(-1)?.get('sort')).toBe('terlaris')
+    await expect(m.getByRole('button', { name: 'Hapus filter' })).toHaveCount(0)
+
+    await m.locator('.cursor-pointer', { hasText: 'Game' }).click()
+    await expect(m.getByRole('heading', { name: 'Produk di kategori Game' })).toBeVisible()
+    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toHaveCount(0)
+    expect(inGame.at(-1)?.get('sort')).toBe('terlaris')
+
+    await m.getByRole('button', { name: 'Hapus filter' }).click()
+    await expect(m.getByRole('heading', { name: 'Semua Produk' })).toBeVisible()
+    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toBeVisible()
+  })
+
+  test('/category tanpa kategori dan belum ada produk: keterangan kosong tanpa menyebut kategori', async ({ page, mockApi }) => {
+    mockApi.on('GET', '/categories', ok(CATEGORIES)).on('GET', '/products', ok(pageOf([])))
+
+    await gotoHydrated(page, '/category')
+    await expect(main(page).getByText('Belum ada produk tersedia saat ini')).toBeVisible()
+  })
+
   test('/category/[id]: produk kategori dari BE', async ({ page, mockApi }) => {
     const queries: URLSearchParams[] = []
     mockApi
