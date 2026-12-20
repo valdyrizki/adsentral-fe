@@ -61,7 +61,7 @@ export const usePaymentApi = () => {
     }
   }
 
-  // Admin: cancel payment (berlaku untuk DEPOSIT maupun TRANSACTION)
+  // Cancel payment (DEPOSIT maupun TRANSACTION): admin, atau pembeli untuk checkout miliknya (F-103)
   const fetchCancelPayment = async (paymentId: string): Promise<void> => {
     const res = await api<WebResponse<void>>(`/payment/cancel/${paymentId}`, {
       method: 'POST',

@@ -369,6 +369,15 @@ test.describe('Detail pesanan seller', () => {
     // ^...$: jangan ikut cocok dengan stempel waktu created_at saat tes jalan pukul 22–23
     await expect(main(page).getByText(/^2[23]:\d{2}:\d{2}$/)).toBeVisible({ timeout: 3000 })
   })
+
+  test('UNPAID: kotak pesan diganti keterangan diskusi dibuka setelah pembayaran (F-104)', async ({ page, mockApi }) => {
+    mockSellerDetail(mockApi, () => makeTx('TX-1', 'PAY-1', { status: 'UNPAID', created_at: hoursAgo(1) }))
+
+    await gotoHydrated(page, '/seller/order/TX-1')
+    await expect(main(page).getByText('Diskusi pesanan dibuka setelah pembayaran diterima.')).toBeVisible()
+    await expect(main(page).getByPlaceholder('Tulis pesan disini...')).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: 'Kirim Pesan' })).toHaveCount(0)
+  })
 })
 
 test.describe('Diskusi pesanan (seller): gagal muat & pesan baru', () => {

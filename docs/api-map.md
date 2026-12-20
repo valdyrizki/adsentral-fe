@@ -221,7 +221,7 @@ Filter list: hanya **satu** nilai `status` per request (`'ALL'` = tanpa paramete
 | `uploadPaymentProof` | POST `/payment/proof/{paymentId}` | buyer | — |
 | `fetchAllPayments` | `/payment/all` | admin | `pages/admin/payment` |
 | `fetchConfirmPayment` | POST `/payment/confirm/{paymentId}` | admin | `pages/admin/payment/*` |
-| `fetchCancelPayment` | POST `/payment/cancel/{paymentId}` | admin | `pages/admin/payment/*` |
+| `fetchCancelPayment` | POST `/payment/cancel/{paymentId}` | admin; buyer untuk checkout transfer manual miliknya (F-103) | `pages/admin/payment/*`, `pages/payment/[id].vue` |
 | `fetchRejectPayment` | POST `/payment/reject/{paymentId}` | admin | — |
 
 **`payment-method.ts` → `usePaymentMethodApi`** · types: `types/payment-method/*`

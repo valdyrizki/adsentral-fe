@@ -779,7 +779,9 @@
       </div>
     </div>
 
-    <div class="mt-4 w-full bg-gray-100 p-2 rounded-lg overflow-hidden " v-if="transaction?.status !== 'COMPLETE' && transaction?.status !== 'REJECTED' && transaction?.status !== 'EXPIRED' && transaction?.status !== 'CANCELLED' && transaction?.status !== 'REFUNDED'">
+    <!-- F-104: BE menolak diskusi sebelum pembayaran diterima (409), untuk pembeli, penjual, maupun admin -->
+    <p v-if="transaction?.status === 'UNPAID'" class="mt-4 w-full bg-gray-100 p-3 rounded-lg text-center text-sm text-gray-500">Diskusi pesanan dibuka setelah pembayaran diterima.</p>
+    <div class="mt-4 w-full bg-gray-100 p-2 rounded-lg overflow-hidden " v-if="transaction?.status !== 'UNPAID' && transaction?.status !== 'COMPLETE' && transaction?.status !== 'REJECTED' && transaction?.status !== 'EXPIRED' && transaction?.status !== 'CANCELLED' && transaction?.status !== 'REFUNDED'">
       <div class="flex flex-col gap-4 text-center">
         <div>
           <h1 class="font-medium">Kirim Pesan / Orderan</h1>

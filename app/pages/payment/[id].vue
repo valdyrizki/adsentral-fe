@@ -377,6 +377,20 @@
                   variant="subtle"
                   class="mt-4"
                 />
+                <!-- F-103: hanya transfer manual. Tagihan Tripay yang dibatalkan masih bisa dibayar di Tripay, jadi pembatalannya keputusan terpisah. -->
+                <div v-if="payment.status === 'UNPAID' && payment.payment_method?.id === 'MANUAL_BANK'" class="mt-3 space-y-2">
+                  <p class="text-xs text-gray-500">Semua pesanan di pembayaran ini ikut dibatalkan dan stoknya dikembalikan.</p>
+                  <UButton
+                    icon="material-symbols:cancel"
+                    color="error"
+                    variant="outline"
+                    size="sm"
+                    :loading="cancelling"
+                    @click="handleCancel"
+                  >
+                    Batalkan Pembayaran
+                  </UButton>
+                </div>
               </div>
             </template>
 
@@ -485,7 +499,7 @@ definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const toast = useToast()
-const { fetchPaymentById, fetchTxByPaymentId, cancelPayment } = usePaymentApi()
+const { fetchPaymentById, fetchTxByPaymentId, cancelPayment, fetchCancelPayment } = usePaymentApi()
 const paymentNow = usePaymentNow()
 const { confirm, close } = useConfirm()
 const { fetchPublicSystemSettingByGroup } = useSystemSettingApi()
@@ -570,9 +584,12 @@ const {
 const cancelling = ref(false)
 
 async function handleCancel() {
+  const isCheckout = payment.value?.payment_type === 'TRANSACTION'
   const yes = await confirm({
     title: 'Batalkan Pembayaran?',
-    message: 'Pembayaran yang dibatalkan tidak dapat diurungkan. Yakin?',
+    message: isCheckout
+      ? 'Semua pesanan di pembayaran ini ikut dibatalkan dan tidak dapat diurungkan. Jangan transfer setelah dibatalkan. Yakin?'
+      : 'Pembayaran yang dibatalkan tidak dapat diurungkan. Yakin?',
     confirmText: 'Ya, Batalkan',
     cancelText: 'Tidak',
     confirmColor: 'error',
@@ -580,7 +597,8 @@ async function handleCancel() {
   if (!yes) return
   cancelling.value = true
   try {
-    await cancelPayment(paymentId.value)
+    // deposit lewat endpoint deposit; checkout lewat /payment/cancel (BE mengembalikan stok dan melepas voucher)
+    await (isCheckout ? fetchCancelPayment : cancelPayment)(paymentId.value)
     toast.add({ title: 'Pembayaran berhasil dibatalkan', color: 'success', icon: 'i-heroicons-check-circle' })
     await refresh()
   } catch (err: any) {

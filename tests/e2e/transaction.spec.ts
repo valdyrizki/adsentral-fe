@@ -339,6 +339,15 @@ test.describe('Detail transaksi buyer', () => {
     await expect(main(page).getByText(/^0[12]:\d{2}:\d{2}$/)).toBeVisible()
     await expect(main(page).getByRole('link', { name: 'Lakukan Pembayaran' })).toHaveAttribute('href', '/payment/PAY-1')
   })
+
+  test('UNPAID: kotak pesan diganti keterangan diskusi dibuka setelah pembayaran (F-104)', async ({ page, mockApi }) => {
+    mockBuyerDetail(mockApi, () => makeTx('TX-1', 'PAY-1', { status: 'UNPAID', created_at: hoursAgo(1) }))
+
+    await gotoHydrated(page, '/transaction/TX-1')
+    await expect(main(page).getByText('Diskusi pesanan dibuka setelah pembayaran diterima.')).toBeVisible()
+    await expect(main(page).getByPlaceholder('Tulis pesan disini...')).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: 'Kirim Pesan' })).toHaveCount(0)
+  })
 })
 
 test.describe('Diskusi pesanan yang sudah lewat masa simpan', () => {

@@ -151,6 +151,48 @@ test.describe('Detail pembayaran (buyer)', () => {
     await expect(page.getByRole('main').getByText('Pembayaran berhasil dikonfirmasi')).toBeVisible()
   })
 
+  test('buyer membatalkan checkout transfer manual yang belum dibayar: semua pesanan ikut batal (F-103)', async ({ page, mockApi }) => {
+    let payment = makePayment('PAY-C1')
+    let txs = [makeTx('TX-C1', 'PAY-C1'), makeTx('TX-C2', 'PAY-C1')]
+    mockBuyerPayment(mockApi, payment, txs)
+    mockApi.on('GET', '/payment/PAY-C1', () => ok(payment))
+    mockApi.on('GET', '/tx/payment/PAY-C1', () => ok(page1(txs)))
+
+    const calls: string[] = []
+    mockApi.on('POST', '/balance/deposit/cancel/PAY-C1', () => (calls.push('deposit'), fail(400, 'Deposit not found')))
+    mockApi.on('POST', '/payment/cancel/PAY-C1', () => {
+      calls.push('payment')
+      payment = { ...payment, status: 'CANCELLED' }
+      txs = txs.map(t => ({ ...t, status: 'CANCELLED' }))
+      return ok(null)
+    })
+
+    await gotoHydrated(page, '/payment/PAY-C1')
+    const main = page.getByRole('main')
+    await expect(main.getByText('Semua pesanan di pembayaran ini ikut dibatalkan')).toBeVisible()
+
+    await main.getByRole('button', { name: 'Batalkan Pembayaran' }).click()
+    await expect(page.getByRole('dialog')).toContainText('Jangan transfer setelah dibatalkan')
+    await confirmDialog(page, 'Batalkan Pembayaran?', 'Ya, Batalkan')
+
+    await expect(page.getByText('Pembayaran berhasil dibatalkan').first()).toBeVisible()
+    expect(calls).toEqual(['payment'])
+    await expect(main.getByText('Pesanan Dibatalkan')).toHaveCount(2)
+    await expect(main.getByRole('button', { name: 'Batalkan Pembayaran' })).toHaveCount(0)
+  })
+
+  test('checkout payment gateway atau yang sudah dibayar tidak punya tombol batal (F-103)', async ({ page, mockApi }) => {
+    mockBuyerPayment(mockApi, makePayment('PAY-G1', { method: 'TRIPAY', unique_code: null, pay_code: '8800' }))
+    await gotoHydrated(page, '/payment/PAY-G1')
+    await expect(page.getByRole('main').getByText('8800')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('button', { name: 'Batalkan Pembayaran' })).toHaveCount(0)
+
+    mockBuyerPayment(mockApi, makePayment('PAY-P1', { status: 'PAID', paid_at: new Date().toISOString() }))
+    await gotoHydrated(page, '/payment/PAY-P1')
+    await expect(page.getByRole('main').getByText('Tanggal Dibayar')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('button', { name: 'Batalkan Pembayaran' })).toHaveCount(0)
+  })
+
   test('deposit kedaluwarsa menampilkan keterangan (F-08)', async ({ page, mockApi }) => {
     mockBuyerPayment(mockApi, makePayment('DEP-3', { payment_type: 'DEPOSIT', status: 'EXPIRED' }))
 
