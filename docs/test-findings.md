@@ -121,6 +121,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-99 | Detail pesanan (pembeli, seller, admin), daftar transaksi pembeli, chat admin | **Foto contoh orang lain** dari `github.com`, `picsum.photos`, dan `pravatar.cc` tampil sebagai foto pembeli, toko, dan admin | Sedang | SELESAI | Ditemukan Claude saat mengerjakan F-96, diganti atas permintaan pemilik 2026-12-17. Foto pembeli/logo toko dari BE, atau inisialnya. Tes di `user-avatar.spec.ts`. |
 | F-100 | Pesanan, chat pembeli/seller/admin, detail produk | **Status online palsu**: titik hijau di setiap foto dan tulisan "Aktif" di kepala chat dipasang tetap di kode, bukan status sebenarnya | Rendah | SELESAI | Ditemukan Claude saat mengerjakan F-99, dihapus atas permintaan pemilik 2026-12-17. Tes di `user-avatar.spec.ts`. |
 | F-101 | Buat Toko, halaman toko, Panduan Berjualan | **Ikon toko kosong** di breadcrumb dan tombol daftar: `i-heroicons-store` tidak ada di koleksi heroicons | Rendah | SELESAI | Ditemukan saat cek log FE di staging 2026-12-17. Diganti `i-heroicons-building-storefront`. Tes di `icons.spec.ts`. |
+| F-102 | Dashboard seller, kartu Status Penalty Akun | **Poin aktif tampil 0** padahal BE mencatat 5 dan statusnya "Peringatan": badge membaca `penalty_points` dari data toko yang disimpan browser sejak login, bukan dari status penalty terbaru. Dengan poin di bawah 5 kartunya bahkan bisa tidak muncul, dan bila muncul tertulis "Tidak ada penalty aktif" | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia M-20 di staging 2026-12-20. Poin dan syarat tampil kartu diambil dari `/user/penalty/stat`. Tes di `seller-dashboard.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1302,3 +1303,11 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Gejala:** log FE staging mencatat `[Icon] failed to load icon heroicons:store`. Nama ikon yang salah tidak membuat build gagal, ikonnya hanya kosong di layar.
 - **Perbaikan:** diganti `i-heroicons-building-storefront`, ikon toko yang sudah dipakai di halaman lain.
 - **Tes:** `icons.spec.ts` memeriksa semua nama ikon di `app/` terhadap koleksi yang dibundel, merah di nama lama.
+
+## F-102 — Poin aktif di dashboard seller tampil 0
+
+- **Lokasi:** `app/pages/seller/dashboard/index.vue` (kartu Status Penalty Akun)
+- **Status:** SELESAI (2026-12-20)
+- **Gejala:** setelah penjual menolak pesanan (M-20), DB staging mencatat 5 poin aktif dan status `WARNING`, tetapi kartu menampilkan "Peringatan · 0 poin aktif". Status diambil dari `/user/penalty/stat` (selalu terbaru), sedangkan angka poin dan syarat tampil kartu diambil dari `merchantStore.merchant.penalty_points`. Store itu disimpan di cookie sejak login dan `setMyMerchant()` tidak memuat ulang bila sudah terisi, jadi poin tertinggal. Dengan poin di bawah 5 (status `NONE`) kartu bisa tidak muncul sama sekali, dan bila muncul tertulis "Tidak ada penalty aktif".
+- **Perbaikan:** poin dan syarat tampil kartu memakai `penaltyStat.active_points`, angka yang sama dengan dasar status dan notifikasi penalti BE. Keterangan status normal diganti: poin penalty hangus sendiri setelah masa berlakunya.
+- **Tes:** `seller-dashboard.spec.ts` (3 tes baru): cookie toko lama berisi 0 poin tetap menampilkan 5 poin (merah di kode lama, sama dengan layar UAT); 4 poin dengan status normal tetap tampil tanpa "Tidak ada penalty aktif" (merah di kode lama, kartu tidak muncul); tanpa poin kartu tidak tampil.

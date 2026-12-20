@@ -106,8 +106,9 @@
       </div>
     </ClientOnly>
 
-    <!-- Penalty Status Card -->
-    <UCard v-if="penaltyStat && (penaltyStat.suspend_status !== 'NONE' || (merchantStore.merchant?.penalty_points ?? 0) > 0)"
+    <!-- Penalty Status Card: poin dari penaltyStat (terbaru), bukan merchantStore yang tersimpan di browser sejak login (F-102).
+         active_points, bukan active_point_merchant: status dan notifikasi penalti BE dihitung dari angka ini. -->
+    <UCard v-if="penaltyStat && (penaltyStat.suspend_status !== 'NONE' || penaltyStat.active_points > 0)"
       class="shadow-sm border"
       :class="{
         'border-red-200 bg-red-50': penaltyStat.suspend_status === 'PERMANENT_SUSPENDED' || penaltyStat.suspend_status === 'SUSPENDED',
@@ -159,7 +160,7 @@
               variant="subtle"
               size="xs"
             >
-              {{ merchantStore.merchant?.penalty_points ?? 0 }} poin aktif
+              {{ penaltyStat.active_points }} poin aktif
             </UBadge>
             <UBadge v-if="penaltyStat.verified_seller" color="primary" variant="subtle" size="xs" icon="mdi:check-decagram">
               Seller Terverifikasi
@@ -173,7 +174,7 @@
                 ? `Disuspend hingga ${dayjs(penaltyStat.suspend_until).format('DD MMM YYYY')}. Aktivitas toko dibatasi.`
                 : penaltyStat.suspend_status === 'WARNING'
                 ? 'Anda memiliki poin penalty aktif. Pelanggaran lebih lanjut dapat menyebabkan suspensi.'
-                : 'Akun Anda dalam kondisi baik. Tidak ada penalty aktif.'
+                : 'Akun Anda dalam kondisi baik. Poin penalty hangus sendiri setelah masa berlakunya.'
             }}
           </p>
         </div>
