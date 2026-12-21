@@ -19,6 +19,7 @@ Berlaku sejak: [TANGGAL BERLAKU]
 | **Komunikasi** | pesan chat, diskusi pesanan, lampiran, notifikasi | memakai layanan |
 | **Produk yang dibeli/dijual** | data login dan isi akun yang dijual | Penjual mengunggah stok; Pembeli menerima pesanan |
 | **Teknis** | alamat IP dan jenis perangkat/browser saat login, waktu login terakhir | login |
+| **Verifikasi anti-bot** | alamat IP serta sinyal browser dan perangkat yang diperiksa Cloudflare Turnstile untuk membedakan manusia dari bot. Kami hanya menerima hasilnya (lolos atau gagal) dan tidak menyimpan sinyal tersebut | mendaftar akun dan meminta kode reset password |
 
 **Data pribadi yang bersifat spesifik** menurut UU PDP, yaitu data yang dapat menimbulkan dampak lebih besar bila bocor: foto wajah untuk verifikasi identitas, serta data keuangan (rekening, saldo). Kami melindunginya dengan pengamanan tambahan (§6).
 
@@ -34,6 +35,7 @@ Kami **tidak** mengumpulkan data kartu kredit/debit. Pembayaran lewat payment ga
 | Menyelesaikan sengketa dan klaim garansi | transaksi, komunikasi | pelaksanaan perjanjian; kepentingan yang sah |
 | Menegakkan S&K (penalti, penangguhan) | transaksi, komunikasi | kepentingan yang sah |
 | Mengirim notifikasi layanan dan email pemulihan akun | akun | pelaksanaan perjanjian |
+| Mencegah pendaftaran akun otomatis (bot) dan penyalahgunaan email pemulihan akun | verifikasi anti-bot | kepentingan yang sah (keamanan layanan) |
 | Memenuhi kewajiban hukum (pembukuan, pajak, permintaan aparat yang sah) | transaksi, akun | kewajiban hukum |
 
 Kami **tidak menjual** data pribadi Anda dan tidak memakainya untuk iklan pihak ketiga.
@@ -44,7 +46,7 @@ Kami **tidak menjual** data pribadi Anda dan tidak memakainya untuk iklan pihak 
 |---|---|
 | **Pengguna lain** | publik: username, nama dan profil toko, Produk, ulasan. Lawan transaksi: data yang diperlukan untuk pesanan (pesan, diskusi, isi Produk bagi Pembeli). Data verifikasi, rekening, email, dan nomor telepon **tidak** ditampilkan ke pengguna lain |
 | **Tim Adsentral (CS/admin)** | data yang diperlukan untuk tugasnya: transaksi, sengketa, verifikasi, penarikan. Terikat kewajiban kerahasiaan |
-| **Penyedia layanan kami** (pemroses data) | Tripay (pemrosesan pembayaran); Cloudflare (penyimpanan file); [PENYEDIA SERVER] (server dan database); [PENYEDIA EMAIL] (pengiriman email) |
+| **Penyedia layanan kami** (pemroses data) | Tripay (pemrosesan pembayaran); Cloudflare (penyimpanan file; verifikasi anti-bot di halaman daftar dan lupa password); [PENYEDIA SERVER] (server dan database); [PENYEDIA EMAIL] (pengiriman email) |
 | **Aparat/otoritas** | hanya atas permintaan tertulis yang sah menurut hukum |
 
 Sebagian penyedia layanan dapat menyimpan data di luar Indonesia. Bila demikian, kami memastikan perlindungan yang setara sesuai UU PDP.
@@ -89,7 +91,7 @@ Bila terjadi kegagalan pelindungan data pribadi, kami akan memberi tahu Anda dan
 
 ## 8. Cookie dan penyimpanan lokal
 
-Situs kami menyimpan token login di perangkat Anda agar Anda tetap masuk.
+Situs kami menyimpan token login di perangkat Anda agar Anda tetap masuk. Halaman daftar dan lupa password juga memuat script verifikasi anti-bot dari Cloudflare.
 
 ## 9. Anak
 

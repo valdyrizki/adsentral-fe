@@ -43,6 +43,8 @@
         </span>
       </label>
 
+      <AppTurnstile ref="captcha" v-model="captchaToken" />
+
       <!-- 429 RATE_LIMITED: tombol dikunci selama hitung mundur dari BE -->
       <UAlert
         v-if="rateLimitMessage"
@@ -52,7 +54,7 @@
         :title="rateLimitMessage"
         data-testid="register-block-alert"
       />
-      <UButton :loading="loading" :disabled="cooldownActive || !acceptedTerms" type="submit" size="lg" class="w-full flex justify-center items-center" @click="handleRegister">
+      <UButton :loading="loading" :disabled="cooldownActive || !acceptedTerms || captchaPending" type="submit" size="lg" class="w-full flex justify-center items-center" @click="handleRegister">
         {{ cooldownActive ? `Coba lagi dalam ${cooldownLabel}` : 'Daftar' }}
       </UButton>
 
@@ -73,6 +75,12 @@ import { useUserApi } from '~/composables/api/user'
 
 const confirmPassword = ref('')
 const acceptedTerms = ref(false)
+
+// Cloudflare Turnstile (BE EP02-22): tanpa site key (dev) widget tidak tampil dan tombol tidak menunggu token
+const captcha = ref<{ reset: () => void } | null>(null)
+const captchaToken = ref<string | null>(null)
+const captchaEnabled = !!useRuntimeConfig().public.turnstileSiteKey
+const captchaPending = computed(() => captchaEnabled && !captchaToken.value)
 
 const registerRequest = reactive({
   username: '',
@@ -101,7 +109,7 @@ watch(cooldownActive, (active) => {
 })
 
 const handleRegister = async () => {
-  if (cooldownActive.value || !acceptedTerms.value) return
+  if (cooldownActive.value || !acceptedTerms.value || captchaPending.value) return
 
   console.log(registerRequest);
   
@@ -136,7 +144,11 @@ const handleRegister = async () => {
   }
 
   try {
-    const response = await registerUser({ ...registerRequest, accepted_terms: true } as RegisterRequest)
+    const response = await registerUser({
+      ...registerRequest,
+      accepted_terms: true,
+      captcha_token: captchaToken.value ?? undefined,
+    } as RegisterRequest)
 
     console.log(response)
     toast.add({
@@ -150,6 +162,8 @@ const handleRegister = async () => {
 
   } catch (e:any) {
     console.log(e)
+    // Token sudah dipakai BE (sah atau tidak), jadi apa pun errornya minta token baru untuk percobaan berikutnya
+    captcha.value?.reset()
     if (apiErrorDetail(e)?.code === 'RATE_LIMITED') {
       rateLimitMessage.value = apiErrorMessage(e)
       startCooldown(apiErrorRetryAfter(e))

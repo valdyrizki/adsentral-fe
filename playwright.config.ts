@@ -41,6 +41,8 @@ export default defineConfig({
         NUXT_PUBLIC_API_BASE: '/backend',
         NUXT_PUBLIC_BACKEND_URL: MOCK_BE_URL,
         NUXT_BACKEND_INTERNAL_URL: MOCK_BE_URL,
+        // Site key uji Cloudflare; script-nya diganti stub di fixture (support/turnstile.ts), tanpa akses internet
+        NUXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
       },
     },
   ],

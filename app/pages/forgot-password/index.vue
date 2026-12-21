@@ -55,6 +55,9 @@
               <p v-if="codeError" class="mt-1 text-sm text-red-500" data-testid="reset-code-error">{{ codeError }}</p>
             </div>
 
+            <!-- Hanya saat meminta kode (BE EP02-22); konfirmasi kode tidak memakai verifikasi -->
+            <AppTurnstile v-if="step === 'request'" ref="captcha" v-model="captchaToken" />
+
             <p v-if="formError" class="text-sm text-red-500">{{ formError }}</p>
 
             <!-- 429 RATE_LIMITED: hitung mundur dari BE. 429 tanpa kode (5 kali kode salah): hubungi admin -->
@@ -74,7 +77,7 @@
               </template>
             </UAlert>
 
-            <UButton type="submit" size="lg" class="w-full flex justify-center" :loading="loading" :disabled="cooldownActive || tooManyWrong">
+            <UButton type="submit" size="lg" class="w-full flex justify-center" :loading="loading" :disabled="cooldownActive || tooManyWrong || captchaPending">
               {{ cooldownActive ? `Coba lagi dalam ${cooldownLabel}` : step === 'request' ? 'Minta Kode Reset' : 'Reset Password' }}
             </UButton>
 
@@ -109,6 +112,12 @@ const newPassword = ref<string | null>(null)
 const loading = ref(false)
 const formError = ref<string | null>(null)
 const codeError = ref<string | null>(null)
+
+// Cloudflare Turnstile: tanpa site key (dev) widget tidak tampil dan tombol tidak menunggu token
+const captcha = ref<{ reset: () => void } | null>(null)
+const captchaToken = ref<string | null>(null)
+const captchaEnabled = !!useRuntimeConfig().public.turnstileSiteKey
+const captchaPending = computed(() => step.value === 'request' && captchaEnabled && !captchaToken.value)
 
 const blockMessage = ref<string | null>(null)
 const tooManyWrong = ref(false)
@@ -155,16 +164,18 @@ const handleRateLimited = (err: unknown) => {
 }
 
 const handleRequest = async () => {
-  if (cooldownActive.value || loading.value) return
+  if (cooldownActive.value || loading.value || captchaPending.value) return
   resetMessages()
   if (!validEmail()) return
 
   loading.value = true
   try {
-    await requestPasswordReset(email.value.trim())
+    await requestPasswordReset(email.value.trim(), captchaToken.value)
     requested.value = true
     step.value = 'confirm'
   } catch (err) {
+    // Token sekali pakai: apa pun errornya, percobaan berikutnya butuh token baru
+    captcha.value?.reset()
     if (!handleRateLimited(err)) formError.value = apiErrorMessage(err, 'Gagal meminta kode reset')
   } finally {
     loading.value = false

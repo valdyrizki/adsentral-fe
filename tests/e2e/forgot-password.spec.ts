@@ -40,7 +40,7 @@ test.describe('Minta kode reset', () => {
     await expect(alert.getByRole('link', { name: 'Hubungi admin lewat WhatsApp' })).toHaveAttribute('href', /wa\.me\/6281234567890/)
     await expect(main(page)).not.toContainText(/sudah dikirim/i)
     await expect(main(page).locator('#reset-code')).toBeVisible()
-    expect(body).toEqual({ email: 'tidak-terdaftar@test.local' })
+    expect(body).toEqual({ email: 'tidak-terdaftar@test.local', captcha_token: 'turnstile-token-1' })
   })
 
   test('429 RATE_LIMITED: pesan BE & tombol dikunci dengan hitung mundur', async ({ page, mockApi }) => {

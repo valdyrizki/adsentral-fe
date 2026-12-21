@@ -14,6 +14,8 @@ services:
       NITRO_HOST: 0.0.0.0
       NUXT_PUBLIC_API_BASE: /backend
       NUXT_PUBLIC_BACKEND_URL: ${NUXT_PUBLIC_BACKEND_URL}
+      # Site key widget Turnstile di daftar & lupa password (BE EP02-22). Wajib: tanpa widget BE menolak pendaftaran, jadi compose menolak deploy bila kosong.
+      NUXT_PUBLIC_TURNSTILE_SITE_KEY: ${NUXT_PUBLIC_TURNSTILE_SITE_KEY:?isi site key widget Cloudflare Turnstile staging (boleh kunci uji 1x00000000000000000000AA)}
       # Ditulis tetap, tanpa env: FE staging tidak boleh diarahkan ke BE production (T-52) atau ke domain publik
       # (IP klien hilang untuk rate limit).
       NUXT_BACKEND_INTERNAL_URL: http://adsentral-be-staging:8080

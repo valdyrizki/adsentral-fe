@@ -32,11 +32,11 @@ Saat menambah/mengubah endpoint, perbarui tabel terkait di file ini.
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
-| `registerUser` | POST `/user/register` dengan `accepted_terms: true` (centang S&K + privasi wajib, EP08-05; 429 `RATE_LIMITED` 10/jam per IP) | `components/form/Register.vue` |
+| `registerUser` | POST `/user/register` dengan `accepted_terms: true` (centang S&K + privasi wajib, EP08-05; 429 `RATE_LIMITED` 10/jam per IP) dan `captcha_token` dari `AppTurnstile` (BE EP02-22: 400 `CAPTCHA_INVALID`, 503 `CAPTCHA_UNAVAILABLE` saat Cloudflare gangguan; widget di-reset setelah setiap error) | `components/form/Register.vue` |
 | `fetchMe` | `/user/profile` | `stores/auth.ts`, `pages/profile` |
 | `deleteAccount` | PATCH `/user/deactivate` body `{ password }` (EP03-05): sukses → `authStore.clearAuth()` + ke beranda (sesi sudah diakhiri BE); 400 password salah; 409 `ACCOUNT_DELETION_BLOCKED` (pesan BE menyebut alasannya, `data.reasons`) | `pages/profile` (bagian Hapus Akun) |
 | `updateProfile` | PATCH `/user/profile` (ganti password: 403 `ACCOUNT_LOCKED` bila password lama salah berulang; jangan logout) | `pages/profile` |
-| `requestPasswordReset` | POST `/user/password/reset` (selalu 200; 429 `RATE_LIMITED` 5/15 menit) | `pages/forgot-password` |
+| `requestPasswordReset` | POST `/user/password/reset` dengan `captcha_token` (selalu 200 bila token sah; 400 `CAPTCHA_INVALID`, 503 `CAPTCHA_UNAVAILABLE`; 429 `RATE_LIMITED` 5/15 menit) | `pages/forgot-password` |
 | `confirmPasswordReset` | POST `/user/password/confirm` → `data.password` (400 satu pesan; 429 tanpa kode = 5 kali salah; 429 `RATE_LIMITED` 10/15 menit) | `pages/forgot-password` |
 
 **`admin-user.ts` → `useAdminUserApi`** · types: `user/AdminUserResponse`, `user/ResetCodeResponse`, `user/CreateAdminResponse`

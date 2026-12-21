@@ -79,6 +79,9 @@ export default defineNuxtConfig({
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || '/backend',
       backendUrl: process.env.NUXT_PUBLIC_BACKEND_URL || 'http://localhost:8080',
+      // Site key widget Cloudflare Turnstile di daftar & lupa password (BE EP02-22), diisi saat runtime lewat
+      // NUXT_PUBLIC_TURNSTILE_SITE_KEY. Kosong = widget tidak tampil (dev; BE tanpa secret melewati verifikasi).
+      turnstileSiteKey: '',
     }
   },
 

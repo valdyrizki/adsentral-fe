@@ -6,4 +6,6 @@ export interface RegisterRequest {
   phone_number?: string | null
   /** EP08-05: wajib true; BE menyimpan waktu + versi dokumen sebagai bukti persetujuan */
   accepted_terms: boolean
+  /** Token Cloudflare Turnstile (BE EP02-22); wajib bila BE punya secret Turnstile */
+  captcha_token?: string
 }

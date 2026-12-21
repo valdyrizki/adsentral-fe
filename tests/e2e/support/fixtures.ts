@@ -1,4 +1,5 @@
 import { test as base, expect, type Page, type Route } from '@playwright/test'
+import { TURNSTILE_SCRIPT, TURNSTILE_STUB } from './turnstile'
 
 export type Role = 'BUYER' | 'SELLER' | 'ADMIN' | 'SUPER_ADMIN'
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -107,7 +108,13 @@ export class MockApi {
   }
 }
 
-export const test = base.extend<{ mockApi: MockApi }>({
+export const test = base.extend<{ mockApi: MockApi; turnstileStub: void }>({
+  // Otomatis di semua tes, termasuk yang tidak memakai mockApi: script Cloudflare asli tidak boleh dimuat
+  turnstileStub: [async ({ page }, use) => {
+    await page.route(TURNSTILE_SCRIPT, (route) =>
+      route.fulfill({ contentType: 'application/javascript', body: TURNSTILE_STUB }))
+    await use()
+  }, { auto: true }],
   mockApi: async ({ page }, use) => {
     const mock = new MockApi(page)
     mock.asGuest()

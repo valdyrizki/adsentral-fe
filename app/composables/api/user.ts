@@ -79,9 +79,12 @@ export const useUserApi = () => {
 
   // Lupa password. BE selalu menjawab 200 untuk permintaan kode (email terdaftar atau tidak),
   // jadi jangan menyimpulkan apa pun dari jawabannya. Error dilempar apa adanya: pemanggil
-  // membaca status, `message`, dan `data.code` (RATE_LIMITED) dengan helper apiError.
-  const requestPasswordReset = async (email: string): Promise<void> => {
-    await api<WebResponse>('/user/password/reset', { method: 'POST', body: { email } })
+  // membaca status, `message`, dan `data.code` (RATE_LIMITED, CAPTCHA_INVALID, CAPTCHA_UNAVAILABLE) dengan helper apiError.
+  const requestPasswordReset = async (email: string, captchaToken?: string | null): Promise<void> => {
+    await api<WebResponse>('/user/password/reset', {
+      method: 'POST',
+      body: { email, captcha_token: captchaToken ?? undefined },
+    })
   }
 
   // Kode benar → password baru (tampilkan sekali). Kode salah/kedaluwarsa/dipakai → 400 satu pesan;
