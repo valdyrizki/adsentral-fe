@@ -43,7 +43,7 @@
         </span>
       </label>
 
-      <AppTurnstile ref="captcha" v-model="captchaToken" />
+      <AppTurnstile v-if="captchaRequired" ref="captcha" v-model="captchaToken" />
 
       <!-- 429 RATE_LIMITED: tombol dikunci selama hitung mundur dari BE -->
       <UAlert
@@ -76,11 +76,12 @@ import { useUserApi } from '~/composables/api/user'
 const confirmPassword = ref('')
 const acceptedTerms = ref(false)
 
-// Cloudflare Turnstile (BE EP02-22): tanpa site key (dev) widget tidak tampil dan tombol tidak menunggu token
+// Cloudflare Turnstile (BE EP02-22): tanpa site key (dev) atau saat admin menyalakan TURNSTILE_BYPASS, widget tidak
+// tampil dan tombol tidak menunggu token
 const captcha = ref<{ reset: () => void } | null>(null)
 const captchaToken = ref<string | null>(null)
-const captchaEnabled = !!useRuntimeConfig().public.turnstileSiteKey
-const captchaPending = computed(() => captchaEnabled && !captchaToken.value)
+const captchaRequired = useCaptchaRequired()
+const captchaPending = computed(() => captchaRequired.value && !captchaToken.value)
 
 const registerRequest = reactive({
   username: '',

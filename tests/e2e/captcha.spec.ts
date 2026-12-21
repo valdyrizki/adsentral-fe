@@ -3,11 +3,13 @@ import { blockTurnstileScript, failTurnstile, manualTurnstile, solveTurnstile, t
 import type { Page } from '@playwright/test'
 
 // Cloudflare Turnstile di daftar & minta kode reset (BE EP02-22, T-75). Token sekali pakai: setelah BE menolak, widget
-// wajib di-reset supaya percobaan berikutnya membawa token baru. BE fail-closed: Cloudflare gangguan = 503.
+// wajib di-reset supaya percobaan berikutnya membawa token baru. BE fail-closed: Cloudflare gangguan = 503, kecuali admin
+// menyalakan setting publik TURNSTILE_BYPASS: widget disembunyikan dan permintaan dikirim tanpa token.
 
 const main = (page: Page) => page.getByRole('main')
 const INVALID_MSG = 'Verifikasi keamanan gagal atau sudah kedaluwarsa. Ulangi verifikasi lalu coba lagi.'
 const UNAVAILABLE_MSG = 'Verifikasi keamanan sedang gangguan. Coba lagi beberapa saat lagi.'
+const BYPASS_ON = ok([{ key: 'TURNSTILE_BYPASS', value: 'true' }])
 
 async function fillRegister(page: Page) {
   await page.locator('#fullname').fill('Tes Daftar')
@@ -104,6 +106,41 @@ test.describe('Turnstile di register', () => {
 
     await expect(main(page).getByTestId('turnstile-error')).toContainText('Verifikasi keamanan gagal')
     await expect(submit).toBeDisabled()
+  })
+})
+
+test.describe('Turnstile dilewati admin (TURNSTILE_BYPASS)', () => {
+  test('daftar: widget tidak tampil, tombol aktif tanpa token, request tanpa captcha_token', async ({ page, mockApi }) => {
+    await manualTurnstile(page) // stub tidak memberi token sendiri: tombol aktif hanya karena bypass
+    let body: any = null
+    mockApi
+      .on('GET', '/system/settings/public', BYPASS_ON)
+      .on('POST', '/user/register', (route) => { body = route.request().postDataJSON(); return ok(null) })
+
+    await gotoHydrated(page, '/register')
+    await fillRegister(page)
+    await expect(main(page).getByTestId('turnstile')).toHaveCount(0)
+    await main(page).getByRole('button', { name: 'Daftar' }).click()
+
+    await expect(page).toHaveURL(/\/login$/)
+    expect(body).toMatchObject({ email: 'daftar@test.local', accepted_terms: true })
+    expect(body).not.toHaveProperty('captcha_token')
+  })
+
+  test('lupa password: widget tidak tampil, minta kode tanpa captcha_token', async ({ page, mockApi }) => {
+    await manualTurnstile(page)
+    let resetBody: any = null
+    mockApi
+      .on('GET', '/system/settings/public', BYPASS_ON)
+      .on('POST', '/user/password/reset', (route) => { resetBody = route.request().postDataJSON(); return ok(null) })
+
+    await gotoHydrated(page, '/forgot-password')
+    await main(page).locator('#reset-email').fill('a@test.local')
+    await expect(main(page).getByTestId('turnstile')).toHaveCount(0)
+    await main(page).getByRole('button', { name: 'Minta Kode Reset' }).click()
+
+    await expect(main(page).locator('#reset-code')).toBeVisible()
+    expect(resetBody).toEqual({ email: 'a@test.local' })
   })
 })
 

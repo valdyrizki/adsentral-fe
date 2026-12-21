@@ -56,7 +56,7 @@
             </div>
 
             <!-- Hanya saat meminta kode (BE EP02-22); konfirmasi kode tidak memakai verifikasi -->
-            <AppTurnstile v-if="step === 'request'" ref="captcha" v-model="captchaToken" />
+            <AppTurnstile v-if="step === 'request' && captchaRequired" ref="captcha" v-model="captchaToken" />
 
             <p v-if="formError" class="text-sm text-red-500">{{ formError }}</p>
 
@@ -113,11 +113,12 @@ const loading = ref(false)
 const formError = ref<string | null>(null)
 const codeError = ref<string | null>(null)
 
-// Cloudflare Turnstile: tanpa site key (dev) widget tidak tampil dan tombol tidak menunggu token
+// Cloudflare Turnstile: tanpa site key (dev) atau saat admin menyalakan TURNSTILE_BYPASS, widget tidak tampil dan tombol
+// tidak menunggu token
 const captcha = ref<{ reset: () => void } | null>(null)
 const captchaToken = ref<string | null>(null)
-const captchaEnabled = !!useRuntimeConfig().public.turnstileSiteKey
-const captchaPending = computed(() => step.value === 'request' && captchaEnabled && !captchaToken.value)
+const captchaRequired = useCaptchaRequired()
+const captchaPending = computed(() => step.value === 'request' && captchaRequired.value && !captchaToken.value)
 
 const blockMessage = ref<string | null>(null)
 const tooManyWrong = ref(false)
