@@ -18,6 +18,9 @@ test.describe('Register', () => {
     mockApi.on('POST', '/user/register', (route) => { body = route.request().postDataJSON(); return ok(null) })
 
     await gotoHydrated(page, '/register')
+    // F-107: judul halaman dulu memakai teks halaman login
+    await expect(main(page).getByRole('heading', { name: 'Daftar', exact: true })).toBeVisible()
+    await expect(main(page).getByRole('heading', { name: 'Login' })).toHaveCount(0)
     await fillRegister(page, { phone: '081234567890' })
     const submit = main(page).getByRole('button', { name: 'Daftar' })
     await expect(submit).toBeDisabled()
