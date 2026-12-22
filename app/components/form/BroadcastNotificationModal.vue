@@ -62,6 +62,19 @@
           />
         </UFormField>
 
+        <!-- URL Tindakan (F-106): satu URL untuk semua role tujuan -->
+        <UFormField label="URL Tindakan (opsional)">
+          <UInput
+            v-model="form.actionUrl"
+            placeholder="Contoh: /category atau /seller/product"
+            icon="i-heroicons-link"
+            class="w-full"
+          />
+          <template #hint>
+            <span class="text-xs text-gray-400">Berlaku untuk semua role tujuan; pilih halaman yang bisa dibuka semua role yang dipilih</span>
+          </template>
+        </UFormField>
+
         <!-- Preview Info -->
         <UAlert
           v-if="form.targetRoles.length"
@@ -127,6 +140,7 @@ const form = reactive({
   notificationType: '',
   title: '',
   message: '',
+  actionUrl: '',
 })
 
 const formErrors = reactive<Partial<Record<'targetRoles' | 'notificationType' | 'title' | 'message', string>>>({})
@@ -140,6 +154,7 @@ function resetForm() {
   form.notificationType = ''
   form.title = ''
   form.message = ''
+  form.actionUrl = ''
   Object.keys(formErrors).forEach(k => delete formErrors[k as keyof typeof formErrors])
 }
 
@@ -167,6 +182,7 @@ async function handleSubmit() {
       message: form.message.trim(),
       notification_type: form.notificationType,
       target_roles: [...form.targetRoles],
+      action_url: form.actionUrl.trim() || null,
     })
     toast.add({
       title: 'Broadcast terkirim',

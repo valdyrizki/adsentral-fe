@@ -119,6 +119,35 @@ test.describe('Notifikasi admin', () => {
     expect(BE_NOTIFICATION_TYPES).toContain(body.notification_type)
   })
 
+  test('broadcast: URL Tindakan opsional ikut terkirim, kosong dikirim null (F-106)', async ({ page, mockApi }) => {
+    const bodies: any[] = []
+    mockApi.asRole('ADMIN')
+      .on('GET', '/admin/notification', ok(pageOf([])))
+      .on('POST', '/admin/notification/broadcast', (route) => { bodies.push(route.request().postDataJSON()); return ok(null) })
+
+    await gotoHydrated(page, '/admin/notification')
+    const dialog = page.getByRole('dialog', { name: 'Broadcast Notifikasi' })
+    const send = async (title: string, url?: string) => {
+      await main(page).getByRole('button', { name: 'Broadcast' }).click()
+      await dialog.getByRole('button', { name: 'Seller' }).click()
+      await dialog.getByRole('combobox').click()
+      await page.getByRole('option').first().click()
+      await dialog.getByPlaceholder('Judul broadcast...').fill(title)
+      await dialog.getByPlaceholder('Isi pesan broadcast...').fill('Isi')
+      if (url !== undefined) await dialog.getByLabel('URL Tindakan (opsional)').fill(url)
+      await dialog.getByRole('button', { name: 'Kirim Broadcast' }).click()
+      await expect(dialog).toHaveCount(0)
+    }
+
+    await send('Dengan URL', '  /seller/product  ')
+    // modal dibuka ulang: URL sebelumnya tidak terbawa
+    await send('Tanpa URL')
+
+    expect(bodies).toHaveLength(2)
+    expect(bodies[0]).toMatchObject({ title: 'Dengan URL', target_roles: ['SELLER'], action_url: '/seller/product' })
+    expect(bodies[1]).toMatchObject({ title: 'Tanpa URL', action_url: null })
+  })
+
   test('broadcast: semua opsi tipe ada di enum BE (F-46)', async ({ page, mockApi }) => {
     const sentTypes: string[] = []
     mockApi.asRole('ADMIN')

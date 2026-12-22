@@ -124,6 +124,8 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-102 | Dashboard seller, kartu Status Penalty Akun | **Poin aktif tampil 0** padahal BE mencatat 5 dan statusnya "Peringatan": badge membaca `penalty_points` dari data toko yang disimpan browser sejak login, bukan dari status penalty terbaru. Dengan poin di bawah 5 kartunya bahkan bisa tidak muncul, dan bila muncul tertulis "Tidak ada penalty aktif" | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia M-20 di staging 2026-12-20. Poin dan syarat tampil kartu diambil dari `/user/penalty/stat`. Tes di `seller-dashboard.spec.ts`. |
 | F-103 | Detail pembayaran checkout (`/payment/[id]`) | **Tidak ada tombol "Batalkan Pembayaran"** untuk checkout transfer manual yang belum dibayar: tombol hanya muncul untuk deposit, padahal F-16 menghapus "Batalkan" UNPAID di daftar transaksi dengan alasan pembatalan dilakukan dari halaman pembayaran. Pembeli yang batal membeli harus menunggu 24 jam, stok tertahan, dan kena `BUYER_UNPAID_ABUSE` | Sedang | SELESAI | Ditemukan pemilik saat UAT manusia M-23 di staging 2026-12-20. Tombol untuk checkout `MANUAL_BANK` berstatus `UNPAID`, memanggil `POST /payment/cancel/{id}`. Checkout Tripay tetap tanpa tombol. Tes di `payment.spec.ts`. |
 | F-104 | Diskusi pesanan (pembeli, seller, admin) | **Diskusi bisa dikirim sebelum pesanan dibayar**: kotak pesan tampil dan BE menerima pesan pada transaksi `UNPAID` | Sedang | SELESAI | Keputusan pemilik saat UAT manusia M-23 di staging 2026-12-21: diskusi dibuka setelah pembayaran diterima. BE menolak 409 untuk semua peran; FE mengganti kotak pesan dengan keterangan. Tes di `transaction.spec.ts`, `seller-order.spec.ts`, `admin-order.spec.ts`. |
+| F-105 | Notifikasi admin (`/admin/notification`, badge lonceng) | **Broadcast ke role Admin tidak pernah tampil di panel admin**: notifikasinya tersimpan untuk admin, tetapi daftar dan badge admin hanya membaca tipe `ADMIN_INFO`, sedangkan form broadcast hanya menawarkan INFO/SYSTEM_INFO/WARNING/URGENT/PROMOTION. Target "Admin" juga tidak menjangkau super admin | Rendah | TERBUKA | Ditemukan pemilik saat UAT manusia M-36 di staging 2026-12-22. Pemilik memutuskan ditunda. Perbaikan yang diusulkan ada di BE (`NotificationService.getAdminNotifications`/`countUnreadAdminNotifications`): baca semua tipe kecuali `USER_INFO` dan `SELLER_INFO`, seperti panel seller. |
+| F-106 | Form broadcast notifikasi admin | **Tidak ada kolom URL Tindakan**, padahal form notifikasi satuan punya dan BE broadcast sudah menerima `action_url` | Rendah | SELESAI | Ditemukan pemilik saat UAT manusia M-36 di staging 2026-12-22. Kolom opsional ditambahkan; kosong dikirim `null`. Tes di `notification.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1329,3 +1331,18 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Gejala:** pada pesanan yang belum dibayar (`UNPAID`), pembeli, seller, dan admin melihat kotak "Kirim Pesan" dan BE menerima pesannya (BE hanya menutup `COMPLETE`, `REJECTED`, `CANCELLED`). Pemilik memutuskan diskusi baru dibuka setelah pembayaran diterima.
 - **Perbaikan:** BE menolak diskusi pada transaksi `UNPAID` dengan 409 "Pesanan belum dibayar...", untuk semua peran dan sebelum file diunggah. FE menyembunyikan kotak pesan pada status itu dan menampilkan "Diskusi pesanan dibuka setelah pembayaran diterima." di ketiga halaman detail.
 - **Tes:** 1 tes baru per halaman (`transaction.spec.ts`, `seller-order.spec.ts`, `admin-order.spec.ts`): pesanan `UNPAID` menampilkan keterangan tanpa kotak pesan dan tombol "Kirim Pesan" (ketiganya merah di kode lama).
+
+## F-105 — Broadcast ke role Admin tidak tampil di panel admin
+
+- **Lokasi:** BE `NotificationService.getAdminNotifications` dan `countUnreadAdminNotifications`; `app/components/form/BroadcastNotificationModal.vue`
+- **Status:** TERBUKA, ditunda keputusan pemilik (2026-12-22)
+- **Gejala:** saat UAT M-36, broadcast dengan target Admin tersimpan untuk admin (`user_notification` ada), tetapi tidak muncul di daftar notifikasi admin dan badge lonceng. Panel admin hanya membaca notifikasi bertipe `ADMIN_INFO`, sedangkan form broadcast hanya menawarkan INFO, SYSTEM_INFO, WARNING, URGENT, dan PROMOTION. Target "Admin" memilih role `ADMIN` saja, jadi super admin tidak ikut menerima.
+- **Usulan:** panel admin membaca semua tipe kecuali `USER_INFO` dan `SELLER_INFO` (pola panel seller: semua kecuali `USER_INFO`), dan target Admin ikut menjangkau `SUPER_ADMIN`. Alternatif: hapus opsi Admin dari form broadcast.
+
+## F-106 — Form broadcast tanpa kolom URL Tindakan
+
+- **Lokasi:** `app/components/form/BroadcastNotificationModal.vue`
+- **Status:** SELESAI (2026-12-22)
+- **Gejala:** form notifikasi satuan punya kolom "URL Tindakan (opsional)", form broadcast tidak, padahal `POST /admin/notification/broadcast` dan `broadcastNotification` di composable sudah menerima `action_url`. Broadcast tidak bisa mengarahkan penerima ke halaman tertentu.
+- **Perbaikan:** kolom opsional "URL Tindakan" di form broadcast; nilainya di-trim dan kosong dikirim `null`, form dikosongkan setiap dibuka. Petunjuk di bawah kolom mengingatkan bahwa satu URL berlaku untuk semua role tujuan, jadi pilih halaman yang bisa dibuka semua role yang dipilih.
+- **Tes:** `notification.spec.ts` (1 tes baru): broadcast dengan URL berspasi mengirim `action_url` yang sudah di-trim, broadcast berikutnya tanpa URL mengirim `null` (merah di kode lama).
