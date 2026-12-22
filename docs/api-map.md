@@ -22,7 +22,7 @@ Saat menambah/mengubah endpoint, perbarui tabel terkait di file ini.
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
-| `fetchLogin` | POST `/user/login` (429 `RATE_LIMITED` 20/5 menit per IP; 403 `ACCOUNT_LOCKED`) | `components/form/Login.vue`, `stores/auth.ts` |
+| `fetchLogin` | POST `/user/login` dengan `captcha_token` dari `AppTurnstile` (tanpa token saat `TURNSTILE_BYPASS` = `true`; BE EP02-22: 400 `CAPTCHA_INVALID`, 503 `CAPTCHA_UNAVAILABLE`, widget di-reset setelah error apa pun; 429 `RATE_LIMITED` 20/5 menit per IP; 403 `ACCOUNT_LOCKED`) | `components/form/Login.vue`, `stores/auth.ts` |
 
 `stores/auth.ts` juga memanggil langsung: POST `/user/refresh` (dipakai juga oleh `plugins/auth-init.client.ts`; single-flight + Web Locks antar-tab karena refresh token dirotasi), POST `/user/logout`.
 
@@ -394,7 +394,7 @@ Filter list: hanya **satu** nilai `status` per request (`'ALL'` = tanpa paramete
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
-| `fetchPublicSystemSetting` | `/system/settings/public` | `plugins/auth-init.client.ts`, `pages/cart`, form produk, `components/form/Withdrawal.vue`; `useCaptchaRequired` memanggil endpoint yang sama langsung (tanpa store) untuk `TURNSTILE_BYPASS` di daftar & lupa password |
+| `fetchPublicSystemSetting` | `/system/settings/public` | `plugins/auth-init.client.ts`, `pages/cart`, form produk, `components/form/Withdrawal.vue`; `useCaptchaRequired` memanggil endpoint yang sama langsung (tanpa store) untuk `TURNSTILE_BYPASS` di daftar, login & lupa password |
 | `fetchPublicSystemSettingByGroup` | `/system/settings/public/group` | `pages/hubungi-kami`, `pages/payment/[id].vue` |
 | `fetchAllSystemSetting` | `/system/settings/all` | `pages/admin/settings/system`, `pages/admin/dashboard`, `pages/admin/withdrawal/*` |
 | `createSystemSetting` | POST `/system/setting/create` | `pages/admin/settings/system` |

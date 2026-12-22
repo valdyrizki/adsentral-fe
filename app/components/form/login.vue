@@ -23,6 +23,7 @@
                 </div>
                 <NuxtLink to="/forgot-password" class="text-sm font-medium text-green-600 hover:underline">Lupa kata sandi?</NuxtLink>
             </div>
+            <AppTurnstile v-if="captchaRequired" ref="captcha" v-model="captchaToken" />
             <!-- 429 RATE_LIMITED / 403 ACCOUNT_LOCKED: tombol dikunci selama hitung mundur dari BE -->
             <UAlert
               v-if="blockMessage"
@@ -38,7 +39,7 @@
                 untuk membukanya sekarang.
               </template>
             </UAlert>
-            <UButton type="submit" size="lg" class="w-full flex justify-center items-center" :loading="loading" :disabled="cooldownActive">
+            <UButton type="submit" size="lg" class="w-full flex justify-center items-center" :loading="loading" :disabled="cooldownActive || captchaPending">
                 {{ cooldownActive ? `Coba lagi dalam ${cooldownLabel}` : 'Masuk' }}
             </UButton>
 
@@ -69,6 +70,13 @@ import { useAuthApi } from "~/composables/api/auth";
   const authStore  = useAuthStore()
   const balanceStore = useBalanceStore()
 
+  // Cloudflare Turnstile (BE EP02-22): tanpa site key (dev) atau saat admin menyalakan TURNSTILE_BYPASS, widget tidak
+  // tampil dan tombol tidak menunggu token
+  const captcha = ref<{ reset: () => void } | null>(null)
+  const captchaToken = ref<string | null>(null)
+  const captchaRequired = useCaptchaRequired()
+  const captchaPending = computed(() => captchaRequired.value && !captchaToken.value)
+
   // Penolakan berkode dari BE: RATE_LIMITED (batas request per IP) & ACCOUNT_LOCKED (password salah berulang).
   // Keduanya sementara; tombol aktif lagi saat hitung mundur `retryAfterSeconds` habis. Jangan auto-retry.
   const blockCode = ref<string | null>(null)
@@ -79,7 +87,7 @@ import { useAuthApi } from "~/composables/api/auth";
   })
 
   const loginHandler = async(): Promise<void> =>{
-    if (cooldownActive.value) return
+    if (cooldownActive.value || captchaPending.value) return
 
     //validation
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -103,7 +111,7 @@ import { useAuthApi } from "~/composables/api/auth";
 
     loading.value = true;
     try {
-      await fetchLogin(email.value,password.value )
+      await fetchLogin(email.value, password.value, captchaToken.value)
       await authStore.loadUserProfile() // Load profil user setelah login sukses
       await balanceStore.loadBalance() // Load balance setelah login sukses
 
@@ -131,6 +139,8 @@ import { useAuthApi } from "~/composables/api/auth";
         // simpan token di cookie / localStorage / useState
       } catch (err) {
         console.error('Login gagal:', err)
+        // Token sekali pakai: apa pun errornya, percobaan berikutnya butuh token baru
+        captcha.value?.reset()
         const code = apiErrorDetail(err)?.code
         if (code === 'RATE_LIMITED' || code === 'ACCOUNT_LOCKED') {
           blockCode.value = code
@@ -140,7 +150,10 @@ import { useAuthApi } from "~/composables/api/auth";
         }
         toast.add({
         title: "Login Gagal ❌",
-        description: "Periksa kembali email dan password Anda, pastikan sudah benar.",
+        // Penolakan Turnstile bukan salah password: tampilkan pesan BE supaya pengguna tahu harus verifikasi ulang
+        description: code === 'CAPTCHA_INVALID' || code === 'CAPTCHA_UNAVAILABLE'
+          ? apiErrorMessage(err)
+          : "Periksa kembali email dan password Anda, pastikan sudah benar.",
         color: "error"
       })
       } finally {

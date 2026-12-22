@@ -5,7 +5,7 @@ export const useAuthApi = () => {
   const config = useRuntimeConfig()
   const authStore = useAuthStore()
 
-  const fetchLogin = async (email: string, password: string): Promise<LoginResponse> => {
+  const fetchLogin = async (email: string, password: string, captchaToken?: string | null): Promise<LoginResponse> => {
 
     authStore.setLoading(true)
     try{
@@ -13,7 +13,7 @@ export const useAuthApi = () => {
         `${config.public.apiBase}/user/login`,
         {
           method: 'POST',
-          body: { email, password },
+          body: { email, password, captcha_token: captchaToken ?? undefined },
           credentials: 'include',  // ← INI WAJIB untuk terima & kirim cookie
 
         }

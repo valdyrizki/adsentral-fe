@@ -37,12 +37,17 @@ test.describe('Login', () => {
   })
 
   test('submit sebelum hidrasi tidak membocorkan kredensial ke URL', async ({ page }) => {
-    // Blokir bundle JS → halaman tetap HTML SSR, mensimulasikan klik sebelum Vue siap
+    // Blokir bundle JS → halaman tetap HTML SSR, mensimulasikan submit sebelum Vue siap
     await page.route('**/_nuxt/**', (route) => route.abort())
     await page.goto('/login')
     await page.locator('#email').fill('rahasia@test.local')
     await page.locator('#password').fill('passwordRahasia')
-    await page.getByRole('main').getByRole('button', { name: 'Masuk' }).click()
+    // Tombol Masuk nonaktif sampai widget Turnstile memberi token (BE EP02-22), jadi form dikirim langsung untuk
+    // memastikan method="post" tetap menjaga kredensial di luar URL
+    await expect(page.getByRole('main').getByRole('button', { name: 'Masuk' })).toBeDisabled()
+    const submitted = page.waitForRequest((r) => r.isNavigationRequest() && r.method() === 'POST')
+    await page.getByRole('main').locator('form').evaluate((f: HTMLFormElement) => { setTimeout(() => f.requestSubmit(), 0) })
+    await submitted
     await page.waitForLoadState()
 
     expect(page.url()).not.toContain('password')
