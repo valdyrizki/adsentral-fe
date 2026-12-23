@@ -63,7 +63,13 @@
                 />
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-medium text-gray-800">{{ rule.name }}</p>
+                <!-- Label peran (F-109): rule penjual & pembeli bisa bernama sama, mis. "Kalah arbitrase/sengketa" -->
+                <p class="text-sm font-medium text-gray-800 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  {{ rule.name }}
+                  <UBadge v-if="rule.target_role" :color="rule.target_role === 'SELLER' ? 'warning' : 'info'" variant="subtle" size="xs">
+                    {{ rule.target_role === 'SELLER' ? 'Penjual' : 'Pembeli' }}
+                  </UBadge>
+                </p>
                 <p class="text-xs text-gray-400">{{ rule.id }}</p>
               </div>
               <div class="flex items-center gap-2 flex-shrink-0">

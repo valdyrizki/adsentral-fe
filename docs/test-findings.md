@@ -128,6 +128,7 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 | F-106 | Form broadcast notifikasi admin | **Tidak ada kolom URL Tindakan**, padahal form notifikasi satuan punya dan BE broadcast sudah menerima `action_url` | Rendah | SELESAI | Ditemukan pemilik saat UAT manusia M-36 di staging 2026-12-22. Kolom opsional ditambahkan; kosong dikirim `null`. Tes di `notification.spec.ts`. |
 | F-107 | Halaman Daftar (`/register`) | **Judul halaman Daftar berbunyi "Login – Please enter your credentials"**: `AppHeaderSection` di `pages/register/index.vue` memakai teks halaman login, sejak awal (bukan dari perubahan baru). Judul tab sudah benar ("Daftar — Adsentral") | Rendah | SELESAI | Ditemukan Claude saat cek Turnstile di staging 2026-12-22. Judul kini "Daftar" dengan deskripsi berbahasa Indonesia. Tes di `register-logout.spec.ts` (assertion di tes pendaftaran, merah di kode lama). |
 | F-108 | Semua halaman (pengunjung belum login) | **Console mencatat `401 POST /backend/user/refresh` di setiap halaman**: `plugins/auth-init.client.ts` selalu mencoba memulihkan sesi, dan pengunjung tidak punya cookie refresh. Kodenya sudah diam saat gagal, tetapi browser tetap mencatat 401 sebagai error jaringan; tampilan tidak terganggu | Rendah | TERBUKA | Ditemukan Claude saat cek staging 2026-12-22. Pilihan: penanda sesi di cookie non-HttpOnly (tanpa isi rahasia) yang diset saat login, lalu refresh hanya dicoba bila penanda ada; atau BE menjawab 204 bila cookie refresh tidak dikirim. Atau dibiarkan. |
+| F-109 | Form Kenakan Penalty (admin) | **Dua rule bernama sama tidak bisa dibedakan**: `SELLER_ARBITRAGE_LOST` dan `BUYER_ARBITRAGE_LOST` sama-sama bernama "Kalah arbitrase/sengketa"; bedanya hanya ikon kecil dan kode rule. Untuk user SELLER keduanya tampil karena rule pembeli juga berlaku untuk seller | Rendah | SELESAI | Ditemukan Claude saat UAT manusia M-38 di staging 2026-12-23: CS memilih rule pembeli saat menghukum seller, jadi poin merchant tidak ikut naik. Label "Penjual"/"Pembeli" kini tampil di samping nama rule. Tes di `penalty.spec.ts`. |
 ---
 
 ## F-01 — Kredensial bocor ke URL jika form ter-submit sebelum hidrasi
@@ -1348,3 +1349,11 @@ Status: `TERBUKA` · `PERLU KONFIRMASI` (menyangkut aturan bisnis, tanya dulu) �
 - **Gejala:** form notifikasi satuan punya kolom "URL Tindakan (opsional)", form broadcast tidak, padahal `POST /admin/notification/broadcast` dan `broadcastNotification` di composable sudah menerima `action_url`. Broadcast tidak bisa mengarahkan penerima ke halaman tertentu.
 - **Perbaikan:** kolom opsional "URL Tindakan" di form broadcast; nilainya di-trim dan kosong dikirim `null`, form dikosongkan setiap dibuka. Petunjuk di bawah kolom mengingatkan bahwa satu URL berlaku untuk semua role tujuan, jadi pilih halaman yang bisa dibuka semua role yang dipilih.
 - **Tes:** `notification.spec.ts` (1 tes baru): broadcast dengan URL berspasi mengirim `action_url` yang sudah di-trim, broadcast berikutnya tanpa URL mengirim `null` (merah di kode lama).
+
+## F-109 — Rule penalty penjual dan pembeli bernama sama di form Kenakan Penalty
+
+- **Lokasi:** `app/components/form/ApplyPenaltyModal.vue`
+- **Status:** SELESAI (2026-12-23)
+- **Gejala:** saat UAT M-38, CS memberi penalti "Kalah arbitrase/sengketa" ke seller dua kali, dan yang tercatat `BUYER_ARBITRAGE_LOST`, bukan `SELLER_ARBITRAGE_LOST`. Kedua rule bernama sama dan sama-sama tampil untuk user SELLER (rule pembeli sengaja berlaku untuk seller, F-32). Suspend akun tetap jalan karena memakai poin user, tetapi poin merchant tidak ikut naik dan riwayat mencatat kategori yang keliru.
+- **Perbaikan:** label "Penjual" (oranye) atau "Pembeli" (biru) di samping nama setiap rule yang punya target peran. Nama rule di data tidak diubah.
+- **Tes:** `penalty.spec.ts` (1 tes baru): dua rule bernama sama masing-masing berlabel Penjual dan Pembeli, tanpa label silang (merah di kode lama).
