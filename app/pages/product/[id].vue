@@ -512,6 +512,11 @@ import 'dayjs/locale/id'
 
 dayjs.locale('id')
 
+definePageMeta({
+  // /product/123 dan /product/123-nama halaman yang sama: mengganti alamat ke bentuk lengkap tidak memuat ulang produk (PL-08)
+  key: route => `product-${String(route.params.id).split('-')[0]}`,
+})
+
 //reactive state
 const isChatOpen = ref(false)
 const qty = ref<number>(1)
@@ -552,10 +557,27 @@ const { fetchProductById } = useProductsApi()
 const { fetchMerchantById } = useMerchantApi()
 const { fetchReviewByProduct } = useReviewApi()
 
+// Parameter /product/123-akun-ml-epic: yang dipakai hanya ID di depan; parameter tanpa angka di depan diteruskan apa adanya
+// sehingga tetap berakhir "Produk tidak ditemukan" seperti sebelumnya
+const productId = productIdFromParam(route.params.id) ?? String(route.params.id)
+
+const router = useRouter()
+
 // ✅ SSR SAFE FETCH OLD
 const { data: product, pending, refresh } = await useAsyncData<ProductResponse>(
-  `product-${route.params.id}`,
-  () => fetchProductById(route.params.id as string),
+  `product-${productId}`,
+  async () => {
+    const p = await fetchProductById(productId)
+    // Alamat lama (/product/123) atau slug yang tidak sesuai nama sekarang → ganti ke alamat lengkap tanpa menambah riwayat.
+    // Ditunggu sebelum produk tampil: selama navigasi ini berjalan Nuxt mengabaikan navigateTo lain, jadi klik
+    // "Beli Sekarang" di jeda itu tidak berpindah ke /cart. Bukan 301 di server karena produk hanya dimuat di browser.
+    // Lewati bila pengguna sudah berpindah halaman sebelum produk termuat.
+    const path = productPath(p.id, p.name)
+    if (route.path !== path && router.currentRoute.value.path === route.path) {
+      await navigateTo({ path, query: route.query, hash: route.hash }, { replace: true })
+    }
+    return p
+  },
   { server: false }
 )
 
@@ -604,7 +626,7 @@ const {
   data: reviews,
   pending: reviewLoading,
 } = await useAsyncData<PageResponse<ReviewResponse> | null>(
-  `reviews-${route.params.id}`,
+  `reviews-${productId}`,
   async () => {
     if (!product.value?.id) return null
     try {
@@ -783,7 +805,11 @@ const breadcrumb = computed(() => [
   { label: product.value?.name ?? 'Detail Produk', icon: 'i-lucide-package' },
 ])
 
-useHead({ title: () => `${product.value?.name ?? 'Detail Produk'} — Adsentral` })
+const requestUrl = useRequestURL()
+useHead({
+  title: () => `${product.value?.name ?? 'Detail Produk'} — Adsentral`,
+  link: () => product.value ? [{ rel: 'canonical', href: requestUrl.origin + productPath(product.value.id, product.value.name) }] : [],
+})
 
 // ✅ Sanitize description sebelum render (daftar tag bersama: utils/productDescription.ts)
 const sanitizedDescription = computed(() => sanitizeProductDescription(product.value?.description))

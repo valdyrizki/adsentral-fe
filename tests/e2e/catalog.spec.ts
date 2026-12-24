@@ -59,11 +59,11 @@ test.describe('Beranda', () => {
     const m = main(page)
     await expect(m.getByRole('link', { name: /Game/ }).first()).toHaveAttribute('href', '/category/3')
     await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris' })).toHaveCount(6)
-    await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris 1' })).toHaveAttribute('href', '/product/1')
+    await expect(section(page, 'Terlaris').locator('a', { hasText: 'Akun Laris 1' })).toHaveAttribute('href', '/product/1-akun-laris-1')
     await expect(section(page, 'Terlaris').getByText('25.000').first()).toBeVisible()
     await expect(section(page, 'Terlaris').getByRole('link', { name: 'Lihat Semua' })).toHaveAttribute('href', '/category?sort=terlaris#produk')
-    await expect(section(page, 'Rekomendasi').locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/11')
-    await expect(section(page, 'Baru Ditambahkan').locator('a', { hasText: 'Akun Spotify' })).toHaveAttribute('href', '/product/21')
+    await expect(section(page, 'Rekomendasi').locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/11-akun-netflix')
+    await expect(section(page, 'Baru Ditambahkan').locator('a', { hasText: 'Akun Spotify' })).toHaveAttribute('href', '/product/21-akun-spotify')
     const titles = await m.locator('#produk').getByRole('heading', { level: 2 }).allTextContents()
     expect(titles.map((t) => t.trim())).toEqual(['Terlaris', 'Rekomendasi', 'Baru Ditambahkan'])
   })
@@ -225,6 +225,66 @@ test.describe('Detail produk', () => {
   })
 })
 
+test.describe('Alamat produk /product/{id}-{slug} (PL-08)', () => {
+  /** Mock detail produk yang menghitung berapa kali produk diambil dari BE */
+  function mockCounted(mockApi: MockApi, product: MockProduct) {
+    const calls = { product: 0 }
+    mockApi
+      .on('GET', `/product/${product.id}`, () => { calls.product++; return ok(product) })
+      .on('GET', `/merchant/get/${product.merchant_id}`, ok(MERCHANT))
+      .on('GET', `/review/product/${product.id}`, ok(pageOf([])))
+    return calls
+  }
+
+  test('alamat lama /product/1 diganti ke alamat lengkap tanpa menambah riwayat dan tanpa memuat ulang produk', async ({ page, mockApi }) => {
+    // aksen, emoji, dan tanda baca dibuang seperti SlugUtil BE
+    const calls = mockCounted(mockApi, makeProduct(1, { name: 'Akun ML Épic 🔥 Sultan!!' }))
+
+    await gotoHydrated(page, '/product/1')
+    await expect(page).toHaveURL(/\/product\/1-akun-ml-epic-sultan$/)
+    await expect(main(page).getByText('Akun ML Épic 🔥 Sultan!!').first()).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(calls.product).toBe(1)
+
+    // replace, bukan push: Kembali tidak berhenti di /product/1 lalu dialihkan lagi
+    await page.goBack()
+    await expect(page).toHaveURL('about:blank')
+  })
+
+  test('slug lama (produk diganti nama) diganti ke nama sekarang, query tetap; canonical ke alamat lengkap', async ({ page, mockApi }) => {
+    mockCounted(mockApi, makeProduct(1, { name: 'Akun Netflix Premium' }))
+
+    await gotoHydrated(page, '/product/1-akun-netflix?ref=wa')
+    await expect(page).toHaveURL(/\/product\/1-akun-netflix-premium\?ref=wa$/)
+    const origin = new URL(page.url()).origin
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${origin}/product/1-akun-netflix-premium`)
+  })
+
+  test('tautan lama: "Beli Sekarang" tetap membuka /cart walau penggantian alamat masih berjalan', async ({ page, context, mockApi }) => {
+    mockCounted(mockApi, makeProduct(1, { name: 'Akun Netflix' }))
+    // Penggantian alamat = navigasi pertama di browser, yang mengambil manifest aplikasi. Selama navigasi itu berjalan,
+    // navigateTo lain diabaikan Nuxt, jadi klik di jeda ini dulu tidak berpindah ke /cart
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    await page.route('**/_nuxt/builds/meta/**', async (route) => { await held; await route.continue() })
+
+    await gotoHydrated(page, '/product/1')
+    const click = main(page).getByRole('button', { name: 'Beli Sekarang' }).click()
+    await page.waitForTimeout(1000)
+    release()
+    await click
+
+    await expect(page).toHaveURL(/\/cart$/)
+    expect(await cartItems(context)).toEqual([expect.objectContaining({ product_id: 1, quantity: 1 })])
+  })
+
+  test('alamat tanpa ID di depan: "Produk tidak ditemukan"', async ({ page }) => {
+    await gotoHydrated(page, '/product/akun-netflix')
+    await expect(main(page).getByText('Produk tidak ditemukan atau telah dihapus.')).toBeVisible()
+    await expect(page).toHaveURL(/\/product\/akun-netflix$/)
+  })
+})
+
 test.describe('Kategori, toko & pencarian', () => {
   test('/category tanpa kategori: semua produk sesuai urutan di URL; pilih kategori menyaring, Hapus filter kembali', async ({ page, mockApi }) => {
     const all: URLSearchParams[] = []
@@ -243,7 +303,7 @@ test.describe('Kategori, toko & pencarian', () => {
     await gotoHydrated(page, '/category?sort=terlaris')
     const m = main(page)
     await expect(m.getByRole('heading', { name: 'Semua Produk' })).toBeVisible()
-    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/1')
+    await expect(m.locator('a', { hasText: 'Akun Netflix' })).toHaveAttribute('href', '/product/1-akun-netflix')
     expect(all.at(-1)?.get('sort')).toBe('terlaris')
     await expect(m.getByRole('button', { name: 'Hapus filter' })).toHaveCount(0)
 
@@ -277,7 +337,7 @@ test.describe('Kategori, toko & pencarian', () => {
       })
 
     await gotoHydrated(page, '/category/3')
-    await expect(main(page).locator('a', { hasText: 'Akun Mobile Legends' })).toHaveAttribute('href', '/product/7')
+    await expect(main(page).locator('a', { hasText: 'Akun Mobile Legends' })).toHaveAttribute('href', '/product/7-akun-mobile-legends')
     // stok habis tetap tampil di kategori, diberi tanda (di beranda tidak pernah dikirim BE)
     await expect(main(page).getByText('Stok Habis')).toHaveCount(1)
     expect(queries.length).toBeGreaterThan(0)
@@ -297,7 +357,7 @@ test.describe('Kategori, toko & pencarian', () => {
 
     await gotoHydrated(page, '/merchant/10')
     await expect(main(page).getByText('Toko Tes').first()).toBeVisible()
-    await expect(main(page).locator('a', { hasText: 'Akun Canva' })).toHaveAttribute('href', '/product/8')
+    await expect(main(page).locator('a', { hasText: 'Akun Canva' })).toHaveAttribute('href', '/product/8-akun-canva')
   })
 
   test('/search?q=: kata kunci dikirim ke BE; tanpa hasil tampil keterangan', async ({ page, mockApi }) => {
@@ -369,7 +429,7 @@ test.describe('Chat penjual dari halaman produk & toko', () => {
     await dialog.getByPlaceholder('Tulis pesanmu untuk penjual disini...').fill('Masih ada stok kak?')
     await dialog.getByRole('button', { name: /Kirim/ }).last().click()
 
-    await expect(page).toHaveURL(/\/login\?redirect=(\/|%2F)product(\/|%2F)1$/)
+    await expect(page).toHaveURL(/\/login\?redirect=(\/|%2F)product(\/|%2F)1-produk-tes-1$/)
     expect(calls).toBe(0)
   })
 

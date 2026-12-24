@@ -23,7 +23,7 @@
       
       <!-- Product Image   -->
       <div class="flex-none mx-auto">
-        <NuxtLink :to="`/product/${transaction?.product.id}`" class=" sm:order-first text-center">
+        <NuxtLink :to="productPath(transaction?.product.id, transaction?.product.name)" class=" sm:order-first text-center">
           <img :src="getImageUrl(transaction?.product?.banner_url)" :alt="transaction?.product.name" class=" size-40 rounded-lg object-cover " />
         </NuxtLink>
       </div>
@@ -47,7 +47,7 @@
             <NuxtLink :to="`/profile/${transaction?.buyer_id}`">{{ transaction?.buyer_username }}</NuxtLink>
           </div>
           <div>
-            <NuxtLink :to="`/product/${transaction?.product.id}`" class="text-lg font-medium text-gray-900">{{ transaction?.product.name }}</NuxtLink>
+            <NuxtLink :to="productPath(transaction?.product.id, transaction?.product.name)" class="text-lg font-medium text-gray-900">{{ transaction?.product.name }}</NuxtLink>
           </div>
           <div>
             <p class="text-sm">Jumlah Pembelian : {{ transaction?.qty }} Pcs</p>

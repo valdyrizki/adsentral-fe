@@ -142,6 +142,7 @@ async function handleApprove(id: string) {
 | Rich text | `components/form/RichTextEditor.vue` (TipTap, di-import eksplisit); render HTML dengan DOMPurify |
 | Kartu ringkasan seller | `SellerSummaryCard`, `SellerSummaryTile` |
 | URL gambar/file dari BE | `getImageUrl(url)` (`utils/imageUrl.ts`) — path relatif digabung dengan `backendUrl` |
+| Tautan halaman produk | `productPath(id, name)` (`utils/productPath.ts`) — `/product/123-akun-ml-epic` (PL-08); jangan menulis `'/product/' + id` |
 | Buka file privat (presigned 1 jam: file pesanan, garansi, stok, produk AUTO) | Halaman: `const openSignedFile = provideSignedFileSource(refresh, () => data)`; komponen turunan: `useSignedFileOpener()`. Jangan pakai `<a :href>`/`NuxtLink` langsung ke URL ini |
 | Hitung mundur form yang ditolak BE (rate limit / akun terkunci) | `useCooldown()` → `{ active, label, start(detik) }` |
 | Kode error BE (`RATE_LIMITED`, `ACCOUNT_LOCKED`, …) | `apiErrorDetail(err)?.code`, `apiErrorRetryAfter(err)` |

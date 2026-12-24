@@ -15,7 +15,7 @@
       <section v-else aria-labelledby="order-heading" class="mt-4 ">
         <div class="flex flex-col sm:flex-row gap-4 w-full bg-gray-100 p-2 rounded-lg overflow-hidden">
           <div class="flex-none mx-auto">
-            <NuxtLink :to="`/product/${transaction?.product.id}`" class=" sm:order-first text-center">
+            <NuxtLink :to="productPath(transaction?.product.id, transaction?.product.name)" class=" sm:order-first text-center">
               <img :src="getImageUrl(transaction?.product?.banner_url)" :alt="transaction?.product.name" class=" size-40 rounded-lg object-cover " />
             </NuxtLink>
           </div>
@@ -37,7 +37,7 @@
                 <NuxtLink :to="`/merchant/${transaction?.product.merchant_id}`">{{ transaction?.product.merchant_name }}</NuxtLink>
               </div>
           <div>
-            <NuxtLink :to="`/product/${transaction?.product.id}`" class="text-lg font-medium text-gray-900">{{ transaction?.product.name }}</NuxtLink>
+            <NuxtLink :to="productPath(transaction?.product.id, transaction?.product.name)" class="text-lg font-medium text-gray-900">{{ transaction?.product.name }}</NuxtLink>
           </div>
           <div>
             <p class="text-sm">Jumlah Pembelian : {{ transaction?.qty }} Pcs</p>
@@ -73,7 +73,7 @@
             <div class="flex flex-wrap sm:flex-nowrap sm:flex-col gap-2 items-center sm:items-end">
               <UBadge icon="mdi:receipt-text" size="lg" class="font-medium text-white">#{{ transaction?.id }}</UBadge>
               <UButton icon="uiw:message" size="lg" color="primary" variant="outline" @click="isChatOpen = true">Chat Penjual</UButton>
-              <UButton v-if="transaction?.status === 'DONE' || transaction?.status === 'COMPLETE'" icon="mdi:cart-outline" color="primary" variant="soft" size="xs" :to="`/product/${transaction?.product_id}`">Beli Lagi</UButton>
+              <UButton v-if="transaction?.status === 'DONE' || transaction?.status === 'COMPLETE'" icon="mdi:cart-outline" color="primary" variant="soft" size="xs" :to="productPath(transaction?.product_id, transaction?.product?.name)">Beli Lagi</UButton>
               <UButton v-if="transaction?.status === 'DELIVERED' || transaction?.status === 'DONE' " icon="material-symbols:help-outline-rounded" color="error" variant="solid" size="xs" @click="isArbitrageRequestModal = true">Tangguhkan</UButton>
               <UButton v-if="transaction?.status === 'IN_PROGRESS' " icon="material-symbols:help-outline-rounded" color="error" variant="outline" size="xs" @click="isCancelRequestModal = true">Ajukan Pembatalan</UButton>
               <UButton icon="material-symbols:refresh" variant="outline" size="xs" @click="refreshHandler">Refresh</UButton>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <NuxtLink :to="`/product/${product.id}`" >
+    <NuxtLink :to="productPath(product.id, product.name)" >
       <div class="relative aspect-square w-full overflow-hidden rounded-lg">
         <img
           :src="getImageUrl(product?.banner_url)"
@@ -47,7 +47,7 @@
 
     <!-- Product Info -->
     <div class="relative mt-4">
-      <NuxtLink :to="`/product/${product.id}`" class="text-sm font-medium text-gray-900">
+      <NuxtLink :to="productPath(product.id, product.name)" class="text-sm font-medium text-gray-900">
         {{ limitWords(product.name, 15) }}
       </NuxtLink>
 

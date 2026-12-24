@@ -60,7 +60,7 @@
                   <div class="pr-9 sm:pr-0">
                     <div class="flex justify-between">
                       <h3 class="text-sm">
-                        <NuxtLink :to="`/product/${cartItem.product_id}`" class="font-medium text-gray-700 hover:text-gray-800">{{ cartItem.product?.name }}</NuxtLink>
+                        <NuxtLink :to="productPath(cartItem.product_id, cartItem.product?.name)" class="font-medium text-gray-700 hover:text-gray-800">{{ cartItem.product?.name }}</NuxtLink>
                       </h3>
                     </div>
                     <div class="mt-1 text-sm">
