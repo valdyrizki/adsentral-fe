@@ -374,7 +374,9 @@ Filter list: hanya **satu** nilai `status` per request (`'ALL'` = tanpa paramete
 | `fetchSendChat` | POST `/chat/send` | `pages/chat`, `pages/seller/chat`, `pages/admin/chat`, `ChatModalBuyer`/`ChatModalSeller`/`ChatProductModal` |
 | `fetchBuyerConversation` | `/chat/buyer/conversation` | `pages/chat` |
 | `fetchSellerConversation` | `/chat/seller/conversation` | `pages/seller/chat`, `pages/admin/chat` |
-| `fetchChatByConversation` | `/chat/conversation/{id}` | semua halaman chat |
+| `fetchChatByConversation` | `/chat/conversation/{id}` | halaman chat pembeli, seller, admin |
+| `fetchAdminConversations` | `/admin/chat/conversation` (`keyword` = pembeli/toko) | `pages/admin/chat-monitor` |
+| `fetchAdminChatByConversation` | `/admin/chat/conversation/{id}` (hanya baca; halaman pertama tercatat audit BE) | `pages/admin/chat-monitor` |
 
 **`notification.ts` → `useNotificationApi`** · types: `types/notification/*`
 

@@ -45,7 +45,7 @@ Kami **tidak menjual** data pribadi Anda dan tidak memakainya untuk iklan pihak 
 | Pihak | Yang dilihat |
 |---|---|
 | **Pengguna lain** | publik: username, nama dan profil toko, Produk, ulasan. Lawan transaksi: data yang diperlukan untuk pesanan (pesan, diskusi, isi Produk bagi Pembeli). Data verifikasi, rekening, email, dan nomor telepon **tidak** ditampilkan ke pengguna lain |
-| **Tim Adsentral (CS/admin)** | data yang diperlukan untuk tugasnya: transaksi, sengketa, verifikasi, penarikan. Terikat kewajiban kerahasiaan |
+| **Tim Adsentral (CS/admin)** | data yang diperlukan untuk tugasnya: transaksi, sengketa, verifikasi, penarikan. Untuk menangani laporan, sengketa, dan pelanggaran S&K (mis. ajakan bertransaksi di luar Adsentral), CS dapat membaca isi chat antara Pembeli dan Penjual; setiap pembukaan percakapan tercatat. Terikat kewajiban kerahasiaan |
 | **Penyedia layanan kami** (pemroses data) | Tripay (pemrosesan pembayaran); Cloudflare (penyimpanan file; verifikasi anti-bot di halaman daftar, login, dan lupa password); [PENYEDIA SERVER] (server dan database); [PENYEDIA EMAIL] (pengiriman email) |
 | **Aparat/otoritas** | hanya atas permintaan tertulis yang sah menurut hukum |
 

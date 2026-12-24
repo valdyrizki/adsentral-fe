@@ -28,6 +28,12 @@ const items = computed<NavigationMenuItem[][]>(() => [[
     to: '/admin/chat'
   },
   {
+    // semua percakapan pembeli–penjual, hanya baca (SOP T7)
+    label: 'Pantau Chat',
+    icon: 'mdi:message-text-outline',
+    to: '/admin/chat-monitor'
+  },
+  {
     label: 'Products',
     icon: 'i-lucide-package',
     ...productsInReviewBadge.value,

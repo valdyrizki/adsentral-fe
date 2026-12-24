@@ -73,5 +73,23 @@ export const useChatApi = () => {
     }
   }
 
-  return { fetchBuyerConversation, fetchSellerConversation, fetchChatByConversation, fetchSendChat }
+  // Pantau Chat (admin, hanya baca): semua percakapan pembeli–penjual; keyword = nama pembeli atau nama toko
+  const fetchAdminConversations = async (page = 0, size = 20, keyword = ''): Promise<PageResponse<ConversationResponse>> => {
+    const res = await api<WebResponse<PageResponse<ConversationResponse>>>('/admin/chat/conversation', {
+      query: { page, size, keyword: keyword.trim() || undefined },
+    }).catch(rethrowApiError('Gagal memuat percakapan'))
+    if (res.status !== 'success' || !res.data) throw createError({ statusCode: 400, statusMessage: res.message || 'Gagal memuat percakapan' })
+    return res.data
+  }
+
+  // Membuka halaman pertama tercatat di audit log BE (VIEW_CONVERSATION); halaman lama tidak dicatat ulang
+  const fetchAdminChatByConversation = async (id: number, page = 0, size = 20): Promise<PageResponse<ChatResponse>> => {
+    const res = await api<WebResponse<PageResponse<ChatResponse>>>(`/admin/chat/conversation/${id}`, {
+      query: { page, size },
+    }).catch(rethrowApiError('Gagal memuat isi percakapan'))
+    if (res.status !== 'success' || !res.data) throw createError({ statusCode: 400, statusMessage: res.message || 'Gagal memuat isi percakapan' })
+    return res.data
+  }
+
+  return { fetchBuyerConversation, fetchSellerConversation, fetchChatByConversation, fetchSendChat, fetchAdminConversations, fetchAdminChatByConversation }
 }

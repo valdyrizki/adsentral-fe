@@ -89,7 +89,7 @@ Nuxt 4 (Vue 3, SSR) + Nuxt UI 4 + Pinia. Frontend marketplace akun digital denga
 - `types/` — interface request/response, dikelompokkan per domain (`types/<domain>/XxxResponse.ts`). Wrapper standar: `WebResponse<T>` dan `PageResponse<T>`.
 - `components/app/` — komponen layout & shared (Header, Sidebar, `ConfirmDialog`, `TransactionStatusBadge`, `PaymentStatusBadge`, `CopyButton`, `LoadingSkeleton`, …). `components/form/` — modal/form (penalty, refund, reject, arbitrase, garansi, withdrawal, `RichTextEditor` berbasis TipTap). `components/stock/` — input & status stok akun. `components/seller/`, `components/verification/`, `components/bank-account/`, `components/u/` (`InputCurrency`, `PaymentMethodSelector`).
 - `utils/` (auto-import) — `apiError.ts`, `pendingCountBadge.ts`, `txStatusFilter.ts`, `paymentDeadline.ts`, `txConfirmDeadline.ts`, `walletSource.ts`, `imageUrl.ts`, `slug.ts`, `productPath.ts` (alamat halaman produk `/product/123-akun-ml-epic`, PL-08), `sellerOrderSummary.ts`, `password.ts` (validasi password baru: 8 karakter–72 byte).
-- `helper/` — `imageHelper.ts` (validasi gambar: maks 5 MB, JPG/PNG/WEBP, maks 1500×1500), `stockAccountHelper.ts`, `stringHelper.ts`.
+- `helper/` — `imageHelper.ts` (validasi gambar: maks 5 MB, JPG/PNG/WEBP, maks 1500×1500), `stockAccountHelper.ts`.
 - `plugins/auth-init.client.ts` — restore sesi saat load (lihat Autentikasi).
 
 ### API layer

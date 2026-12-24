@@ -143,3 +143,71 @@ test.describe('Chat admin', () => {
     await expect(messageBox(page)).toHaveValue('Baik, kami cek')
   })
 })
+
+test.describe('Pantau Chat (admin)', () => {
+  const pageWith = (content: unknown[], page: number, last: boolean) => ({ ...pageOf(content), page, last, total_pages: last ? page + 1 : page + 2 })
+
+  test('semua percakapan pembeli–penjual: cari, buka, label peran, hanya baca', async ({ page, mockApi }) => {
+    const listQueries: URLSearchParams[] = []
+    const chatQueries: URLSearchParams[] = []
+    mockApi.asRole('ADMIN')
+      .on('GET', '/admin/chat/conversation', (_r, url) => { listQueries.push(url.searchParams); return ok(pageOf([conversation({ last_message: null })])) })
+      .on('GET', '/admin/chat/conversation/77', (_r, url) => {
+        chatQueries.push(url.searchParams)
+        // BE: terbaru dulu
+        return ok(pageOf([chat(2, 'SELLER', 'Lewat Adsentral saja kak'), chat(1, 'BUYER', 'Transfer di luar boleh?')]))
+      })
+
+    await gotoHydrated(page, '/admin/chat-monitor')
+    await expect(page.getByRole('link', { name: 'Pantau Chat' }).first()).toHaveAttribute('href', '/admin/chat-monitor')
+    await expect(main(page).getByText('buyer_test ↔ Toko Tes')).toBeVisible()
+    // BE menyembunyikan isi pesan di daftar; yang tampil hanya pengirim terakhir
+    await expect(main(page).getByTestId('chat-monitor-conversation-77')).toContainText('Pesan terakhir dari pembeli')
+
+    await main(page).getByPlaceholder('Cari nama pembeli atau toko...').fill('Toko Tes')
+    await expect.poll(() => listQueries.at(-1)?.get('keyword')).toBe('Toko Tes')
+    expect(listQueries.at(-1)?.get('page')).toBe('0')
+
+    await main(page).getByTestId('chat-monitor-conversation-77').click()
+    await expect(main(page).getByTestId('chat-monitor-title')).toHaveText('Pembeli buyer_test · Toko Toko Tes')
+    const bubbles = main(page).getByTestId('chat-monitor-message')
+    await expect(bubbles).toHaveCount(2)
+    // urut lama → baru, tiap pesan berlabel pengirim
+    await expect(bubbles.nth(0)).toContainText('Pembeli · buyer_test')
+    await expect(bubbles.nth(0)).toContainText('Transfer di luar boleh?')
+    await expect(bubbles.nth(1)).toContainText('Penjual · Toko Tes')
+    expect(chatQueries[0]?.get('page')).toBe('0')
+
+    await expect(main(page).getByPlaceholder('Ketik pesan...')).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: 'Kirim', exact: true })).toHaveCount(0)
+  })
+
+  test('muat pesan lama: halaman berikutnya ditambahkan di atas', async ({ page, mockApi }) => {
+    mockApi.asRole('ADMIN')
+      .on('GET', '/admin/chat/conversation', ok(pageOf([conversation()])))
+      .on('GET', '/admin/chat/conversation/77', (_r, url) => url.searchParams.get('page') === '1'
+        ? ok(pageWith([chat(1, 'BUYER', 'Pesan paling lama')], 1, true))
+        : ok(pageWith([chat(3, 'SELLER', 'Pesan terbaru'), chat(2, 'BUYER', 'Pesan tengah')], 0, false)))
+
+    await gotoHydrated(page, '/admin/chat-monitor')
+    await main(page).getByTestId('chat-monitor-conversation-77').click()
+    const bubbles = main(page).getByTestId('chat-monitor-message')
+    await expect(bubbles).toHaveCount(2)
+
+    await main(page).getByRole('button', { name: 'Muat pesan lama' }).click()
+    await expect(bubbles).toHaveCount(3)
+    await expect(bubbles.nth(0)).toContainText('Pesan paling lama')
+    await expect(bubbles.nth(2)).toContainText('Pesan terbaru')
+    await expect(main(page).getByRole('button', { name: 'Muat pesan lama' })).toHaveCount(0)
+  })
+
+  test('gagal memuat isi percakapan: pesan BE tampil', async ({ page, mockApi }) => {
+    mockApi.asRole('ADMIN')
+      .on('GET', '/admin/chat/conversation', ok(pageOf([conversation()])))
+      .on('GET', '/admin/chat/conversation/77', fail(404, 'Percakapan tidak ditemukan'))
+
+    await gotoHydrated(page, '/admin/chat-monitor')
+    await main(page).getByTestId('chat-monitor-conversation-77').click()
+    await expect(main(page).getByTestId('chat-monitor-message-error')).toHaveText('Percakapan tidak ditemukan')
+  })
+})
