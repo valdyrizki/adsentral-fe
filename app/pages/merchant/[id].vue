@@ -113,7 +113,16 @@
         </ClientOnly>
 
         <UAlert
-          v-if="merchant?.is_holiday"
+          v-if="merchant?.is_suspended"
+          icon="i-heroicons-shield-exclamation"
+          color="error"
+          variant="subtle"
+          title="Toko Sedang Ditangguhkan"
+          description="Toko ini sedang ditangguhkan dan belum bisa menerima pesanan baru."
+          class="mt-4"
+        />
+        <UAlert
+          v-else-if="merchant?.is_holiday"
           icon="mdi:beach"
           color="warning"
           variant="subtle"

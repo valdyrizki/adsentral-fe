@@ -124,8 +124,19 @@
                   class="mt-2"
                 />
 
-                <template v-if="product.status === 'ACTIVE' && merchant?.is_holiday">
+                <!-- Seller disuspend penalti (F-110): BE menolak checkout, jadi tombol beli disembunyikan seperti saat libur -->
+                <template v-if="product.status === 'ACTIVE' && (merchant?.is_suspended || merchant?.is_holiday)">
                   <UAlert
+                    v-if="merchant?.is_suspended"
+                    icon="i-heroicons-shield-exclamation"
+                    color="error"
+                    variant="subtle"
+                    title="Toko Sedang Ditangguhkan"
+                    description="Toko ini sedang ditangguhkan dan belum bisa menerima pesanan baru."
+                    class="mt-4"
+                  />
+                  <UAlert
+                    v-else
                     icon="mdi:beach"
                     color="warning"
                     variant="subtle"
