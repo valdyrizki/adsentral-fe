@@ -348,6 +348,26 @@ test.describe('Detail transaksi buyer', () => {
     await expect(main(page).getByPlaceholder('Tulis pesan disini...')).toHaveCount(0)
     await expect(main(page).getByRole('button', { name: 'Kirim Pesan' })).toHaveCount(0)
   })
+
+  // BE: 403 untuk pesanan orang lain, 400 "Tx not found" untuk ID yang tidak ada; keduanya tampil sama
+  for (const [status, message] of [[403, 'Anda bukan pembeli atau penjual pesanan ini'], [400, 'Tx not found']] as const) {
+    test(`pesanan orang lain / tidak ada (${status}): halaman error tanpa kerangka detail (F-111)`, async ({ page, mockApi }) => {
+      mockApi
+        .asRole('BUYER')
+        .on('GET', '/tx/get/TX-LAIN', fail(status, message))
+        .on('GET', '/order/discussion/transaction/TX-LAIN', fail(403, message))
+        .on('GET', '/order/file/transaction/TX-LAIN', fail(403, message))
+        .on('GET', '/review/transaction/TX-LAIN', fail(403, message))
+        .on('GET', '/guarantee/transaction/TX-LAIN', fail(403, message))
+
+      await gotoHydrated(page, '/transaction/TX-LAIN')
+      await expect(page.getByRole('heading', { name: 'Anda tidak dapat mengakses halaman ini' })).toBeVisible()
+      await expect(page.getByText('403', { exact: true })).toBeVisible()
+      await expect(page.getByPlaceholder('Tulis pesan disini...')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Kirim Pesan' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Chat Penjual' })).toHaveCount(0)
+    })
+  }
 })
 
 test.describe('Diskusi pesanan yang sudah lewat masa simpan', () => {

@@ -49,7 +49,12 @@ export default defineNuxtConfig({
   },
 
   // HAPUS routeRules yang pakai env variable
-  // routeRules: { ... }
+  // Panel admin & seller hanya dirender di browser: server tidak tahu siapa yang login (role-guard baru memeriksa
+  // peran setelah auth-init), jadi HTML server memperlihatkan kerangka panel sebelum halaman 403 (F-112).
+  routeRules: {
+    '/admin/**': { ssr: false },
+    '/seller/**': { ssr: false },
+  },
 
   nitro: {
     // devProxy: untuk development lokal (cookie rewrite)

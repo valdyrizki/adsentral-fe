@@ -200,11 +200,24 @@ test.describe('Detail pembayaran (buyer)', () => {
     await expect(page.getByRole('main').getByText('Pembayaran kedaluwarsa')).toBeVisible()
   })
 
-  test('payment tidak ditemukan menampilkan pesan gagal', async ({ page, mockApi }) => {
-    mockApi.asRole('BUYER').on('GET', '/payment/NOPE', fail(404, 'Payment tidak ditemukan'))
+  // BE: 403 untuk payment orang lain, 404 untuk ID yang tidak ada; keduanya tampil sama
+  for (const [status, message] of [[403, 'Unauthorized access, not your payment'], [404, 'Payment not found']] as const) {
+    test(`payment orang lain / tidak ada (${status}): halaman error tanpa kerangka detail (F-111)`, async ({ page, mockApi }) => {
+      mockApi.asRole('BUYER').on('GET', '/payment/PAY-LAIN', fail(status, message))
 
-    await gotoHydrated(page, '/payment/NOPE')
+      await gotoHydrated(page, '/payment/PAY-LAIN')
+      await expect(page.getByRole('heading', { name: 'Anda tidak dapat mengakses halaman ini' })).toBeVisible()
+      await expect(page.getByText('Gagal memuat data')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Refresh' })).toHaveCount(0)
+    })
+  }
+
+  test('payment gagal dimuat karena server (500): pesan gagal di halaman, bukan halaman error akses', async ({ page, mockApi }) => {
+    mockApi.asRole('BUYER').on('GET', '/payment/PAY-1', fail(500, 'Server sibuk'))
+
+    await gotoHydrated(page, '/payment/PAY-1')
     await expect(page.getByRole('main').getByText('Gagal memuat data')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Anda tidak dapat mengakses halaman ini' })).toHaveCount(0)
   })
 })
 

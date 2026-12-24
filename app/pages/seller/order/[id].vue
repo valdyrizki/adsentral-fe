@@ -977,6 +977,8 @@ import RequestArbitrageModal from '~/components/form/RequestArbitrageModal.vue'
       server: false, // Hanya fetch di client
     }
   )
+  // Pesanan toko lain / tidak ada: halaman error 403, bukan kerangka detail kosong (F-111)
+  useNoAccessPage(errorTransaction)
 
   const discussionPage = ref(0)
   const discussionSize = ref(20)

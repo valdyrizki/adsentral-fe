@@ -538,6 +538,8 @@ const {
   () => fetchPaymentById(paymentId.value),
   { server: false }
 )
+// Payment orang lain / tidak ada: halaman error 403; error server tetap tampil "Gagal memuat data" (F-111)
+useNoAccessPage(error)
 
 // ===== FETCH TRANSACTIONS =====
 const txPage = ref(0)

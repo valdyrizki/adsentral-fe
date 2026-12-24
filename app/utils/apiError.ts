@@ -43,6 +43,10 @@ export const rethrowApiError = (fallback: string) => (err: any): never => {
   })
 }
 
+// Memuat detail milik orang lain (403) atau ID yang tidak ada (404; BE transaksi menjawab 400 "Tx not found").
+// Dipakai useNoAccessPage untuk mengganti seluruh halaman dengan halaman error 403 (F-111).
+export const isNoAccessError = (err: any): boolean => [400, 403, 404].includes(apiErrorStatus(err))
+
 // 403/409 pada aksi pesanan/payment = status sudah berubah di BE (halaman basi / aksi ganda).
 // Pemanggil menampilkan pesan BE lalu memuat ulang data; jangan retry otomatis.
 export const isStaleActionError = (err: any): boolean => [403, 409].includes(apiErrorStatus(err))

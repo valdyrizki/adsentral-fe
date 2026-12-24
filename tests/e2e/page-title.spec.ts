@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test, expect, ok, emptyPage, gotoHydrated, type Role } from './support/fixtures'
 import { makeProduct } from './support/cart'
+import { makeTx } from './support/payment'
 
 const PAGES_DIR = join(process.cwd(), 'app/pages')
 
@@ -67,6 +68,8 @@ for (const [role, pages] of TITLES) {
   test(`Judul tab sesuai halaman: ${role ?? 'pengunjung'}`, async ({ page, mockApi }) => {
     test.setTimeout(180_000)
     if (role) mockApi.asRole(role)
+    // detail pesanan tanpa data = halaman error 403 (F-111), jadi pesanannya harus ada
+    mockApi.on('GET', '/tx/get/TX-1', ok(makeTx('TX-1', 'PAY-1')))
     for (const [path, title] of pages) {
       await gotoHydrated(page, path)
       await expect(page, path).toHaveTitle(title)
@@ -86,7 +89,7 @@ test('Judul tab memakai nama produk dan nama toko', async ({ page, mockApi }) =>
 })
 
 test('Judul tab ikut berganti saat pindah menu', async ({ page, mockApi }) => {
-  mockApi.asRole('SELLER')
+  mockApi.asRole('SELLER').on('GET', '/tx/get/TX-1', ok(makeTx('TX-1', 'PAY-1')))
   await gotoHydrated(page, '/seller/order/TX-1')
   await expect(page).toHaveTitle('Pesanan #TX-1 — Seller Adsentral')
 

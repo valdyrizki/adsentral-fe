@@ -378,6 +378,23 @@ test.describe('Detail pesanan seller', () => {
     await expect(main(page).getByPlaceholder('Tulis pesan disini...')).toHaveCount(0)
     await expect(main(page).getByRole('button', { name: 'Kirim Pesan' })).toHaveCount(0)
   })
+
+  test('pesanan toko lain (403): halaman error tanpa kerangka detail (F-111)', async ({ page, mockApi }) => {
+    const message = 'Anda bukan pembeli atau penjual pesanan ini'
+    mockApi
+      .asRole('SELLER')
+      .on('GET', '/tx/get/TX-LAIN', fail(403, message))
+      .on('GET', '/order/discussion/transaction/TX-LAIN', fail(403, message))
+      .on('GET', '/order/file/transaction/TX-LAIN', fail(403, message))
+      .on('GET', '/review/transaction/TX-LAIN', fail(403, message))
+      .on('GET', '/guarantee/transaction/TX-LAIN', fail(403, message))
+
+    await gotoHydrated(page, '/seller/order/TX-LAIN')
+    await expect(page.getByRole('heading', { name: 'Anda tidak dapat mengakses halaman ini' })).toBeVisible()
+    await expect(page.getByPlaceholder('Tulis pesan disini...')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Kirim Pesan' })).toHaveCount(0)
+    await expect(page.getByText('Order Detail')).toHaveCount(0)
+  })
 })
 
 test.describe('Diskusi pesanan (seller): gagal muat & pesan baru', () => {

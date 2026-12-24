@@ -122,4 +122,19 @@ test.describe('Guard rute', () => {
     await page.goto('/seller/dashboard')
     await expect(page.getByText('Halaman ini hanya untuk penjual')).toBeVisible()
   })
+
+  // Server tidak tahu siapa yang login (peran baru dicek di browser), jadi area panel tidak boleh dirender di server:
+  // kerangka dasbor sempat terlihat sebelum halaman error 403 (F-112)
+  for (const [path, panelLink] of [
+    ['/admin/withdrawal/WD-1', 'href="/admin/dashboard"'],
+    ['/seller/order/TX-1', 'href="/seller/dashboard"'],
+  ] as const) {
+    test(`HTML awal ${path} tanpa kerangka panel sebelum peran dicek (F-112)`, async ({ request }) => {
+      const res = await request.get(path)
+      expect(res.status()).toBe(200)
+      const html = await res.text()
+      expect(html).toContain('id="__nuxt"')
+      expect(html).not.toContain(panelLink)
+    })
+  }
 })
