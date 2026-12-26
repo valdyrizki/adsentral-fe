@@ -6,6 +6,7 @@ import type { SellerTransactionSumResponse } from '~/types/balance/SellerTransac
 import type { DepositSumResponse } from '~/types/balance/DepositSumResponse'
 import type { WithdrawalSumResponse } from '~/types/balance/WithdrawalSumResponse'
 import type { WithdrawalSummaryResponse } from '~/types/balance/WithdrawalSummaryResponse'
+import type { WithdrawalProcessResponse } from '~/types/balance/WithdrawalProcessResponse'
 
 export const useAdminWithdrawalApi = () => {
   const api = useApi()
@@ -120,6 +121,20 @@ export const useAdminWithdrawalApi = () => {
     return res.data
   }
 
+  // "Mulai Transfer" sebelum admin mentransfer: PENDING -> PROCESSING, seller tidak bisa membatalkan lagi.
+  // Maks 100 id; yang tidak memenuhi syarat (sudah dibatalkan, toko ditangguhkan) dilaporkan di skipped, bukan error.
+  const processWithdrawals = async (ids: string[]): Promise<WithdrawalProcessResponse> => {
+    const res = await api<WebResponse<WithdrawalProcessResponse>>('/admin/withdrawal/process', {
+      method: 'PATCH',
+      body: { ids },
+    })
+    if (res.status !== 'success' || !res.data) {
+      throw createError({ statusCode: 400, statusMessage: res.message || 'Gagal memulai transfer' })
+    }
+    refreshAlerts()
+    return res.data
+  }
+
   // Biaya admin ditetapkan BE saat withdrawal dibuat (WD_FEE saat itu); BE tidak membaca admin_fee dari request.
   // admin_notes = referensi transfer (SOP S4), tersimpan di withdrawal dan audit (F-78)
   const approveWithdrawal = async (id: string, transferRef: string): Promise<void> => {
@@ -152,5 +167,5 @@ export const useAdminWithdrawalApi = () => {
     refreshAlerts()
   }
 
-  return { fetchSellerTransactionSum, fetchSellerDepositSum, fetchSellerWithdrawalSum, fetchWithdrawalDetail, fetchAllWithdrawals, fetchWithdrawalSummary, approveWithdrawal, rejectWithdrawal }
+  return { fetchSellerTransactionSum, fetchSellerDepositSum, fetchSellerWithdrawalSum, fetchWithdrawalDetail, fetchAllWithdrawals, fetchWithdrawalSummary, processWithdrawals, approveWithdrawal, rejectWithdrawal }
 }

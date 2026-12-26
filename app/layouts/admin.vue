@@ -80,8 +80,9 @@ const items = computed<NavigationMenuItem[][]>(() => [[
     label: 'Penarikan Dana',
     icon: 'mdi:cash-minus',
     // ada penarikan menunggu -> langsung ke daftar terfilter PENDING
-    to: (alerts.value?.pending_withdrawals ?? 0) > 0 ? '/admin/withdrawal?status=PENDING' : '/admin/withdrawal',
-    ...pendingCountBadge(alerts.value?.pending_withdrawals, `${alerts.value?.pending_withdrawals} permintaan penarikan menunggu diproses`),
+    // Badge = Menunggu + Sedang Ditransfer (keduanya perlu tindakan CS), jadi daftarnya tidak difilter satu status
+    to: '/admin/withdrawal',
+    ...pendingCountBadge(alerts.value?.pending_withdrawals, `${alerts.value?.pending_withdrawals} penarikan perlu diproses (menunggu atau sedang ditransfer)`),
   },
   {
     label: 'Verifikasi Akun',

@@ -150,16 +150,18 @@
               class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
               :class="{
                 'bg-amber-50': item.status === 'PENDING',
+                'bg-navy-50': item.status === 'PROCESSING',
                 'bg-green-50': item.status === 'COMPLETED',
                 'bg-red-50': item.status === 'REJECTED',
                 'bg-gray-100': item.status === 'CANCELLED',
               }"
             >
               <UIcon
-                :name="item.status === 'COMPLETED' ? 'mdi:check-circle' : item.status === 'REJECTED' ? 'mdi:close-circle' : item.status === 'CANCELLED' ? 'mdi:cancel' : 'mdi:clock-outline'"
+                :name="item.status === 'COMPLETED' ? 'mdi:check-circle' : item.status === 'REJECTED' ? 'mdi:close-circle' : item.status === 'CANCELLED' ? 'mdi:cancel' : item.status === 'PROCESSING' ? 'mdi:bank-transfer-out' : 'mdi:clock-outline'"
                 class="text-xl"
                 :class="{
                   'text-amber-500': item.status === 'PENDING',
+                  'text-navy-500': item.status === 'PROCESSING',
                   'text-green-500': item.status === 'COMPLETED',
                   'text-red-500': item.status === 'REJECTED',
                   'text-gray-400': item.status === 'CANCELLED',
@@ -179,12 +181,12 @@
                 <div class="text-right flex-shrink-0">
                   <p class="text-base font-bold text-red-500">-{{ formatRp(item.amount) }}</p>
                   <UBadge
-                    :color="item.status === 'COMPLETED' ? 'success' : item.status === 'REJECTED' ? 'error' : item.status === 'CANCELLED' ? 'neutral' : 'warning'"
+                    :color="item.status === 'COMPLETED' ? 'success' : item.status === 'REJECTED' ? 'error' : item.status === 'CANCELLED' ? 'neutral' : item.status === 'PROCESSING' ? 'info' : 'warning'"
                     variant="soft"
                     size="xs"
                     class="mt-1"
                   >
-                    {{ item.status === 'COMPLETED' ? 'Selesai' : item.status === 'REJECTED' ? 'Ditolak' : item.status === 'CANCELLED' ? 'Dibatalkan' : 'Menunggu' }}
+                    {{ item.status === 'COMPLETED' ? 'Selesai' : item.status === 'REJECTED' ? 'Ditolak' : item.status === 'CANCELLED' ? 'Dibatalkan' : item.status === 'PROCESSING' ? 'Sedang Ditransfer' : 'Menunggu' }}
                   </UBadge>
                 </div>
               </div>
@@ -218,6 +220,9 @@
               <p v-if="item.notes" class="text-xs text-gray-400 italic mt-1.5">Catatan: {{ item.notes }}</p>
 
               <AppSlaNote v-if="item.status === 'PENDING'" prefix="Transfer oleh CS:" class="mt-1.5" />
+              <p v-if="item.status === 'PROCESSING'" class="text-xs text-gray-500 mt-1.5">
+                CS sedang mentransfer dana ke rekening Anda. Penarikan ini tidak bisa dibatalkan lagi.
+              </p>
 
               <!-- Tombol Cancel (hanya PENDING) -->
               <div v-if="item.status === 'PENDING'" class="mt-2 flex justify-end">
@@ -505,6 +510,8 @@ async function handleCancelWithdrawal(id: string) {
       color: 'error',
       icon: 'mdi:close-circle',
     })
+    // Mis. CS sudah mulai mentransfer (PROCESSING): muat ulang agar tombol Batalkan hilang
+    await refreshWithdrawal()
   } finally {
     cancellingId.value = null
     closeConfirm()

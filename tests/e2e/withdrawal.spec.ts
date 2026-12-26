@@ -214,6 +214,35 @@ test.describe('Penarikan dana seller', () => {
     await expect(main(page).getByRole('button', { name: 'Batalkan' })).toHaveCount(0)
   })
 
+  test('penarikan sedang ditransfer CS: label, tanpa tombol Batalkan, dan form menolak pengajuan baru', async ({ page, mockApi }) => {
+    mockSellerBalance(mockApi, { getHistory: () => [makeWd('WD-1', { status: 'PROCESSING', processed_by: 'admin_test' })] })
+
+    await gotoHydrated(page, '/seller/balance')
+    await expect(main(page).getByText('Sedang Ditransfer')).toBeVisible()
+    await expect(main(page).getByText('Penarikan ini tidak bisa dibatalkan lagi.', { exact: false })).toBeVisible()
+    await expect(main(page).getByRole('button', { name: 'Batalkan' })).toHaveCount(0)
+
+    await openWithdrawalForm(page)
+    await expect(page.getByRole('dialog').getByText('Ada Penarikan yang Sedang Diproses')).toBeVisible()
+  })
+
+  test('batalkan saat CS sudah mulai transfer (400): pesan BE tampil & tombol Batalkan hilang', async ({ page, mockApi }) => {
+    let history = [makeWd('WD-1')]
+    mockSellerBalance(mockApi, { getHistory: () => history })
+    mockApi.on('PATCH', '/seller/withdrawal/WD-1/cancel', () => {
+      history = [{ ...history[0]!, status: 'PROCESSING', processed_by: 'admin_test' }]
+      return fail(400, 'Penarikan sedang ditransfer oleh CS dan tidak bisa dibatalkan lagi')
+    })
+
+    await gotoHydrated(page, '/seller/balance')
+    await main(page).getByRole('button', { name: 'Batalkan' }).click()
+    await page.getByRole('dialog', { name: 'Batalkan Penarikan' }).getByRole('button', { name: 'Ya, Batalkan' }).click()
+
+    await expect(page.getByText('Penarikan sedang ditransfer oleh CS dan tidak bisa dibatalkan lagi').first()).toBeVisible({ timeout: 5000 })
+    await expect(main(page).getByRole('button', { name: 'Batalkan' })).toHaveCount(0, { timeout: 3000 })
+    await expect(main(page).getByText('Sedang Ditransfer')).toBeVisible()
+  })
+
   test('batalkan penarikan basi (409): pesan BE tampil & riwayat dimuat ulang', async ({ page, mockApi }) => {
     let history = [makeWd('WD-1')]
     mockSellerBalance(mockApi, { getHistory: () => history })
@@ -231,7 +260,7 @@ test.describe('Penarikan dana seller', () => {
   })
 })
 
-const SUMMARY = { pending_count: 0, completed_count: 0, rejected_count: 0, total_disbursed: 0 }
+const SUMMARY = { pending_count: 0, processing_count: 0, completed_count: 0, rejected_count: 0, total_disbursed: 0 }
 
 /** Mock halaman penarikan admin; mengembalikan query tiap request daftar */
 function mockAdminList(mockApi: MockApi, getWds: () => Wd[], getSummary: () => typeof SUMMARY = () => SUMMARY) {
@@ -259,16 +288,18 @@ test.describe('Penarikan dana admin', () => {
     const row = adminRow(page, 'Tes SELLER')
     await expect(row.getByText('Biaya admin: Rp 2.500')).toBeVisible()
     await expect(row.getByText('Akan diterima: Rp 97.500')).toBeVisible()
-    await expect(row.getByRole('button', { name: 'Tandai Selesai' })).toBeVisible()
+    // Menunggu: harus Mulai Transfer dulu (seller tidak bisa batal lagi), Tandai Selesai baru muncul sesudahnya
+    await expect(row.getByRole('button', { name: 'Mulai Transfer' })).toBeVisible()
+    await expect(row.getByRole('button', { name: 'Tandai Selesai' })).toHaveCount(0)
     expect(queries.at(-1)?.get('status')).toBe('PENDING')
   })
 
   test('tandai transfer selesai: referensi transfer wajib, body admin_notes tanpa admin_fee, daftar, ringkasan & badge dimuat ulang (F-78)', async ({ page, mockApi }) => {
-    let wds = [makeWd('WD-1', { admin_fee: 5000, amount_received: 95000 })]
+    let wds = [makeWd('WD-1', { status: 'PROCESSING', processed_by: 'admin_test', admin_fee: 5000, amount_received: 95000 })]
     let summaryFetches = 0
     mockAdminList(mockApi, () => wds, () => (summaryFetches++, SUMMARY))
     let alertFetches = 0
-    mockApi.on('GET', '/admin/alerts', () => (alertFetches++, ok({ pending_withdrawals: wds.filter((w) => w.status === 'PENDING').length })))
+    mockApi.on('GET', '/admin/alerts', () => (alertFetches++, ok({ pending_withdrawals: wds.filter((w) => w.status === 'PENDING' || w.status === 'PROCESSING').length })))
     let body: unknown = null
     mockApi.on('PATCH', '/admin/withdrawal/WD-1/complete', (route) => {
       body = route.request().postDataJSON()
@@ -307,12 +338,13 @@ test.describe('Penarikan dana admin', () => {
   test('kartu statistik dari ringkasan BE, bukan dari baris halaman aktif (F-23)', async ({ page, mockApi }) => {
     // halaman (filter Menunggu) hanya berisi 1 baris PENDING; ringkasan mencakup seluruh data
     mockAdminList(mockApi, () => [makeWd('WD-1', { admin_fee: 5000, amount_received: 95000 })],
-      () => ({ pending_count: 4, completed_count: 12, rejected_count: 3, total_disbursed: 1250000 }))
+      () => ({ pending_count: 4, processing_count: 2, completed_count: 12, rejected_count: 3, total_disbursed: 1250000 }))
 
     await gotoHydrated(page, '/admin/withdrawal?status=PENDING')
     const card = (label: string) => page.locator('p.text-xs.text-gray-400.mb-1', { hasText: new RegExp(`^${label}$`) }).locator('xpath=..')
     await expect(card('Selesai')).toContainText('12')
     await expect(card('Menunggu')).toContainText('4')
+    await expect(card('Sedang Ditransfer')).toContainText('2')
     await expect(card('Ditolak')).toContainText('3')
     await expect(card('Total Dicairkan')).toContainText('Rp 1.250.000')
   })
@@ -343,7 +375,7 @@ test.describe('Penarikan dana admin', () => {
   })
 
   test('tandai selesai basi (409): pesan BE tampil', async ({ page, mockApi }) => {
-    mockAdminList(mockApi, () => [makeWd('WD-1')])
+    mockAdminList(mockApi, () => [makeWd('WD-1', { status: 'PROCESSING' })])
     mockApi.on('PATCH', '/admin/withdrawal/WD-1/complete', fail(409, 'Penarikan sudah dibatalkan seller'))
 
     await gotoHydrated(page, '/admin/withdrawal')
@@ -368,7 +400,8 @@ test.describe('Penarikan dana admin', () => {
     await gotoHydrated(page, '/admin/withdrawal/WD-1')
     await expect(page.getByText('Peringatan: Potensi Anomali')).toBeVisible()
     await expect(page.getByText('Akan Diterima Seller')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Tandai Transfer Selesai' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Mulai Transfer' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Tandai Transfer Selesai' })).toHaveCount(0)
   })
 
   test('anomali: deposit tidak menambah estimasi & penarikan dihitung dengan biaya admin (F-22)', async ({ page, mockApi }) => {
@@ -413,7 +446,7 @@ test.describe('Penarikan dana admin', () => {
 
   test('detail: tandai transfer selesai mewajibkan referensi & mengirim admin_notes (F-78)', async ({ page, mockApi }) => {
     const seller = makeUser('SELLER')
-    let wd = makeWd('WD-1', { admin_fee: 5000, amount_received: 95000 })
+    let wd = makeWd('WD-1', { status: 'PROCESSING', processed_by: 'admin_test', admin_fee: 5000, amount_received: 95000 })
     let body: unknown = null
     mockApi
       .asRole('ADMIN')
@@ -441,5 +474,79 @@ test.describe('Penarikan dana admin', () => {
     await expect(page.getByText('Seller menerima Rp 95.000.').first()).toBeVisible()
     expect(body).toEqual({ admin_notes: 'Mandiri 998877' })
     await expect(page.getByText('Mandiri 998877')).toBeVisible()
+  })
+
+  test('Mulai Transfer massal: pilih semua yang menunggu, konfirmasi, body ids, yang dilewati dilaporkan', async ({ page, mockApi }) => {
+    let wds = [
+      makeWd('WD-1', { notes: 'Satu' }),
+      makeWd('WD-2', { notes: 'Dua' }),
+      makeWd('WD-3', { notes: 'Tiga', status: 'COMPLETED', processed_at: hoursAgo(1) }),
+    ]
+    mockAdminList(mockApi, () => wds)
+    const bodies: unknown[] = []
+    mockApi.on('PATCH', '/admin/withdrawal/process', (route) => {
+      bodies.push(route.request().postDataJSON())
+      // WD-2 dibatalkan seller tepat sebelumnya: dilewati, WD-1 tetap diproses
+      wds = [{ ...wds[0]!, status: 'PROCESSING', processed_by: 'admin_test' }, { ...wds[1]!, status: 'CANCELLED' }, wds[2]!]
+      return ok({
+        processed: [wds[0]],
+        skipped: [{ id: 'WD-2', code: 'NOT_PENDING', message: 'Hanya withdrawal PENDING yang bisa mulai ditransfer. Status saat ini: CANCELLED' }],
+      })
+    })
+
+    await gotoHydrated(page, '/admin/withdrawal')
+    // yang sudah selesai tidak bisa dicentang
+    await expect(adminRow(page, 'Catatan: Tiga').getByRole('checkbox')).toHaveCount(0)
+    await main(page).getByRole('checkbox', { name: 'Pilih semua yang menunggu di halaman ini' }).click()
+    await main(page).getByRole('button', { name: 'Mulai Transfer (2)' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Mulai transfer 2 penarikan?' })
+    await expect(dialog.getByText('Seller tidak bisa membatalkan lagi.', { exact: false })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Batal' }).click()
+    expect(bodies).toHaveLength(0)
+
+    await main(page).getByRole('button', { name: 'Mulai Transfer (2)' }).click()
+    await page.getByRole('dialog', { name: 'Mulai transfer 2 penarikan?' }).getByRole('button', { name: 'Ya, Mulai Transfer' }).click()
+
+    await expect(page.getByText('1 penarikan siap ditransfer').first()).toBeVisible()
+    await expect(page.getByText('1 penarikan dilewati').first()).toBeVisible()
+    expect(bodies).toEqual([{ ids: ['WD-1', 'WD-2'] }])
+    const row = adminRow(page, 'Catatan: Satu')
+    await expect(row.getByText('Sedang Ditransfer')).toBeVisible()
+    await expect(row.getByText('Ditransfer oleh: admin_test')).toBeVisible()
+    await expect(row.getByRole('button', { name: 'Tandai Selesai' })).toBeVisible()
+    await expect(row.getByRole('checkbox')).toHaveCount(0)
+    await expect(main(page).getByRole('button', { name: /Mulai Transfer \(/ })).toHaveCount(0)
+  })
+
+  test('detail: Mulai Transfer lalu tombol Tandai Transfer Selesai & peringatan tolak saat sedang ditransfer', async ({ page, mockApi }) => {
+    const seller = makeUser('SELLER')
+    let wd = makeWd('WD-1', { admin_fee: 5000, amount_received: 95000 })
+    let body: unknown = null
+    mockApi
+      .asRole('ADMIN')
+      .on('GET', '/system/settings/all', ok(WD_FEE_5000))
+      .on('GET', '/admin/withdrawal/WD-1', () => ok(wd))
+      .on('GET', `/tx/admin/seller/${seller.id}/sum`, ok({ seller_id: seller.id, seller_username: '', seller_email: '', total_transactions: 1, total_amount: 500000 }))
+      .on('GET', `/balance/admin/deposit/${seller.id}/sum`, ok({ user_id: seller.id, username: '', email: '', total_deposits: 0, total_amount: 0 }))
+      .on('GET', `/admin/withdrawal/${seller.id}/sum`, ok({ user_id: seller.id, username: '', email: '', total_withdrawals: 0, total_amount: 0, total_amount_received: 0 }))
+      .on('PATCH', '/admin/withdrawal/process', (route) => {
+        body = route.request().postDataJSON()
+        wd = { ...wd, status: 'PROCESSING', processed_by: 'admin_test' }
+        return ok({ processed: [wd], skipped: [] })
+      })
+
+    await gotoHydrated(page, '/admin/withdrawal/WD-1')
+    await page.getByRole('button', { name: 'Mulai Transfer' }).click()
+    await page.getByRole('dialog', { name: 'Mulai transfer penarikan ini?' }).getByRole('button', { name: 'Ya, Mulai Transfer' }).click()
+
+    await expect(page.getByText('Siap ditransfer').first()).toBeVisible()
+    expect(body).toEqual({ ids: ['WD-1'] })
+    await expect(page.getByText('Sedang ditransfer oleh admin_test', { exact: false })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Tandai Transfer Selesai' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Mulai Transfer' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Tolak' }).click()
+    await expect(page.getByRole('dialog', { name: 'Tolak Penarikan' }).getByText('Penarikan ini sedang ditransfer')).toBeVisible()
   })
 })

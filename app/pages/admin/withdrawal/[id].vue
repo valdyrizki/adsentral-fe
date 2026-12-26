@@ -29,6 +29,7 @@
         class="rounded-2xl p-5 flex items-center gap-4"
         :class="{
           'bg-amber-50 border border-amber-200': withdrawal.status === 'PENDING',
+          'bg-navy-50 border border-navy-200': withdrawal.status === 'PROCESSING',
           'bg-green-50 border border-green-200': withdrawal.status === 'COMPLETED',
           'bg-red-50 border border-red-200': withdrawal.status === 'REJECTED',
           'bg-gray-50 border border-gray-200': withdrawal.status === 'CANCELLED',
@@ -38,16 +39,18 @@
           class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0"
           :class="{
             'bg-amber-100': withdrawal.status === 'PENDING',
+            'bg-navy-100': withdrawal.status === 'PROCESSING',
             'bg-green-100': withdrawal.status === 'COMPLETED',
             'bg-red-100': withdrawal.status === 'REJECTED',
             'bg-gray-200': withdrawal.status === 'CANCELLED',
           }"
         >
           <UIcon
-            :name="withdrawal.status === 'COMPLETED' ? 'mdi:check-circle' : withdrawal.status === 'REJECTED' ? 'mdi:close-circle' : withdrawal.status === 'CANCELLED' ? 'mdi:cancel' : 'mdi:clock-outline'"
+            :name="withdrawal.status === 'COMPLETED' ? 'mdi:check-circle' : withdrawal.status === 'REJECTED' ? 'mdi:close-circle' : withdrawal.status === 'CANCELLED' ? 'mdi:cancel' : withdrawal.status === 'PROCESSING' ? 'mdi:bank-transfer-out' : 'mdi:clock-outline'"
             class="text-2xl"
             :class="{
               'text-amber-500': withdrawal.status === 'PENDING',
+              'text-navy-500': withdrawal.status === 'PROCESSING',
               'text-green-500': withdrawal.status === 'COMPLETED',
               'text-red-500': withdrawal.status === 'REJECTED',
               'text-gray-400': withdrawal.status === 'CANCELLED',
@@ -58,13 +61,14 @@
           <p class="font-semibold text-gray-800">{{ statusLabel(withdrawal.status) }}</p>
           <p class="text-xs text-gray-500 mt-0.5">
             <template v-if="withdrawal.status === 'PENDING'">Menunggu proses transfer oleh admin</template>
+            <template v-else-if="withdrawal.status === 'PROCESSING'">Sedang ditransfer{{ withdrawal.processed_by ? ` oleh ${withdrawal.processed_by}` : '' }}. Seller tidak bisa membatalkan lagi.</template>
             <template v-else-if="withdrawal.status === 'COMPLETED'">Transfer selesai diproses pada {{ dayjs(withdrawal.processed_at).format('DD MMM YYYY, HH:mm') }}</template>
             <template v-else-if="withdrawal.status === 'REJECTED'">Ditolak pada {{ dayjs(withdrawal.processed_at).format('DD MMM YYYY, HH:mm') }}</template>
             <template v-else>Dibatalkan oleh seller</template>
           </p>
         </div>
         <UBadge
-          :color="withdrawal.status === 'COMPLETED' ? 'success' : withdrawal.status === 'REJECTED' ? 'error' : withdrawal.status === 'CANCELLED' ? 'neutral' : 'warning'"
+          :color="withdrawal.status === 'COMPLETED' ? 'success' : withdrawal.status === 'REJECTED' ? 'error' : withdrawal.status === 'CANCELLED' ? 'neutral' : withdrawal.status === 'PROCESSING' ? 'info' : 'warning'"
           variant="soft"
           class="ml-auto"
         >
@@ -267,7 +271,7 @@
               <span class="text-green-600">{{ formatRp(withdrawal.amount_received) }}</span>
             </div>
           </template>
-          <template v-else-if="withdrawal.status === 'PENDING'">
+          <template v-else-if="withdrawal.status === 'PENDING' || withdrawal.status === 'PROCESSING'">
             <div class="flex justify-between text-sm">
               <span class="text-gray-400">Biaya Admin (ditetapkan saat pengajuan)</span>
               <span class="text-red-500">- {{ formatRp(withdrawal.admin_fee) }}</span>
@@ -318,17 +322,28 @@
         </div>
       </UCard>
 
-      <!-- Action (hanya PENDING) -->
-      <div v-if="withdrawal.status === 'PENDING'" class="flex gap-3 justify-end">
+      <!-- Action: Mulai Transfer dulu (seller tidak bisa batal lagi), baru transfer, lalu Tandai Selesai -->
+      <div v-if="withdrawal.status === 'PENDING' || withdrawal.status === 'PROCESSING'" class="flex gap-3 justify-end">
         <UButton
           color="error"
           variant="soft"
           icon="mdi:close-circle"
+          :disabled="starting"
           @click="openReject"
         >
           Tolak
         </UButton>
         <UButton
+          v-if="withdrawal.status === 'PENDING'"
+          color="primary"
+          icon="mdi:bank-transfer-out"
+          :loading="starting"
+          @click="handleStart"
+        >
+          Mulai Transfer
+        </UButton>
+        <UButton
+          v-else
           color="success"
           icon="mdi:bank-transfer"
           @click="openApprove"
@@ -390,6 +405,14 @@
             :description="actionError"
             color="error"
             icon="material-symbols:error-outline"
+          />
+
+          <UAlert
+            v-if="withdrawal?.status === 'PROCESSING'"
+            title="Penarikan ini sedang ditransfer"
+            description="Tolak hanya bila transfer gagal atau belum dilakukan. Dana kembali ke saldo seller, jadi jangan tolak bila transfer sudah berhasil."
+            color="warning"
+            icon="mdi:alert-outline"
           />
 
           <div v-if="withdrawal" class="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
@@ -463,7 +486,8 @@ definePageMeta({ layout: 'admin', label: 'Detail Penarikan Dana' })
 
 const route = useRoute()
 const toast = useToast()
-const { fetchWithdrawalDetail, fetchSellerTransactionSum, fetchSellerDepositSum, fetchSellerWithdrawalSum, approveWithdrawal, rejectWithdrawal } = useAdminWithdrawalApi()
+const { fetchWithdrawalDetail, fetchSellerTransactionSum, fetchSellerDepositSum, fetchSellerWithdrawalSum, processWithdrawals, approveWithdrawal, rejectWithdrawal } = useAdminWithdrawalApi()
+const { confirm, close } = useConfirm()
 
 const id = route.params.id as string
 
@@ -499,6 +523,7 @@ function formatRp(val: number) {
 function statusLabel(status: string) {
   const map: Record<string, string> = {
     PENDING: 'Menunggu',
+    PROCESSING: 'Sedang Ditransfer',
     COMPLETED: 'Selesai',
     REJECTED: 'Ditolak',
     CANCELLED: 'Dibatalkan',
@@ -553,6 +578,36 @@ const rejectReason = ref('')
 const transferRef = ref('')
 const actionLoading = ref(false)
 const actionError = ref<string | null>(null)
+
+// ===== MULAI TRANSFER =====
+const starting = ref(false)
+
+async function handleStart() {
+  if (!withdrawal.value || starting.value) return
+  const ok = await confirm({
+    title: 'Mulai transfer penarikan ini?',
+    message: 'Seller tidak bisa membatalkan lagi. Transfer dananya setelah ini, lalu Tandai Transfer Selesai dengan referensi transfer.',
+    confirmText: 'Ya, Mulai Transfer',
+    confirmColor: 'primary',
+  })
+  if (!ok) return
+  try {
+    starting.value = true
+    const res = await processWithdrawals([withdrawal.value.id])
+    if (res.processed.length) {
+      toast.add({ title: 'Siap ditransfer', description: 'Transfer dananya, lalu klik Tandai Transfer Selesai.', color: 'success', icon: 'mdi:bank-transfer-out' })
+    } else {
+      // Sudah dibatalkan seller, diproses admin lain, atau toko ditangguhkan
+      toast.add({ title: 'Tidak bisa mulai transfer', description: res.skipped[0]?.message, color: 'warning', icon: 'mdi:alert-outline' })
+    }
+  } catch (err) {
+    toast.add({ title: 'Gagal memulai transfer', description: apiErrorMessage(err, 'Coba lagi.'), color: 'error' })
+  } finally {
+    starting.value = false
+    close()
+    await refresh()
+  }
+}
 
 function openApprove() {
   transferRef.value = ''

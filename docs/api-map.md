@@ -287,13 +287,14 @@ Filter list: hanya **satu** nilai `status` per request (`'ALL'` = tanpa paramete
 | `fetchBankAccount` | `/seller/bank-account` | `pages/seller/bank-account`, `components/form/Withdrawal.vue` |
 | `saveBankAccount` | POST `/seller/bank-account` | `pages/seller/bank-account` |
 
-**`admin-withdrawal.ts` → `useAdminWithdrawalApi`** · types: `AdminWithdrawalResponse`, `*SumResponse`
+**`admin-withdrawal.ts` → `useAdminWithdrawalApi`** · types: `AdminWithdrawalResponse`, `*SumResponse`, `WithdrawalProcessResponse`
 
 | Fungsi | Endpoint | Dipakai di |
 |---|---|---|
 | `fetchAllWithdrawals` | `/admin/withdrawal` | `pages/admin/withdrawal` |
 | `fetchWithdrawalDetail` | `/admin/withdrawal/{id}` | `pages/admin/withdrawal/[id].vue` |
-| `approveWithdrawal` | PATCH `/admin/withdrawal/{id}/complete` (body `{ admin_notes }` = referensi transfer, F-78) | `pages/admin/withdrawal/*` |
+| `processWithdrawals` | PATCH `/admin/withdrawal/process` (body `{ ids }`, maks 100; Mulai Transfer massal/satuan → `{ processed, skipped }`) | `pages/admin/withdrawal/*` |
+| `approveWithdrawal` | PATCH `/admin/withdrawal/{id}/complete` (body `{ admin_notes }` = referensi transfer, F-78; hanya `PROCESSING`) | `pages/admin/withdrawal/*` |
 | `rejectWithdrawal` | PATCH `/admin/withdrawal/{id}/reject` | idem |
 | `fetchSellerTransactionSum` | `/tx/admin/seller/{sellerId}/sum` | `pages/admin/withdrawal/[id].vue` |
 | `fetchSellerDepositSum` | `/balance/admin/deposit/{userId}/sum` | idem |

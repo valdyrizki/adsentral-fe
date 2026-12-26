@@ -4,8 +4,8 @@
     <ClientOnly>
       <template #fallback>
         <div class="space-y-4">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div v-for="i in 4" :key="i" class="bg-white border border-gray-200 rounded-xl p-4">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div v-for="i in 5" :key="i" class="bg-white border border-gray-200 rounded-xl p-4">
               <USkeleton class="h-3 w-24 rounded mb-2" />
               <USkeleton class="h-7 w-20 rounded" />
             </div>
@@ -15,7 +15,7 @@
       </template>
 
     <!-- Stats -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
       <UCard v-for="stat in statsCards" :key="stat.label" class="shadow-sm">
         <div class="flex items-start justify-between">
           <div>
@@ -76,7 +76,32 @@
         <p>Tidak ada data penarikan.</p>
       </div>
 
-      <div v-else class="divide-y divide-gray-100">
+      <div v-else>
+        <!-- Mulai Transfer massal: hanya withdrawal Menunggu di halaman ini (maks 100 = ukuran halaman terbesar) -->
+        <div v-if="pagePendingItems.length" class="flex flex-wrap items-center gap-3 pb-3 mb-1 border-b border-gray-100">
+          <UCheckbox
+            :model-value="pageSelectState"
+            :disabled="starting"
+            label="Pilih semua yang menunggu di halaman ini"
+            @update:model-value="togglePageSelection"
+          />
+          <template v-if="selected.size">
+            <span class="text-sm font-medium text-gray-800">{{ selected.size }} dipilih</span>
+            <UButton size="xs" color="neutral" variant="ghost" :disabled="starting" @click="selected = new Set()">Batal pilih</UButton>
+            <UButton
+              size="xs"
+              color="primary"
+              icon="mdi:bank-transfer-out"
+              class="ml-auto"
+              :loading="starting"
+              @click="handleStart([...selected])"
+            >
+              Mulai Transfer ({{ selected.size }})
+            </UButton>
+          </template>
+        </div>
+
+      <div class="divide-y divide-gray-100">
         <div
           v-for="item in withdrawals.content"
           :key="item.id"
@@ -86,20 +111,30 @@
 
             <!-- Icon + Info Seller -->
             <div class="flex gap-3 flex-1 min-w-0">
+              <UCheckbox
+                v-if="item.status === 'PENDING'"
+                class="flex-none mt-2.5"
+                :model-value="selected.has(item.id)"
+                :disabled="starting"
+                :aria-label="`Pilih penarikan ${item.id}`"
+                @update:model-value="(v) => toggleItem(item.id, v === true)"
+              />
               <div
                 class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
                 :class="{
                   'bg-amber-50': item.status === 'PENDING',
+                  'bg-navy-50': item.status === 'PROCESSING',
                   'bg-green-50': item.status === 'COMPLETED',
                   'bg-red-50': item.status === 'REJECTED',
                   'bg-gray-100': item.status === 'CANCELLED',
                 }"
               >
                 <UIcon
-                  :name="item.status === 'COMPLETED' ? 'mdi:check-circle' : item.status === 'REJECTED' ? 'mdi:close-circle' : item.status === 'CANCELLED' ? 'mdi:cancel' : 'mdi:clock-outline'"
+                  :name="item.status === 'COMPLETED' ? 'mdi:check-circle' : item.status === 'REJECTED' ? 'mdi:close-circle' : item.status === 'CANCELLED' ? 'mdi:cancel' : item.status === 'PROCESSING' ? 'mdi:bank-transfer-out' : 'mdi:clock-outline'"
                   class="text-xl"
                   :class="{
                     'text-amber-500': item.status === 'PENDING',
+                    'text-navy-500': item.status === 'PROCESSING',
                     'text-green-500': item.status === 'COMPLETED',
                     'text-red-500': item.status === 'REJECTED',
                     'text-gray-400': item.status === 'CANCELLED',
@@ -126,7 +161,7 @@
             <div class="flex flex-col gap-2 sm:items-end sm:flex-shrink-0">
               <p class="text-lg font-bold text-gray-800">{{ formatRp(item.amount) }}</p>
               <UBadge
-                :color="item.status === 'COMPLETED' ? 'success' : item.status === 'REJECTED' ? 'error' : item.status === 'CANCELLED' ? 'neutral' : 'warning'"
+                :color="item.status === 'COMPLETED' ? 'success' : item.status === 'REJECTED' ? 'error' : item.status === 'CANCELLED' ? 'neutral' : item.status === 'PROCESSING' ? 'info' : 'warning'"
                 variant="soft"
                 size="sm"
               >
@@ -141,10 +176,11 @@
                 <p v-if="item.admin_notes" class="max-w-[200px] break-words">Ref: {{ item.admin_notes }}</p>
               </div>
 
-              <!-- Estimasi biaya jika PENDING -->
-              <div v-else-if="item.status === 'PENDING'" class="text-xs text-right text-gray-400 space-y-0.5">
+              <!-- Estimasi biaya jika belum selesai -->
+              <div v-else-if="item.status === 'PENDING' || item.status === 'PROCESSING'" class="text-xs text-right text-gray-400 space-y-0.5">
                 <p>Biaya admin: {{ formatRp(item.admin_fee) }}</p>
                 <p class="text-green-600 font-medium">Akan diterima: {{ formatRp(item.amount_received) }}</p>
+                <p v-if="item.status === 'PROCESSING' && item.processed_by">Ditransfer oleh: {{ item.processed_by }}</p>
               </div>
 
               <!-- Alasan jika REJECTED -->
@@ -155,16 +191,30 @@
 
               <!-- Action buttons -->
               <div class="flex gap-2 mt-1 flex-wrap justify-end">
-                <template v-if="item.status === 'PENDING'">
-                  <UButton
-                    size="xs"
-                    color="success"
-                    variant="soft"
-                    icon="mdi:bank-transfer"
-                    @click="openApprove(item)"
-                  >
-                    Tandai Selesai
-                  </UButton>
+                <!-- Mulai Transfer dulu (seller tidak bisa batal lagi), baru transfer, lalu Tandai Selesai -->
+                <UButton
+                  v-if="item.status === 'PENDING'"
+                  size="xs"
+                  color="primary"
+                  variant="soft"
+                  icon="mdi:bank-transfer-out"
+                  :loading="starting && startingIds.includes(item.id)"
+                  :disabled="starting"
+                  @click="handleStart([item.id])"
+                >
+                  Mulai Transfer
+                </UButton>
+                <UButton
+                  v-if="item.status === 'PROCESSING'"
+                  size="xs"
+                  color="success"
+                  variant="soft"
+                  icon="mdi:bank-transfer"
+                  @click="openApprove(item)"
+                >
+                  Tandai Selesai
+                </UButton>
+                <template v-if="item.status === 'PENDING' || item.status === 'PROCESSING'">
                   <UButton
                     size="xs"
                     color="error"
@@ -189,6 +239,7 @@
 
           </div>
         </div>
+      </div>
       </div>
 
       <!-- Pagination -->
@@ -275,6 +326,14 @@
             icon="material-symbols:error-outline"
           />
 
+          <UAlert
+            v-if="selectedItem?.status === 'PROCESSING'"
+            title="Penarikan ini sedang ditransfer"
+            description="Tolak hanya bila transfer gagal atau belum dilakukan. Dana kembali ke saldo seller, jadi jangan tolak bila transfer sudah berhasil."
+            color="warning"
+            icon="mdi:alert-outline"
+          />
+
           <div v-if="selectedItem" class="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
             <div>
               <p class="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">Seller</p>
@@ -344,7 +403,8 @@ import type { PageResponse } from '~/types/PageResponse'
 definePageMeta({ layout: 'admin', label: 'Manajemen Penarikan Dana' })
 
 const toast = useToast()
-const { fetchAllWithdrawals, fetchWithdrawalSummary, approveWithdrawal, rejectWithdrawal } = useAdminWithdrawalApi()
+const { fetchAllWithdrawals, fetchWithdrawalSummary, processWithdrawals, approveWithdrawal, rejectWithdrawal } = useAdminWithdrawalApi()
+const { confirm, close } = useConfirm()
 
 // ===== FILTER =====
 const page = ref(0)
@@ -355,6 +415,7 @@ const filterStatus = ref('ALL')
 const statusOptions = [
   { label: 'Semua Status', value: 'ALL' },
   { label: 'Menunggu', value: 'PENDING' },
+  { label: 'Sedang Ditransfer', value: 'PROCESSING' },
   { label: 'Selesai', value: 'COMPLETED' },
   { label: 'Ditolak', value: 'REJECTED' },
   { label: 'Dibatalkan', value: 'CANCELLED' },
@@ -409,6 +470,7 @@ const statsCards = computed(() => {
   const count = (n: number | undefined) => (s ? String(n ?? 0) : '-')
   return [
     { label: 'Menunggu', value: count(s?.pending_count), icon: 'mdi:clock-outline', bgColor: 'bg-amber-50', iconColor: 'text-amber-500' },
+    { label: 'Sedang Ditransfer', value: count(s?.processing_count), icon: 'mdi:bank-transfer-out', bgColor: 'bg-navy-50', iconColor: 'text-navy-500' },
     { label: 'Selesai', value: count(s?.completed_count), icon: 'mdi:check-circle', bgColor: 'bg-green-50', iconColor: 'text-green-500' },
     { label: 'Ditolak', value: count(s?.rejected_count), icon: 'mdi:close-circle', bgColor: 'bg-red-50', iconColor: 'text-red-500' },
     { label: 'Total Dicairkan', value: s ? formatRp(s.total_disbursed) : '-', icon: 'mdi:cash-multiple', bgColor: 'bg-primary-50', iconColor: 'text-primary-500' },
@@ -423,6 +485,7 @@ function formatRp(val: number) {
 function statusLabel(status: string) {
   const map: Record<string, string> = {
     PENDING: 'Menunggu',
+    PROCESSING: 'Sedang Ditransfer',
     COMPLETED: 'Selesai',
     REJECTED: 'Ditolak',
     CANCELLED: 'Dibatalkan',
@@ -436,6 +499,73 @@ function onPageChange(newPage: number) {
 
 function handleFilter() {
   page.value = 0
+}
+
+// ===== MULAI TRANSFER (massal) =====
+const selected = ref(new Set<string>())
+const starting = ref(false)
+const startingIds = ref<string[]>([])
+const pagePendingItems = computed(() => withdrawals.value?.content.filter(i => i.status === 'PENDING') ?? [])
+
+const pageSelectState = computed<boolean | 'indeterminate'>(() => {
+  const count = pagePendingItems.value.filter(i => selected.value.has(i.id)).length
+  if (!count) return false
+  return count === pagePendingItems.value.length ? true : 'indeterminate'
+})
+
+function toggleItem(id: string, checked: boolean) {
+  const next = new Set(selected.value)
+  if (checked) next.add(id)
+  else next.delete(id)
+  selected.value = next
+}
+
+function togglePageSelection() {
+  const selectAll = pageSelectState.value !== true
+  selected.value = new Set(selectAll ? pagePendingItems.value.map(i => i.id) : [])
+}
+
+// Pilihan hanya berlaku untuk baris yang sedang tampil; ganti halaman/filter/refresh = mulai lagi
+watch(withdrawals, () => { selected.value = new Set() })
+
+async function handleStart(ids: string[]) {
+  if (!ids.length || starting.value) return
+  const ok = await confirm({
+    title: ids.length === 1 ? 'Mulai transfer penarikan ini?' : `Mulai transfer ${ids.length} penarikan?`,
+    message: 'Seller tidak bisa membatalkan lagi. Transfer dananya setelah ini, lalu Tandai Selesai satu per satu dengan referensi transfer.',
+    confirmText: 'Ya, Mulai Transfer',
+    confirmColor: 'primary',
+  })
+  if (!ok) return
+  try {
+    starting.value = true
+    startingIds.value = ids
+    const res = await processWithdrawals(ids)
+    if (res.processed.length) {
+      toast.add({
+        title: `${res.processed.length} penarikan siap ditransfer`,
+        description: 'Transfer dananya, lalu klik Tandai Selesai.',
+        color: 'success',
+        icon: 'mdi:bank-transfer-out',
+      })
+    }
+    // Sudah dibatalkan seller, diproses admin lain, atau toko ditangguhkan: dilewati, bukan gagal semua
+    if (res.skipped.length) {
+      toast.add({
+        title: `${res.skipped.length} penarikan dilewati`,
+        description: res.skipped.map(s => `${s.id}: ${s.message}`).join('; '),
+        color: 'warning',
+        icon: 'mdi:alert-outline',
+      })
+    }
+  } catch (err) {
+    toast.add({ title: 'Gagal memulai transfer', description: apiErrorMessage(err, 'Coba lagi.'), color: 'error' })
+  } finally {
+    starting.value = false
+    startingIds.value = []
+    close()
+    await Promise.all([refresh(), refreshSummary()])
+  }
 }
 
 // ===== ACTION STATE =====

@@ -10,7 +10,8 @@ export interface AdminWithdrawalResponse {
   bank_name: string
   account_number: string
   account_holder_name: string
-  status: 'PENDING' | 'COMPLETED' | 'REJECTED' | 'CANCELLED'
+  // PROCESSING: admin sudah klik Mulai Transfer, seller tidak bisa membatalkan lagi
+  status: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'REJECTED' | 'CANCELLED'
   notes: string | null
   admin_notes: string | null
   processed_by: string | null

@@ -156,9 +156,11 @@ const { data: withdrawalCheck } = await useAsyncData(
   { server: false }
 )
 
-const hasPendingWithdrawal = computed(
-  () => withdrawalCheck.value?.content?.[0]?.status === 'PENDING'
-)
+// PROCESSING (sedang ditransfer CS) juga masih aktif: BE menolak pengajuan baru
+const hasPendingWithdrawal = computed(() => {
+  const status = withdrawalCheck.value?.content?.[0]?.status
+  return status === 'PENDING' || status === 'PROCESSING'
+})
 
 function formatRp(val: number) {
   return 'Rp ' + val.toLocaleString('id-ID')
