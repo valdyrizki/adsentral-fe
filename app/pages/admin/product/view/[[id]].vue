@@ -43,6 +43,7 @@
       </template>
 
       <div>
+        <AppContactWarning :found="contacts" class="mb-4" />
 
         <!-- Foto Produk -->
         <div>
@@ -87,7 +88,7 @@
 
             <div>
               <label class="block text-sm font-medium text-gray-900 mb-1">Nama Produk</label>
-              <UInput :model-value="product.name" disabled class="block w-full" />
+              <div class="w-full min-h-9 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 break-words"><AppContactText :text="product.name" /></div>
             </div>
 
             <div>
@@ -180,7 +181,7 @@
 
             <div>
               <label class="block text-sm font-medium text-gray-900 mb-1">Distributor</label>
-              <UInput :model-value="product.distributor || '-'" disabled class="block w-full" />
+              <div class="w-full min-h-9 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 break-words"><AppContactText :text="product.distributor || '-'" /></div>
             </div>
 
             <div>
@@ -192,7 +193,7 @@
               <label class="block text-sm font-medium text-gray-900 mb-1">Deskripsi</label>
               <div
                 class="w-full min-h-32 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 prose max-w-none"
-                v-html="sanitizedDescription"
+                v-html="description.html"
               />
             </div>
 
@@ -205,7 +206,7 @@
 
               <div>
                 <label class="block text-sm font-medium text-gray-900 mb-1">Judul Pesan Otomatis</label>
-                <UInput :model-value="product.auto_config.title" disabled class="block w-full" />
+                <div class="w-full min-h-9 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 break-words"><AppContactText :text="product.auto_config.title" /></div>
               </div>
 
               <div>
@@ -220,7 +221,7 @@
 
               <div class="sm:col-span-2">
                 <label class="block text-sm font-medium text-gray-900 mb-1">Deskripsi Pesan Otomatis</label>
-                <UTextarea :model-value="product.auto_config.description" disabled class="block w-full" :rows="4" />
+                <div class="w-full min-h-9 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 break-words whitespace-pre-wrap"><AppContactText :text="product.auto_config.description" /></div>
               </div>
             </template>
 
@@ -312,7 +313,15 @@ const {
 )
 
 // HTML deskripsi dari seller: jangan dirender mentah di panel admin (F-81)
-const sanitizedDescription = computed(() => sanitizeProductDescription(product.value?.description))
+const description = computed(() => highlightContactsInHtml(sanitizeProductDescription(product.value?.description)))
+
+const contacts = computed(() => [
+  ...findContacts(product.value?.name),
+  ...description.value.contacts,
+  ...findContacts(product.value?.distributor),
+  ...findContacts(product.value?.auto_config?.title),
+  ...findContacts(product.value?.auto_config?.description),
+])
 
 // File lampiran produk AUTO presigned (1 jam): dimuat ulang otomatis sebelum dibuka bila basi
 const openSignedFile = provideSignedFileSource(refreshProduct, () => product.value?.auto_config)

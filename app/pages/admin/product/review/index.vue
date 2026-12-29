@@ -82,12 +82,13 @@
               <span class="text-xs font-mono text-gray-400">#{{ product.id }}</span>
             </div>
             <NuxtLink :to="`/admin/product/view/${product.id}`" class="block text-sm font-semibold text-gray-800 truncate hover:text-primary-600 hover:underline">
-              {{ product.name }}
+              <AppContactText :text="product.name" />
             </NuxtLink>
             <p class="text-xs text-gray-500 mt-0.5">
               <UIcon name="i-lucide-store" class="size-3.5 inline mr-0.5" />
               {{ product.merchant_name }}
             </p>
+            <AppContactWarning :found="contactsOf(product)" class="mt-2" />
 
             <div class="mt-auto flex flex-wrap gap-3 pt-3 text-xs text-gray-400">
               <span class="flex items-center gap-1">
@@ -264,6 +265,11 @@ function onPageChange(newPage: number) {
 }
 
 // ===== HELPERS =====
+const contactsOf = (product: ProductResponse) => [
+  ...findContacts(product.name),
+  ...highlightContactsInHtml(sanitizeProductDescription(product.description)).contacts,
+]
+
 type BadgeColor = 'error' | 'primary' | 'secondary' | 'tertiary' | 'info' | 'success' | 'warning' | 'neutral'
 
 const statusColor = (status: string): BadgeColor => {
