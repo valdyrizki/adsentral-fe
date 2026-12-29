@@ -7,12 +7,23 @@ import type { ProductResponse } from '~/types/product/ProductResponse'
 const SEP = '[ \\t\\u00a0\\u200b-\\u200d\\ufeff.()\\-]'
 const EMAIL = '[\\w.+\\-]+ ?(?:@|[(\\[]at[)\\]]) ?[a-z0-9\\-]+(?:(?:\\.|[(\\[]dot[)\\]])[a-z0-9\\-]+)*(?:\\.|[(\\[]dot[)\\]])[a-z]{2,}'
 const WA_LINK = '(?:https?://)?(?:wa\\.me|(?:api|chat|web)\\.whatsapp\\.com)(?:/[^\\s<>"]*)?'
-// "WA", "WhatsApp", "no HP", dst., beserta nomor yang langsung mengikutinya walau tanpa awalan 0/62
-const KEYWORD = '(?<![\\p{L}\\d])(?:(?:no|nomor|nomer)\\.? ?(?:hp|wa|telp|telepon|handphone)|wa|whats?app?|wh?ats?ap|wasap)(?!\\p{L})'
-  + `(?:[ \\t\\u00a0:=.\\-]{0,4}\\+?\\d(?:${SEP}{0,3}\\d){7,13}(?!\\d))?`
-// 08xx / 628xx / +628xx (angka 0 kadang ditulis huruf o); tanggal seperti 08-12-2026 dikecualikan
-const PHONE_ID = '(?<![\\p{L}\\d]|\\d[.,])(?!\\d{2}[.\\-]\\d{1,2}[.\\-](?:19|20)\\d{2}(?!\\d))'
-  + `(?:\\+?62|[0o])${SEP}{0,3}8(?:${SEP}{0,3}\\d){7,11}(?!\\d)`
+// Huruf yang dipakai menggantikan angka (o=0, i/l/|=1, s=5, b=8). Setelah pemisah hanya dihitung bila diikuti angka,
+// supaya kata sesudah nomor tidak ikut tertandai
+const LOOKALIKE = '[oil|sb]'
+const DIGITISH = `(?:${SEP}{0,3}\\d|${LOOKALIKE}|${SEP}{1,3}${LOOKALIKE}(?=${SEP}{0,3}\\d))`
+// Minimal 6 angka asli, supaya kata atau kode biasa tidak dianggap nomor
+const MOSTLY_DIGITS = `(?=(?:(?:${SEP}|${LOOKALIKE}){0,6}\\d){6})`
+const KEYWORD_NUMBER = '[ \\t\\u00a0:=.\\-]{0,4}\\+?'
+  + `(?:${MOSTLY_DIGITS}[\\do]${DIGITISH}{7,13}(?![\\p{L}\\d])|\\d(?:${SEP}{0,3}\\d){7,13}(?!\\d))`
+// "WA", "WhatsApp", "no HP", dst., beserta nomor yang langsung mengikutinya walau tanpa awalan 0/62.
+// "wawa" bisa juga nama, jadi hanya ditandai bila diikuti nomor
+const KEYWORD = '(?<![\\p{L}\\d])(?:(?:(?:no|nomor|nomer)\\.? ?(?:hp|wa|telp|telepon|handphone)|wa|whats?app?|wh?ats?ap|wasap)(?!\\p{L})'
+  + `(?:${KEYWORD_NUMBER})?|wawa${KEYWORD_NUMBER})`
+// 08xx / 628xx / +628xx, juga dengan huruf mirip angka; tanggal seperti 08-12-2026 dikecualikan
+const PHONE_START = '(?<![\\p{L}\\d]|\\d[.,])(?!\\d{2}[.\\-]\\d{1,2}[.\\-](?:19|20)\\d{2}(?!\\d))'
+const PHONE_ID = `${PHONE_START}(?:`
+  + `\\+?${MOSTLY_DIGITS}(?:62${SEP}{0,3}[8b]|[0o]${SEP}{0,3}8|0${SEP}{0,3}b)${DIGITISH}{7,11}(?![\\p{L}\\d])`
+  + `|(?:\\+?62|[0o])${SEP}{0,3}8(?:${SEP}{0,3}\\d){7,11}(?!\\d))`
 const PHONE_INTL = `\\+\\d(?:${SEP}{0,3}\\d){8,13}(?!\\d)`
 
 const CONTACT = new RegExp([EMAIL, WA_LINK, KEYWORD, PHONE_ID, PHONE_INTL].join('|'), 'giu')

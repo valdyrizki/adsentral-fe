@@ -17,6 +17,16 @@ test.describe('Deteksi nomor HP, WA, dan email', () => {
     ['hubungi (0812) 3456.7890', ['0812) 3456.7890']],
     ['hubungi 0 8 1 2 3 4 5 6 7 8 9', ['0 8 1 2 3 4 5 6 7 8 9']],
     ['hubungi o81234567890', ['o81234567890']],
+    ['hubungi wawa o8I8283888I2.', ['wawa o8I8283888I2']],
+    ['hubungi o8I8283888I2', ['o8I8283888I2']],
+    ['hubungi 0812345678I2', ['0812345678I2']],
+    ['hubungi 08l2-34S6-789O', ['08l2-34S6-789O']],
+    ['hubungi 0 8 I 2 3 4 5 6 7 8 9', ['0 8 I 2 3 4 5 6 7 8 9']],
+    ['hubungi +62 B12 3456 789O', ['+62 B12 3456 789O']],
+    ['WA 8I234567B90', ['WA 8I234567B90']],
+    ['hubungi 081234567890 bisa', ['081234567890']],
+    ['hubungi 081234567890 si admin', ['081234567890']],
+    ['hubungi 081234567890ya', ['081234567890']],
     ['luar negeri +60 12-345 6789', ['+60 12-345 6789']],
     ['WA 0800-000-000', ['WA 0800-000-000']],
     ['chat wa: 81234567890', ['wa: 81234567890']],
@@ -32,6 +42,7 @@ test.describe('Deteksi nomor HP, WA, dan email', () => {
   for (const text of [
     'Harga Rp 800.000.000 nego', 'Harga Rp100.000.812.345', 'ID halaman 100081234567890', 'dibuat 08-12-2026 10:00',
     'garansi 1x24 jam, stok 10', 'Fanpage usia 1-4 tahun, 08 follower', 'satuan @ 5.000', 'follow @tokosaya', 'warna hijau, wadah, dewa',
+    'toko wawa, stok 10', 'kode OB12345678', 'kode 08BLISS', 'usia 08 bulan isi 5 akun', 'model B08S1234567', 'soblos 8888 iblis',
   ]) {
     test(`bukan kontak: ${text}`, () => expect(findContacts(text)).toEqual([]))
   }
