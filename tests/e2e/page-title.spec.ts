@@ -99,3 +99,17 @@ test('Judul tab ikut berganti saat pindah menu', async ({ page, mockApi }) => {
   await page.getByRole('link', { name: 'Menu Utama' }).click()
   await expect(page).toHaveTitle('Adsentral — Marketplace Produk Digital')
 })
+
+// Role-guard menolak di navigasi awal, sebelum app.vue pernah tampil (F-113)
+for (const path of ['/admin/withdrawal/1', '/seller/dashboard']) {
+  test(`Halaman 403 role-guard ${path} tetap berjudul (F-113)`, async ({ page, mockApi }) => {
+    mockApi.asRole('BUYER')
+    await page.goto(path)
+    await expect(page.getByText('403', { exact: true })).toBeVisible()
+    await expect(page).toHaveTitle('Error 403 — Adsentral')
+
+    // judul error tidak tertinggal setelah pindah halaman
+    await page.getByRole('button', { name: 'Ke Beranda' }).click()
+    await expect(page).toHaveTitle('Adsentral — Marketplace Produk Digital')
+  })
+}

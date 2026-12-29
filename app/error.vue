@@ -118,7 +118,10 @@ function handleGoBack() {
 }
 
 // SEO — error page tetap punya title proper
-useHead({
-  title: `Error ${props.error.statusCode} — Adsentral`
-})
+const pageTitle = `Error ${props.error.statusCode} — Adsentral`
+useHead({ title: pageTitle })
+
+// Penolakan role-guard di navigasi awal: useHead terdaftar saat render <head> pertama masih berjalan, lalu unhead
+// menganggap semuanya sudah tertulis dan judulnya hilang (F-113)
+onMounted(() => { document.title = pageTitle })
 </script>
