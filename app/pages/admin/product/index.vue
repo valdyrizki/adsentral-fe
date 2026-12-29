@@ -340,13 +340,7 @@ const statusLabel = (status: string) => {
 const loadingId = ref<string | null>(null)
 
 async function handleApprove(product: ProductResponse) {
-  const yes = await confirm({
-    title: 'Setujui Produk?',
-    message: `Produk "${product.name}" dari ${product.merchant_name} akan diaktifkan.`,
-    confirmText: 'Ya, Setujui',
-    cancelText: 'Batal',
-    confirmColor: 'success',
-  })
+  const yes = await confirm(approveProductConfirm(product))
   if (!yes) return
 
   loadingId.value = `approve-${product.id}`

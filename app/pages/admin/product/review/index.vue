@@ -88,7 +88,7 @@
               <UIcon name="i-lucide-store" class="size-3.5 inline mr-0.5" />
               {{ product.merchant_name }}
             </p>
-            <AppContactWarning :found="contactsOf(product)" class="mt-2" />
+            <AppContactWarning :found="productContacts(product)" class="mt-2" />
 
             <div class="mt-auto flex flex-wrap gap-3 pt-3 text-xs text-gray-400">
               <span class="flex items-center gap-1">
@@ -265,11 +265,6 @@ function onPageChange(newPage: number) {
 }
 
 // ===== HELPERS =====
-const contactsOf = (product: ProductResponse) => [
-  ...findContacts(product.name),
-  ...highlightContactsInHtml(sanitizeProductDescription(product.description)).contacts,
-]
-
 type BadgeColor = 'error' | 'primary' | 'secondary' | 'tertiary' | 'info' | 'success' | 'warning' | 'neutral'
 
 const statusColor = (status: string): BadgeColor => {
@@ -299,13 +294,7 @@ const statusLabel = (status: string) => {
 const loadingId = ref<string | null>(null)
 
 async function handleApprove(product: ProductResponse) {
-  const yes = await confirm({
-    title: 'Setujui Produk?',
-    message: `Produk "${product.name}" dari ${product.merchant_name} akan diaktifkan.`,
-    confirmText: 'Ya, Setujui',
-    cancelText: 'Batal',
-    confirmColor: 'success',
-  })
+  const yes = await confirm(approveProductConfirm(product))
   if (!yes) return
 
   loadingId.value = `approve-${product.id}`

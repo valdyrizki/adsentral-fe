@@ -1,3 +1,5 @@
+import type { ProductResponse } from '~/types/product/ProductResponse'
+
 // Menandai kontak di luar Adsentral (nomor HP, WhatsApp, email) pada teks produk supaya mudah terlihat CS saat review
 // (SOP S6). Hanya penanda: tidak memblokir apa pun, dan bisa meleset, jadi keputusan tetap pada CS.
 
@@ -104,4 +106,25 @@ export const highlightContactsInHtml = (sanitizedHtml: string): { html: string, 
   }
 
   return { html: doc.body.innerHTML, contacts }
+}
+
+/** Kontak di nama dan deskripsi produk, tanpa duplikat */
+export const productContacts = (product: ProductResponse): string[] => [...new Set([
+  ...findContacts(product.name),
+  ...highlightContactsInHtml(sanitizeProductDescription(product.description)).contacts,
+])]
+
+/** Isi dialog Setujui/Aktifkan produk di panel admin; mengingatkan lagi bila ada kontak supaya tidak tersetujui tanpa sengaja */
+export const approveProductConfirm = (product: ProductResponse) => {
+  const contacts = productContacts(product)
+  const message = `Produk "${product.name}" dari ${product.merchant_name} akan diaktifkan.`
+  return {
+    title: 'Setujui Produk?',
+    message: contacts.length
+      ? `${message} Perhatian: terindikasi mencantumkan kontak pribadi (${contacts.join(', ')}). Pastikan deskripsinya sudah diperiksa.`
+      : message,
+    confirmText: contacts.length ? 'Tetap Setujui' : 'Ya, Setujui',
+    cancelText: 'Batal',
+    confirmColor: contacts.length ? 'warning' as const : 'success' as const,
+  }
 }

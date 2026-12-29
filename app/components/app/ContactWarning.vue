@@ -6,7 +6,7 @@
   >
     <UIcon name="mdi:alert" class="size-4 flex-none" />
     <span class="min-w-0 break-words">
-      Terindikasi kontak:
+      Terindikasi mencantumkan kontak pribadi:
       <template v-for="(c, i) in contacts" :key="c"><template v-if="i">, </template><mark class="rounded bg-yellow-200 px-0.5 text-gray-900 break-all">{{ c }}</mark></template>
     </span>
   </div>

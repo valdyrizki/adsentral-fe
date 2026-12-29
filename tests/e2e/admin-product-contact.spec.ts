@@ -54,7 +54,42 @@ test('Review Produk: kontak di nama ditandai, kontak di deskripsi muncul sebagai
   const warning = main(page).getByTestId('contact-warning')
   await expect(warning).toHaveCount(1) // produk tanpa kontak tidak diberi peringatan
   await expect(warning.locator('mark')).toHaveText(['081234567890', 'toko@gmail.com'])
+  await expect(warning).toContainText('Terindikasi mencantumkan kontak pribadi:')
 })
+
+for (const path of ['/admin/product/review', '/admin/product']) {
+  test(`${path}: dialog Setujui mengingatkan bila ada kontak`, async ({ page, mockApi }) => {
+    const activated: number[] = []
+    const activate = (id: number) => () => { activated.push(id); return ok(makeProduct(id)) }
+    mockApi.asRole('ADMIN')
+      .on('GET', '/products/all', ok(pageOf([
+        makeProduct(7, { name: 'Akun FB', status: 'REVIEW', description: '<p>WA 0800-000-000</p>' }),
+        makeProduct(8, { name: 'Akun Canva', status: 'REVIEW', description: '<p>Garansi 1x24 jam</p>' }),
+      ])))
+      .on('PATCH', '/product/admin/activate/7', activate(7))
+      .on('PATCH', '/product/admin/activate/8', activate(8))
+
+    await gotoHydrated(page, path)
+    const approve = main(page).getByRole('button', { name: 'Setujui' })
+    const dialog = page.getByRole('dialog', { name: 'Setujui Produk?' })
+
+    await approve.nth(0).click()
+    await expect(dialog).toContainText('terindikasi mencantumkan kontak pribadi (WA 0800-000-000)')
+    await expect(dialog.getByRole('button', { name: 'Ya, Setujui' })).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Batal' }).click()
+    await expect(dialog).toBeHidden()
+    expect(activated).toEqual([])
+
+    await approve.nth(0).click()
+    await dialog.getByRole('button', { name: 'Tetap Setujui' }).click()
+    await expect(dialog).toBeHidden()
+
+    await approve.nth(1).click()
+    await expect(dialog).not.toContainText('kontak pribadi')
+    await dialog.getByRole('button', { name: 'Ya, Setujui' }).click()
+    await expect.poll(() => activated).toEqual([7, 8])
+  })
+}
 
 test('Detail produk admin: kontak ditandai di nama, deskripsi, distributor, dan pesan otomatis', async ({ page, mockApi }) => {
   mockApi.asRole('ADMIN')
