@@ -60,19 +60,8 @@
           </div>
         </template>
         <div class="h-64">
-          <UChart
-            v-if="chartData"
-            type="bar"
-            :data="chartData"
-            :options="{
-              responsive: true,
-              maintainAspectRatio: false,
-              plugins: { legend: { display: false } },
-              scales: {
-                y: { ticks: { callback: (v: number | string) => 'Rp ' + Number(v).toLocaleString('id-ID') } }
-              }
-            }"
-          />
+          <AppMonthlyBarChart v-if="chartData" label="GMV 6 bulan terakhir" :data="chartData" />
+          <p v-else-if="metricsError" class="text-sm text-gray-400">Gagal memuat grafik</p>
         </div>
       </UCard>
 
@@ -295,7 +284,7 @@ const { fetchMonthlyMetrics } = useFinanceApi()
 const alertsStore = useAlertsStore()
 
 // Angka platform dari BE (F-69): daftar transaksi di bawah hanya 20 terbaru, jadi tidak dipakai untuk total/grafik
-const { data: metrics } = useAsyncData('admin-dashboard-metrics', () => fetchMonthlyMetrics(6), { server: false })
+const { data: metrics, error: metricsError } = useAsyncData('admin-dashboard-metrics', () => fetchMonthlyMetrics(6), { server: false })
 
 // ===== FETCH ALL IN PARALLEL =====
 const [
@@ -360,9 +349,9 @@ const statsCards = computed(() => {
       iconColor: 'text-green-500',
     },
     {
-      label: 'Total Produk',
+      label: 'Produk Aktif',
       value: totalProduct.toString(),
-      sub: 'Terdaftar di platform',
+      sub: 'Dari semua toko',
       icon: 'i-lucide-package',
       bgColor: 'bg-purple-50',
       iconColor: 'text-purple-500',
@@ -379,37 +368,29 @@ const statsCards = computed(() => {
 })
 
 // ===== STATUS BREAKDOWN =====
+// Setiap status harus masuk ke satu baris, supaya jumlahnya sama dengan transaksi yang dihitung
 const statusBreakdown = computed(() => {
   const list = txData.value?.content ?? []
   const count = (s: string) => list.filter(t => t.status === s).length
   return [
     { label: 'Menunggu Bayar',      count: count('UNPAID'),    color: 'warning' as const, dotColor: 'bg-yellow-400' },
     { label: 'Menunggu Konfirmasi', count: count('PAID'),      color: 'info' as const,    dotColor: 'bg-primary-400' },
-    { label: 'Diproses',            count: count('IN_PROGRESS'), color: 'primary' as const, dotColor: 'bg-primary' },
+    { label: 'Diproses',            count: count('IN_PROGRESS') + count('CANCEL_REQUEST') + count('REJECT'), color: 'primary' as const, dotColor: 'bg-primary' },
     { label: 'Dikirim',             count: count('DELIVERED'), color: 'primary' as const, dotColor: 'bg-primary-400' },
     { label: 'Selesai',             count: count('DONE') + count('COMPLETE'), color: 'success' as const, dotColor: 'bg-green-400' },
     { label: 'Arbitrage',           count: count('ARBITRAGE'), color: 'error' as const,   dotColor: 'bg-red-400' },
     { label: 'Dibatalkan',          count: count('CANCELLED') + count('REJECTED'), color: 'error' as const, dotColor: 'bg-gray-400' },
+    { label: 'Refund',              count: count('REFUNDED'),  color: 'error' as const,   dotColor: 'bg-gray-400' },
+    { label: 'Kedaluwarsa',         count: count('EXPIRED'),   color: 'neutral' as const, dotColor: 'bg-gray-400' },
   ]
 })
 
 // ===== CHART =====
 // GMV per bulan dari metrik BE (urut terlama → terbaru)
-const chartData = computed(() => {
-  if (!metrics.value) return null
-  const labels = metrics.value.map(m => dayjs(`${m.year}-${String(m.month).padStart(2, '0')}-01`).format('MMM YYYY'))
-  const data = metrics.value.map(m => m.gmv)
-  return {
-    labels,
-    datasets: [{
-      label: 'GMV',
-      data,
-      backgroundColor: 'rgba(14, 165, 233, 0.7)',
-      borderColor: '#01909E',
-      borderRadius: 6,
-    }],
-  }
-})
+const chartData = computed(() => metrics.value?.map(m => ({
+  month: dayjs(`${m.year}-${String(m.month).padStart(2, '0')}-01`).format('MMM YYYY'),
+  value: m.gmv,
+})))
 
 // ===== QUICK ACTIONS =====
 const quickActions = [

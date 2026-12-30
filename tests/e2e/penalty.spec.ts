@@ -284,8 +284,21 @@ test.describe('Manage penalty (admin)', () => {
     await expect(userRow(page).getByText('Suspend Permanen')).toBeVisible()
     const card = (label: string) => main(page).locator('div.grid > div').filter({ has: page.getByText(label, { exact: true }) })
     // WARNING bukan suspend: kartu "Disuspend" hanya menghitung SUSPENDED/PERMANENT_SUSPENDED
-    await expect(card('Disuspend').getByText('1', { exact: true })).toBeVisible()
-    await expect(card('Suspend Permanen').getByText('1', { exact: true })).toBeVisible()
+    await expect(card('Disuspend (halaman ini)').getByText('1', { exact: true })).toBeVisible()
+    await expect(card('Suspend Permanen (halaman ini)').getByText('1', { exact: true })).toBeVisible()
+  })
+
+  test('label peran admin dan super admin bukan "Buyer" (F-117)', async ({ page, mockApi }) => {
+    mockManagePenalty(mockApi, {
+      getUsers: () => (['BUYER', 'SELLER', 'ADMIN', 'SUPER_ADMIN'] as const).map((role, i) =>
+        makePenaltyUser({ id: `PU-${i}`, user: makeUser(role, { id: 20 + i, email: `${role}@tes.id` }) })),
+    })
+
+    await gotoHydrated(page, '/admin/penalty')
+    for (const [role, label] of [['BUYER', 'Buyer'], ['SELLER', 'Seller'], ['ADMIN', 'Admin'], ['SUPER_ADMIN', 'Super Admin']]) {
+      const row = main(page).locator('div.divide-y > button').filter({ hasText: new RegExp(`(^|[^_])${role}@tes\\.id`) })
+      await expect(row.getByText(label!, { exact: true })).toBeVisible()
+    }
   })
 
   test('filter suspend mengirim nilai enum BE (F-77)', async ({ page, mockApi }) => {

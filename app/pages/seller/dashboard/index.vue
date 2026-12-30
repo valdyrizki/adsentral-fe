@@ -318,21 +318,7 @@
           </template>
           <div class="h-64">
             <USkeleton v-if="pending" class="h-full w-full rounded-lg" />
-            <UChart
-              v-else-if="chartData"
-              type="line"
-              :data="chartData"
-              :options="{
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                  y: {
-                    ticks: { callback: (v: number | string) => 'Rp ' + Number(v).toLocaleString('id-ID') }
-                  }
-                }
-              }"
-            />
+            <AppMonthlyBarChart v-else label="Pendapatan 6 bulan terakhir" :data="chartData" />
           </div>
         </UCard>
 
@@ -528,32 +514,15 @@ const recentOrders = computed(() => txData.value?.content?.slice(0, 8) ?? [])
 // ===== CHART — group DONE/COMPLETE by month (last 6 months) =====
 const chartData = computed(() => {
   const list = txData.value?.content ?? []
-  const months = Array.from({ length: 6 }, (_, i) =>
-    dayjs().subtract(5 - i, 'month')
-  )
-  const labels = months.map(m => m.format('MMM YYYY'))
-  const data = months.map(m => {
-    return list
-      .filter(t =>
-        ['DONE', 'COMPLETE'].includes(t.status) &&
-        dayjs(t.created_at).format('MMM YYYY') === m.format('MMM YYYY')
-      )
-      .reduce((sum, t) => sum + t.total_price, 0)
+  return Array.from({ length: 6 }, (_, i) => {
+    const month = dayjs().subtract(5 - i, 'month').format('MMM YYYY')
+    return {
+      month,
+      value: list
+        .filter(t => ['DONE', 'COMPLETE'].includes(t.status) && dayjs(t.created_at).format('MMM YYYY') === month)
+        .reduce((sum, t) => sum + t.total_price, 0),
+    }
   })
-
-  return {
-    labels,
-    datasets: [
-      {
-        label: 'Pendapatan',
-        data,
-        borderColor: '#01909E',
-        backgroundColor: 'rgba(14, 165, 233, 0.1)',
-        fill: true,
-        tension: 0.4,
-      },
-    ],
-  }
 })
 
 // ===== QUICK ACTIONS =====

@@ -29,10 +29,41 @@ test.describe('Dashboard admin', () => {
     await gotoHydrated(page, '/admin/dashboard')
     await expect(card(page, 'Total Transaksi')).toContainText('350')
     await expect(card(page, 'Perlu Ditinjau')).toContainText('4')
-    await expect(card(page, 'Total Produk')).toContainText('42')
+    await expect(card(page, 'Produk Aktif')).toContainText('42')
     await expect(card(page, 'GMV 6 Bulan')).toContainText('Rp 3.000.000')
     await expect(card(page, 'GMV 6 Bulan')).not.toContainText('999.000')
     await expect(main(page).getByText('20 transaksi terbaru')).toBeVisible()
+  })
+
+  // F-114: grafik dulu memakai <UChart> yang tidak ada di proyek, jadi kartunya kosong
+  test('grafik GMV: satu batang per bulan, tinggi sebanding nilainya (F-114)', async ({ page, mockApi }) => {
+    mockApi.asRole('ADMIN')
+      .on('GET', '/tx/all', ok(emptyPage()))
+      .on('GET', '/products/all', ok(emptyPage()))
+      .on('GET', '/admin/metrics/monthly', ok([metric(2026, 10, 0), metric(2026, 11, 750000), metric(2026, 12, 1500000)]))
+
+    await gotoHydrated(page, '/admin/dashboard')
+    const chart = main(page).getByRole('list', { name: 'GMV 6 bulan terakhir' })
+    await expect(chart.getByRole('listitem')).toHaveCount(3)
+    await expect(chart.getByRole('listitem').last()).toContainText('Rp 1.500.000')
+    const heights = await chart.getByTestId('bar').evaluateAll(els => els.map(e => e.getBoundingClientRect().height))
+    expect(heights[0]).toBe(0)
+    expect(heights[2]).toBeGreaterThan(100)
+    expect(heights[1]! / heights[2]!).toBeCloseTo(0.5, 1)
+  })
+
+  test('Status Transaksi: setiap status terhitung tepat sekali (F-116)', async ({ page, mockApi }) => {
+    const statuses = ['UNPAID', 'PAID', 'EXPIRED', 'CANCEL_REQUEST', 'CANCELLED', 'REJECTED', 'IN_PROGRESS', 'DELIVERED', 'REJECT', 'ARBITRAGE', 'REFUNDED', 'DONE', 'COMPLETE'] as const
+    mockApi.asRole('ADMIN')
+      .on('GET', '/tx/all', ok({ ...emptyPage(), content: statuses.map((status, i) => makeTx(`TX-${i}`, `PAY-${i}`, { status })), total_elements: 13 }))
+      .on('GET', '/products/all', ok(emptyPage()))
+
+    await gotoHydrated(page, '/admin/dashboard')
+    const rows = main(page).locator('div.space-y-3 > div.justify-between', { has: page.locator('span.rounded-full') })
+    await expect(rows.filter({ hasText: 'Refund' })).toContainText('1')
+    await expect(rows.filter({ hasText: 'Kedaluwarsa' })).toContainText('1')
+    const counts = await rows.evaluateAll(els => els.map(e => Number(e.textContent!.match(/\d+/)![0])))
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(statuses.length)
   })
 
   test('alerts & metrik gagal: tampil "-", bukan 0', async ({ page, mockApi }) => {
@@ -47,6 +78,7 @@ test.describe('Dashboard admin', () => {
     await expect(card(page, 'Perlu Ditinjau')).toContainText('-')
     await expect(card(page, 'Perlu Ditinjau')).not.toContainText('0')
     await expect(card(page, 'GMV 6 Bulan')).toContainText('-')
+    await expect(main(page).getByText('Gagal memuat grafik')).toBeVisible()
   })
 })
 

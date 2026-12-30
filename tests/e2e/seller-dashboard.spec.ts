@@ -1,4 +1,5 @@
 import { test, expect, ok, fail, emptyPage, gotoHydrated } from './support/fixtures'
+import { makeTx } from './support/payment'
 import type { Page } from '@playwright/test'
 
 const main = (page: Page) => page.getByRole('main')
@@ -21,6 +22,22 @@ test.describe('Dashboard seller', () => {
     await expect(m.getByText('Produk sedang direview')).toBeVisible()
     await expect(m.getByText('Gagal memuat ringkasan pesanan').first()).toBeVisible()
     await expect(m.getByText('dari 20 pesanan terbaru').first()).toBeVisible()
+  })
+
+  test('grafik pendapatan: pesanan DONE/COMPLETE bulan ini tampil sebagai batang (F-114)', async ({ page, mockApi }) => {
+    const created_at = new Date().toISOString().slice(0, 19)
+    mockApi.asRole('SELLER')
+      .on('GET', '/tx/seller', ok({ ...emptyPage(), total_elements: 3, content: [
+        makeTx('TX-1', 'PAY-1', { status: 'COMPLETE', total_price: 100000, created_at }),
+        makeTx('TX-2', 'PAY-2', { status: 'DONE', total_price: 50000, created_at }),
+        makeTx('TX-3', 'PAY-3', { status: 'CANCELLED', total_price: 70000, created_at }),
+      ] }))
+
+    await gotoHydrated(page, '/seller/dashboard')
+    const months = main(page).getByRole('list', { name: 'Pendapatan 6 bulan terakhir' }).getByRole('listitem')
+    await expect(months).toHaveCount(6)
+    await expect(months.last()).toContainText('Rp 150.000')
+    expect((await months.last().getByTestId('bar').boundingBox())!.height).toBeGreaterThan(100)
   })
 
   // F-102 (UAT 2026-12-20): data toko di browser disimpan sejak login, jadi poinnya bisa tertinggal dari poin terbaru

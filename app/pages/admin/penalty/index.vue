@@ -141,7 +141,7 @@
               <p class="text-xs text-gray-400">{{ user.user.email }}</p>
               <div class="flex flex-wrap gap-1 mt-0.5">
                 <UBadge :color="user.user.role === 'SELLER' ? 'warning' : 'info'" variant="subtle" size="xs">
-                  {{ user.user.role === 'SELLER' ? 'Seller' : 'Buyer' }}
+                  {{ ROLE_LABELS[user.user.role] ?? user.user.role }}
                 </UBadge>
                 <UBadge :color="suspendColor(user.suspend_status)" variant="subtle" size="xs">
                   {{ suspendLabel(user.suspend_status) }}
@@ -245,6 +245,8 @@ const penaltyRules = computed(() =>
   (rulesData.value?.content ?? []).filter(r => r.is_active)
 )
 
+const ROLE_LABELS: Record<string, string> = { BUYER: 'Buyer', SELLER: 'Seller', ADMIN: 'Admin', SUPER_ADMIN: 'Super Admin' }
+
 // ===== STATS =====
 const statsCards = computed(() => {
   const list = users.value?.content ?? []
@@ -256,9 +258,9 @@ const statsCards = computed(() => {
 
   return [
     { label: 'Total User', value: total.toString(), icon: 'i-heroicons-users', bgColor: 'bg-red-50', iconColor: 'text-red-500' },
-    { label: 'Disuspend', value: suspended.toString(), icon: 'i-heroicons-no-symbol', bgColor: 'bg-orange-50', iconColor: 'text-orange-500' },
-    { label: 'Suspend Permanen', value: permanent.toString(), icon: 'i-heroicons-x-circle', bgColor: 'bg-rose-50', iconColor: 'text-rose-500' },
-    { label: 'Poin Tertinggi', value: maxPoints.toString(), icon: 'i-heroicons-arrow-trending-up', bgColor: 'bg-purple-50', iconColor: 'text-purple-500' },
+    { label: 'Disuspend (halaman ini)', value: suspended.toString(), icon: 'i-heroicons-no-symbol', bgColor: 'bg-orange-50', iconColor: 'text-orange-500' },
+    { label: 'Suspend Permanen (halaman ini)', value: permanent.toString(), icon: 'i-heroicons-x-circle', bgColor: 'bg-rose-50', iconColor: 'text-rose-500' },
+    { label: 'Poin Tertinggi (halaman ini)', value: maxPoints.toString(), icon: 'i-heroicons-arrow-trending-up', bgColor: 'bg-purple-50', iconColor: 'text-purple-500' },
   ]
 })
 

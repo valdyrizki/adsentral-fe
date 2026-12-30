@@ -225,11 +225,27 @@ test.describe('Konfirmasi pembayaran (admin)', () => {
   function mockAdminList(mockApi: MockApi, getPayments: () => MockPayment[]) {
     const queries: URLSearchParams[] = []
     mockApi.asRole('ADMIN').on('GET', '/payment/all', (_r, url) => {
-      queries.push(url.searchParams)
+      // size=1 = hitungan kartu ringkasan, bukan daftar
+      if (url.searchParams.get('size') !== '1') queries.push(url.searchParams)
       return ok(page1(getPayments()))
     })
     return queries
   }
+
+  test('kartu ringkasan dari seluruh pembayaran, bukan dari baris halaman aktif (F-115)', async ({ page, mockApi }) => {
+    const totals: Record<string, number> = { '': 39, UNPAID: 3, PAID: 25 }
+    mockApi.asRole('ADMIN').on('GET', '/payment/all', (_r, url) => ok({
+      ...page1([makePayment('P-1', { status: 'PAID', amount: 40000 }), makePayment('P-2')]),
+      total_elements: totals[url.searchParams.get('status') ?? ''],
+    }))
+
+    await gotoHydrated(page, '/admin/payment')
+    const card = (label: string) => page.getByRole('main').locator('div.flex.items-start.justify-between').filter({ hasText: label })
+    await expect(card('Total Payment')).toContainText('39')
+    await expect(card('Menunggu Bayar')).toContainText('3')
+    await expect(card('Lunas').first()).toContainText('25')
+    await expect(card('Nominal Lunas (halaman ini)')).toContainText('Rp 40.000')
+  })
 
   test('tombol konfirmasi hanya untuk UNPAID transfer manual / deposit', async ({ page, mockApi }) => {
     mockAdminList(mockApi, () => [

@@ -49,7 +49,7 @@
           @update:model-value="handleFilter"
         />
         <USelect v-model="perPageValue" :items="perPageItems" class="w-24" />
-        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="refresh()">
+        <UButton icon="mdi:refresh" color="neutral" variant="outline" :loading="pending" aria-label="Refresh" @click="reload()">
           <span class="hidden sm:inline">Refresh</span>
         </UButton>
       </div>
@@ -288,20 +288,29 @@ import type { StringIdRequest } from '~/types/StringIdRequest'
   )
 
   // ===== STATS =====
+  // Jumlah dari seluruh data (total_elements per status), bukan dari baris halaman aktif
+  const { data: counts, refresh: refreshCounts } = await useAsyncData(
+    'admin-payment-counts',
+    async () => {
+      const [all, unpaid, paid] = await Promise.all(
+        ['', 'UNPAID', 'PAID'].map(async status => (await fetchAllPayments(0, 1, '', status)).total_elements)
+      )
+      return { all, unpaid, paid }
+    },
+    { server: false }
+  )
+
+  const reload = () => Promise.all([refresh(), refreshCounts()])
+
   const statsCards = computed(() => {
-    const list = payments.value?.content ?? []
-    const total = payments.value?.total_elements ?? 0
-    const paid = list.filter(p => p.status === 'PAID').length
-    const done = list.filter(p => ['DONE', 'COMPLETE'].includes(p.status)).length
-    const totalAmount = list
-      .filter(p => ['DONE', 'COMPLETE', 'IN_PROGRESS', 'PAID'].includes(p.status))
-      .reduce((s, p) => s + p.amount, 0)
+    const count = (n: number | undefined) => n?.toLocaleString('id-ID') ?? '-'
+    const pageAmount = (payments.value?.content ?? []).filter(p => p.status === 'PAID').reduce((s, p) => s + p.amount, 0)
 
     return [
-      { label: 'Total Payment', value: total.toString(), icon: 'i-heroicons-credit-card', bgColor: 'bg-primary-50', iconColor: 'text-primary-500' },
-      { label: 'Lunas', value: paid.toString(), icon: 'i-heroicons-clock', bgColor: 'bg-yellow-50', iconColor: 'text-yellow-500' },
-      { label: 'Selesai', value: done.toString(), icon: 'i-heroicons-check-circle', bgColor: 'bg-green-50', iconColor: 'text-green-500' },
-      { label: 'Total Nominal', value: 'Rp ' + totalAmount.toLocaleString('id-ID'), icon: 'i-heroicons-banknotes', bgColor: 'bg-purple-50', iconColor: 'text-purple-500' },
+      { label: 'Total Payment', value: count(counts.value?.all), icon: 'i-heroicons-credit-card', bgColor: 'bg-primary-50', iconColor: 'text-primary-500' },
+      { label: 'Menunggu Bayar', value: count(counts.value?.unpaid), icon: 'i-heroicons-clock', bgColor: 'bg-yellow-50', iconColor: 'text-yellow-500' },
+      { label: 'Lunas', value: count(counts.value?.paid), icon: 'i-heroicons-check-circle', bgColor: 'bg-green-50', iconColor: 'text-green-500' },
+      { label: 'Nominal Lunas (halaman ini)', value: 'Rp ' + pageAmount.toLocaleString('id-ID'), icon: 'i-heroicons-banknotes', bgColor: 'bg-purple-50', iconColor: 'text-purple-500' },
     ]
   })
 
@@ -356,10 +365,10 @@ import type { StringIdRequest } from '~/types/StringIdRequest'
       await fetchConfirmPayment(paymentId)
       toast.add({ title: 'Pembayaran dikonfirmasi', color: 'success', icon: 'i-heroicons-check-circle' })
       alertsStore.refresh()
-      await refresh()
+      await reload()
     } catch (err: any) {
       toast.add({ title: 'Gagal konfirmasi', description: err.statusMessage || err.message, color: 'error' })
-      if (isStaleActionError(err)) await refresh()
+      if (isStaleActionError(err)) await reload()
     } finally {
       processingId.value = null
       close()
@@ -388,10 +397,10 @@ import type { StringIdRequest } from '~/types/StringIdRequest'
       await fetchCancelPayment(payment.id)
       toast.add({ title: isDeposit ? 'Pembayaran dibatalkan' : 'Pembayaran ditolak', color: 'success', icon: 'i-heroicons-check-circle' })
       alertsStore.refresh()
-      await refresh()
+      await reload()
     } catch (err: any) {
       toast.add({ title: isDeposit ? 'Gagal membatalkan' : 'Gagal menolak', description: err.statusMessage || err.message, color: 'error' })
-      if (isStaleActionError(err)) await refresh()
+      if (isStaleActionError(err)) await reload()
     } finally {
       processingId.value = null
       close()
